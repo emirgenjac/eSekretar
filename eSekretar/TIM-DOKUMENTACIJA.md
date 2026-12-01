@@ -544,15 +544,15 @@ Sema je gotova i u repou. Kasniji taskovi je ne mijenjaju usput (sekcija 6.1).
 
 **Zavisi od:** E-01.
 
-- [ ] `.github/workflows/ci.yml` (ubuntu, Temurin 25, Maven, unit testovi)
-- [ ] Integracijski testovi *IT + MySQL service (kad postoje)
-- [ ] Badge / vidljivi rezultati u PR
-- [ ] (Kad moze) zastita main: CI + review
-- [ ] Pakovanje JAR + libs; jpackage Windows zip artefakt
-- [ ] `release.yml` za tag `v*`
-- [ ] Tag `v0.1.0` kad kostur prolazi CI
+- [x] `.github/workflows/ci.yml` (ubuntu, Temurin 25, Maven, unit testovi)
+- [x] Integracijski testovi *IT + MySQL service (Flyway smoke; ostali IT uz feature)
+- [x] Badge u README + check na pull requestu
+- [ ] (Kad moze) zastita main: CI + review — tek kad je `ci.yml` na `main` (check se zove `build`)
+- [x] Pakovanje JAR + libs; jpackage Windows zip (`scripts/package-windows.ps1`, artefakti u `release.yml`)
+- [x] `release.yml` za tag `v*`
+- [ ] Tag `v0.1.0` kad kostur prolazi CI na `main`
 
-Napomena: prvo zelen build; feature testove dodavati uz E-03/M-01...
+Napomena: prvo zelen build; feature testove dodavati uz E-03/M-01... Tag i zastita `main` cekaju da workflow bude na default grani.
 
 #### E-03 Prijava i korisnici (AUT) - Due 10.12.
 
