@@ -1,10 +1,8 @@
 # Developer-only (ne u GitHub) - lokalno u eSekretar/ modulu
 eSekretar/AGENTS.md
 eSekretar/Agents.MD
-eSekretar/TIM-DOKUMENTACIJA.md
 **/AGENTS.md
 **/Agents.MD
-**/TIM-DOKUMENTACIJA.md
 
 # Secrets / lokalna konfiguracija
 .env
@@ -12,6 +10,9 @@ eSekretar/TIM-DOKUMENTACIJA.md
 !.env.example
 config.properties
 **/config.properties
+!config.example.properties
+!**/config.example.properties
+!src/main/resources/config.example.properties
 
 # Java / Maven
 target/
