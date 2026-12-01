@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: windows-zip
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Verzija iz taga
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}" -replace '^v', ''
+          echo "APP_VERSION=$version" >> $env:GITHUB_ENV
+      - name: Postavi verziju
+        run: mvn -B org.codehaus.mojo:versions-maven-plugin:2.18.0:set "-DnewVersion=${{ env.APP_VERSION }}" -DgenerateBackupPoms=false
+      - name: Test i paket
+        run: mvn -B verify
+      - name: jpackage i zip
+        shell: pwsh
+        run: ./scripts/package-windows.ps1
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            target/esekretar-windows.zip
+            target/esekretar-jar-libs.zip
