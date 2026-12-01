@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Dijalog "Nova akademska godina" (N-01, UC-05). Dugmad dodaje DialogPane. -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ba.sczenica.esekretar.controller.NovaAkademskaGodinaController"
+      spacing="10" prefWidth="420" stylesheets="@../css/akademske-godine.css">
+    <padding><Insets top="8" right="8" bottom="4" left="8"/></padding>
+    <GridPane hgap="12" vgap="8">
+        <columnConstraints>
+            <ColumnConstraints minWidth="150"/>
+            <ColumnConstraints minWidth="220"/>
+        </columnConstraints>
+        <Label text="Naziv" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <Label fx:id="lblNaziv" styleClass="podnaslov" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Početak" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <DatePicker fx:id="dpOd" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Label text="Kraj" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <DatePicker fx:id="dpDo" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="Cijena (KM / mjesec)" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtIznos" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        <Label text="Odluka UO broj" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtBrojOdluke" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+        <Label text="Datum odluke" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <DatePicker fx:id="dpDatumOdluke" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+    </GridPane>
+    <Label fx:id="lblGreske" styleClass="poruka" wrapText="true" managed="false" visible="false"/>
+    <Label styleClass="napomena" wrapText="true"
+           text="Nova godina se kreira kao neaktivna (u pripremi). Aktivira se dugmetom &quot;Postavi kao aktivnu&quot;."/>
+</VBox>

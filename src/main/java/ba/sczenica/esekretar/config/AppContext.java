@@ -1,6 +1,13 @@
 package ba.sczenica.esekretar.config;
 
+import ba.sczenica.esekretar.dao.AkademskaGodinaDao;
+import ba.sczenica.esekretar.dao.CijenaSmjestajaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcAkademskaGodinaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcCijenaSmjestajaDao;
+import ba.sczenica.esekretar.service.AkademskaGodinaService;
+import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.ui.SceneNavigator;
+import ba.sczenica.esekretar.util.TransactionManager;
 import javafx.util.Callback;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,6 +18,7 @@ import java.util.Objects;
 /**
  * Ručni DI kontejner + FXML controller factory.
  * Kontroleri mogu imati konstruktor {@code (AppContext)} ili bez argumenata.
+ * DAO-e i servise pravi lijeno i daje ih kontrolerima (UML D-03).
  */
 public final class AppContext implements AutoCloseable {
 
@@ -18,11 +26,58 @@ public final class AppContext implements AutoCloseable {
 
     private final AppConfig config;
     private final Database database;
+    private final TransactionManager transactionManager;
     private SceneNavigator navigator;
+
+    private AkademskaGodinaDao akademskaGodinaDao;
+    private CijenaSmjestajaDao cijenaSmjestajaDao;
+    private CijenaService cijenaService;
+    private AkademskaGodinaService akademskaGodinaService;
 
     public AppContext(AppConfig config, Database database) {
         this.config = Objects.requireNonNull(config, "config");
         this.database = Objects.requireNonNull(database, "database");
+        this.transactionManager = new TransactionManager(database.dataSource());
+    }
+
+    public TransactionManager transactionManager() {
+        return transactionManager;
+    }
+
+    // --- N-01 akademske godine i cijena ---
+
+    public synchronized AkademskaGodinaDao akademskaGodinaDao() {
+        if (akademskaGodinaDao == null) {
+            akademskaGodinaDao = new JdbcAkademskaGodinaDao(transactionManager);
+        }
+        return akademskaGodinaDao;
+    }
+
+    public synchronized CijenaSmjestajaDao cijenaSmjestajaDao() {
+        if (cijenaSmjestajaDao == null) {
+            cijenaSmjestajaDao = new JdbcCijenaSmjestajaDao(transactionManager);
+        }
+        return cijenaSmjestajaDao;
+    }
+
+    public synchronized CijenaService cijenaService() {
+        if (cijenaService == null) {
+            cijenaService = new CijenaService(cijenaSmjestajaDao(), akademskaGodinaDao(), this::trenutniKorisnikId);
+        }
+        return cijenaService;
+    }
+
+    public synchronized AkademskaGodinaService akademskaGodinaService() {
+        if (akademskaGodinaService == null) {
+            akademskaGodinaService = new AkademskaGodinaService(
+                    akademskaGodinaDao(), cijenaSmjestajaDao(), cijenaService(), transactionManager);
+        }
+        return akademskaGodinaService;
+    }
+
+    /** Id prijavljenog korisnika; dok E-03 (Session) ne postoji, null (kolona korisnik_id je NULL). */
+    private Long trenutniKorisnikId() {
+        return null;
     }
 
     public AppConfig config() {
