@@ -1,0 +1,832 @@
+# eSekretar - ujedinjena dokumentacija za tim
+
+**Namjena:** prirucnik za Emira, Emina i Adnana. Dijeli se u repou.  
+Javna/KB verzija za YouTrack je odvojena. `AGENTS.md` ostaje van Gita.
+
+Detaljni sitni taskovi (STU-01, INF-01...) ostaju u Cursor planu  
+`esekretar_waterfall_plan_a35dc0f7.plan.md` (sekcija 6). YouTrack koristi skracene ID-eve (M-01, E-01...).
+
+---
+
+## 1. Projekat u jednoj stranici
+
+**eSekretar** je Java desktop aplikacija za **JU Studentski centar Zenica** (Crkvice 50).  
+**Primarni** sistem za evidenciju oko **220 studenata** godisnje (redovni prijem, lista cekanja, strani studenti).  
+Excel se **ne ukida kao rezerva**: stari fajl ostaje arhiva; iz app-a se moze periodicki izvoziti "Pregled kao Excel" + DB backup ako nesto krene po zlu.  
+Svakodnevni unos ide u aplikaciju (ne paralelno u Excel i app - to razdvaja podatke).
+
+- **Tim:** Emir Genjac (voditelj), Emin Ahbabovic, Adnan Jasarevic
+- **Rok:** 16.11.2026 - 31.12.2026
+- **Metoda:** Waterfall sa kontrolom promjena (Change Request), **ne** Agile/Scrum proces
+- **Stack:** Java 25, JavaFX + FXML, MySQL 8, Maven, BCrypt, iText, Apache POI, AtlantaFX, Flyway, HikariCP, JUnit 5, GitHub Actions, jpackage
+- **Package:** `ba.sczenica.esekretar`
+- **Repo (ocekivano):** `emirgenjac/eSekretar`
+- **YouTrack projekat:** eSekretar, kljuc **ESK**
+
+### Prava u aplikaciji (v1.0)
+
+- **Jedan tip naloga — puni pristup** (nema ADMIN/SEKRETAR u Must).
+- Prijavljeni korisnik: studenti, smjestaj, uplate, izvjestaji, uvoz Excel, backup, cijena, korisnici, postavke, ...
+- Podjela uloga = buduci Change Request ako zatreba.
+
+### Podjela rada (vertikalna)
+
+- **Emir:** platforma (INF, CI, AUT, PST, NOT okvir, CQ, IMP, IZV-13) + vodjenje
+- **Emin:** studenti (STU, STR, LC, PRE, PRT, DSH, NOT pravila)
+- **Adnan:** smjestaj/finansije (AKG, SOB, SMJ, UPL, IZV, BKP, NOT pravila)
+
+---
+
+## 2. Metoda i faze
+
+Faze idu redom. Ne otvaramo zatvorenu fazu; propust = **Change Request** u tekucoj fazi.
+
+| Faza | Period | Izlaz / milestone |
+| --- | --- | --- |
+| F1 Analiza | 16.-19.11.2026 | SRS v1.0, M1 |
+| F2 Dizajn | 20.-26.11.2026 | ER, UML, mockupi, M2 |
+| F3 Implementacija | 27.11.-19.12.2026 | Must feature-i, v0.9.0 (M3) |
+| F4 Testiranje | 20.-23.12.2026 | UAT, v1.0.0-rc1 (M4) |
+| F5 Isporuka | 24.-28.12.2026 | v1.0.0 Release (M5) |
+| F6 Odrzavanje | 29.-31.12.2026 | bugfix po potrebi, zatvaranje |
+
+Unutar F3 (Due Date na taskovima):
+
+- **I1** do 03.12. - kostur, cijena/godine, eksporteri
+- **I2** do 10.12. - auth, studenti, sobe, smjestaj
+- **I3** do 17.12. - uplate, izvjestaji, uvoz, dashboard...
+- **Rezerva** do 19.12. - CR, freeze
+
+**YouTrack Scrum board:** sprint = faza (F1...F6), **nije** Agile iteracija. To napisati u dokumentaciji predmeta.
+
+### Change Request
+
+1. Novi issue tipa Change Request  
+2. Sta, zasto, ko trazi, pogodjeni FR  
+3. Odluka voditelja  
+4. Novi taskovi / stare u **Obsolete** (ne brisati)
+
+---
+
+## 3. Funkcionalni zahtjevi (FR)
+
+### Must
+
+- **FR-01** - Prijava i odjava (**e-mail** + lozinka); lozinke BCrypt
+- **FR-02** - Prijavljeni korisnik = puni pristup (bez podjele uloga u v1.0)
+- **FR-03** - Upravljanje nalozima (e-mail, prikazno ime); promjena vlastite lozinke
+- **FR-04** - Akademske godine + cijena smjestaja (postavlja se prije AG; npr. 165 KM; historija po godinama)
+- **FR-05** - Studenti: prezime, ime, **ime roditelja**, **adresa**, JMBG, licna, spol, telefon, e-mail, telefoni roditelja, kanton, opcina, foto (naknadno OK)
+- **FR-06** - Po godini: fakultet (**ComboBox + free unos**), godina/ciklus, **trajanje studija**, **godina upisa**, datum prijave, ugovor, kartica, uvjerenja DA
+- **FR-07** - Sobe (kapacitet, sprat, tip, status)
+- **FR-08** - Pregled soba: popunjenost, slobodna mjesta, stanari
+- **FR-09** - Zaduzenje, premjestanje, razduzenje sobe (datumi)
+- **FR-10** - Lista cekanja: rang, primi, odbij, historija statusa
+- **FR-11** - Strani studenti (drzava, pasos, razmjena, boravak)
+- **FR-12** - Uplate kao Excel matrica (mjeseci 10..7 uklj. maj); **bez rata**; dug po cijeni AG; period 1.10-15.7
+- **FR-13** - Prenos iz prethodne godine
+- **FR-14** - Pretraga i filtriranje
+- **FR-15** - Izvjestaji + ministarstvo + Pregled kao Excel; **oba** exporta: **PDF i .xlsx** (dugmad); sheet aktivni/razduzeni
+- **FR-16** - Custom upiti; export rezultata u **PDF** i **.xlsx**; sabloni
+- **FR-17** - Dashboard s grafikonima
+- **FR-18** - Notifikacije
+- **FR-19** - Backup i restore
+- **FR-20** - Postavke i tema (svijetla/tamna)
+- **FR-21** - Uvoz postojeceg Excel-a
+
+### Should
+
+- **FR-24** - Zaboravljena lozinka: link na loginu; reset / privremena lozinka stize na **e-mail sekretarice** (SMTP u postavkama)
+
+### Could
+
+- **FR-22** - Audit log
+- **FR-23** - PDF kartica studenta
+
+---
+
+## 4. Nefunkcionalni zahtjevi (NFR) - Must
+
+- **NFR-01** - Java 25, JavaFX+FXML, MySQL, Maven, iText, Apache POI
+- **NFR-02** - BCrypt, PreparedStatement, samo prijavljeni pristup, lozinka baze van Gita
+- **NFR-03** - UI na bosanskom, validacija, jasne poruke
+- **NFR-04** - Liste ~300 studenata < 1 s; duge operacije u pozadini
+- **NFR-05** - Transakcije (prenos, smjestaj), backup
+- **NFR-06** - Slojevi, DAO interfejsi, Flyway, testovi, CI
+- **NFR-07** - Windows 10/11, jpackage s Javom
+- **NFR-08** - Jedna baza (i fotografije), samo prijavljeni pristup
+
+---
+
+## 5. Excel sekretarice -> baza
+
+Primjer reda (detaljno u `docs/SRS-v1.0.md` §8.2):
+`66 | Genjac (Ime oca) Emir | tel. roditelja x2 | ZDK | Visoko | M | email | tel | ugovor | Politehnicki (dropdown) | III | JMBG | licna | 9.9.2026 | soba 19 | 5.10.2026 | kartica 2691 | DA/DA | 10: 165,00 KM | 11: 165,00 KM`
+
+- `Prezime (Ime oca) Ime`, telefoni roditelja, e-mail, kanton, opcina, spol, JMBG, licna -> **student**
+- Fakultet (**ComboBox + free**), godina/ciklus, trajanje studija, godina upisa, ugovor, datum prijave, kartica, uvjerenja -> **prijava**
+- Soba, datum zaduzenja / razduzenje -> **smjestaj**
+- Mjeseci **10..7** (npr. `165,00 KM`) -> **uplata**
+- Sheet razduzeni -> filter / drugi sheet
+
+**Fakulteti (seed):** FINP, Masinski, Filozofski, Ekonomski, Pravni, Medicinski, Politehnicki, Islamski pedagoski — vidi SRS §8.4.
+
+**Ministarstvo:** SRS §8.5.
+
+### Odgovori klijenta (A-02) - sazeto
+
+Detaljno: `docs/SRS-v1.0.md` §11 (v1.3).
+
+- Kartica = **broj** (npr. 2691)
+- Datum prijave = predaja na **konkurs**
+- Maj: bio previd -> **u matrici**
+- Uvjerenja: **DA** kad dostavljena
+- Kolone OK; dodatno sheet **razduzeni**
+- Cijena: UO prije konkursa; u app postaviti **prije AG**; vrijedi od pocetka AG (150->165)
+- **Nema rata**
+- Period boravka **1.10-15.7**; placa od dolaska do odlaska
+- App zamjenjuje unos; Excel = backup
+- Samo sekretarica → **bez Must uloga**; jedan nalog, puni pristup
+- Foto mandatorna, unos **naknadno** OK
+- Ministarstvo + fakulteti OK; puni Excel ne treba (mock seed)
+- Export izvjestaja: **PDF i .xlsx** (oba)
+
+### Kljucne odluke modela
+
+- Cijena po AG; dug po cijeni te AG
+- Kanton = sifarnik; opcina = tekst; fakultet = predlosci + **free unos**
+- Ime roditelja; adresa; trajanje studija; godina upisa (ministarstvo)
+- Prenos: bez ugovora/uvjerenja; kartica se prenosi
+- Aktivni / razduzeni; uplate bez rata; mjeseci 10..7 uklj. maj
+- Excel rezerva + export `.xlsx` Must
+
+---
+
+## 6. Arhitektura (kratko)
+
+```
+View (FXML/CSS) -> Controller -> Service -> DAO interface -> DAO JDBC -> HikariCP -> MySQL
+                                      \-> Report (Pdf/Excel/Importer/QueryBuilder)
+Flyway migracije pri startu
+```
+
+- Kontroler **nikad** ne zove DAO direktno
+- DI: rucni `AppContext` + controller factory
+- Maven u **root** Git repozitorija (ne u praznom podfolderu `eSekretar/eSekretar`)
+
+### 6.1 ER dijagram se prati u svakom zadatku
+
+**Ko pravi semu:** Adnan, task **D-02** (ER dijagram, relacijska sema, Flyway SQL, view, whitelist kolona).  
+**Je li gotova:** da. Vec je u repou i primijenjena na razvojnu bazu. Niko drugi ne crta novu semu i ne pise `CREATE TABLE` pored ovoga.
+
+| Sta | Fajl |
+| --- | --- |
+| ER (tekst + mermaid) | `docs/dizajn/ER-model.md` |
+| ER dijagram domene | `docs/dijagrami/er-dijagram.png` |
+| ER sistemskih tabela | `docs/dijagrami/er-dijagram-sistem.png` |
+| Tabele | `src/main/resources/db/migration/V1__init.sql` |
+| Seed (admin, kantoni, fakulteti, AG 2026/2027, 165 KM, sobe) | `src/main/resources/db/migration/V2__seed.sql` |
+| View-ovi | `src/main/resources/db/migration/R__v_student_pregled.sql` |
+
+**Pravilo, bez izuzetka:** sta god da radis (model, DAO, servis, FXML, upit, izvjestaj, uvoz), tabele, kolone, enumi, statusi i veze moraju biti oni iz ER-a. Ne dodaj kolonu, tabelu ili status "jer ekranu tako treba". Ako ER nesto ne pokriva, to je Change Request: izmjena dijagrama i Flyway migracije, dogovor Adnan + Emir. Nema lokalnog `ALTER` samo na jednom racunaru.
+
+### 6.2 Razvojna baza (Docker) — bez licnog MySQL naloga
+
+Tim ne koristi niciji `root` niti licnu lozinku. U repou je `docker-compose.yml`: MySQL 8.0 samo za razvoj.
+
+| Stavka | Vrijednost |
+| --- | --- |
+| Host | `127.0.0.1` |
+| Port | **3307** (lokalni MySQL na 3306 se ne dira) |
+| Baza, korisnik, lozinka | `esekretar` / `esekretar` / `esekretar` |
+| Podaci | Docker volume `esekretar-mysql` (ostaju izmedju pokretanja) |
+
+Pokretanje, iz Git roota:
+
+1. Docker Desktop je upaljen.
+2. JDK 25.
+3. `mvn javafx:run`, ili klasa `ba.sczenica.esekretar.Launcher` (ne `Main` direktno).
+4. Ako nema `config.properties`, ucitava se `config.example.properties`. Aplikacija sama pokrene kontejner (`db.provision=docker`) i Flyway odradi V1, V2 i view.
+
+Prvi start skida MySQL image (treba mreza). Poslije toga dovoljno je pokrenuti aplikaciju.
+
+**Produkcija** je druga baza. Na instalaciji stoji `config.properties` (van Gita) s pravim serverom, korisnikom i lozinkom, a `db.provision` je prazan. Kontejner se ne pali ako URL nije `localhost:3307` ili `127.0.0.1:3307`. Lozinka `esekretar` vrijedi samo za ovaj razvojni kontejner.
+
+---
+
+## 7. YouTrack - kako radimo
+
+### Polja
+
+- Type: Epic, Task, Bug, Change Request
+- State: Open -> In Progress -> Code Review -> Done (+ Obsolete)
+- MoSCoW, Faza (F1...F6), Due Date, Assignee
+- Tagovi: `FR-01`...`FR-23`, `NFR`, `milestone` (Shared ON, Remove on resolution OFF)
+
+### Board
+
+- Scrum board **eSekretar Waterfall**
+- Kolone = State
+- Swimlanes = Assignee
+- Sprintovi povezani na polje **Faza**
+- Kartica izlazi iz Open tek kad State = In Progress
+
+### Gantt
+
+- Samo epici **F1-F6**, bez svih 55 taskova
+- Start: 16.11.2026; bez Estimation polja
+
+### Epic vs skraceni task vs STU
+
+| Nivo | Primjer | Gdje |
+| --- | --- | --- |
+| Faza (Epic) | F1, F3 | YouTrack |
+| Skraceni task | M-01, E-01 | YouTrack (~55) |
+| Sitni koraci | STU-01...STU-18 | Plan sekcija 6 (checklist) |
+
+Mapiranje YouTrack -> plan:
+
+- E-01 -> INF; E-02 -> CI; E-03 -> AUT; E-04 -> PST+NOT; E-05 -> CQ; E-06 -> IMP+IZV-13
+- M-01 -> STU; M-02 -> STR+PRT; M-03 -> LC; M-04 -> PRE; M-05 -> DSH+NOT
+- N-01 -> AKG; N-02 -> SOB; N-03 -> SMJ; N-04 -> UPL; N-05 -> IZV; N-06 -> BKP+NOT
+- Z-01...Z-04 -> REZ/AUD/KRT
+
+Lista skracenih taskova: `docs/youtrack/TASKOVI-SKRACENO.md` (u Git rootu).
+
+### Zavisnosti F3 (depends on)
+
+- E-03 depends on N-01
+- M-01 depends on E-01
+- N-02, N-03 depends on E-01
+- N-03 depends on M-01
+- M-03 depends on M-01 i N-03
+- N-04 depends on M-01 i N-01
+- E-06 depends on M-01, N-03, N-04
+- M-05 depends on M-01
+- N-05 depends on N-04
+
+**Pravilo:** prije In Progress pogledaj Links. Ako `depends on` nije Done - cekas.
+
+Radite **uparalelno** unutar sedmice; cekate samo na spojevima.
+
+### Due Date F3
+
+- 03.12.: E-01, N-01
+- 10.12.: E-02, E-03, M-01, M-02, N-02, N-03
+- 17.12.: E-04...E-06, M-03...M-05, N-04...N-06
+- 19.12.: Z-01...Z-04
+
+---
+
+## 8. Git + YouTrack (obavezni workflow)
+
+### Provjera YouTrack pristupa
+
+1. Emir: Settings -> People -> sva trojica s pravom Update Issue
+2. Svaki clan: vidi projekat, board, moze mijenjati State na issue-u
+
+### Jedan feature = jedan ESK issue
+
+```text
+1. YouTrack: State = In Progress
+2. git checkout main && git pull
+3. git checkout -b feature/ESK-57-kratki-opis
+4. Radi kod; commit PORUKA pocinje s ESK-ID:
+   git commit -m "ESK-57 Dodan Maven pom.xml"
+5. git push -u origin feature/ESK-57-kratki-opis
+6. GitHub PR u main (review + zelen CI)
+7. Merge
+8. YouTrack: State = Done
+```
+
+| Sta | Format |
+| --- | --- |
+| Grana | `feature/ESK-<broj>-opis` |
+| Commit / PR | `ESK-<broj> Opis` |
+
+Koristi **ESK-broj** iz YouTrack-a, ne A-01/M-01 (to je samo summary).
+
+- Ne pushati direktno na `main`
+- Ne mjesati vise issue-a u jednu granu
+- VCS integracija: Project Settings -> Version Control -> GitHub
+
+### Definition of Done
+
+- PR povezan s ESK-ID
+- CI zelen
+- Review drugog clana
+- Unit test za servisnu logiku (gdje ima smisla)
+- Issue Done
+
+---
+
+## 9. CI / testovi - kada
+
+- Ne pisati feature testove prije koda
+- E-01 kostur -> E-02 CI koji builda/testira prazan ili smoke setup
+- Testovi uz feature (E-03, M-01...) u istom PR-u
+
+---
+
+## 10. Fajlovi
+
+U **eSekretar/** (IDE / modul, ovaj folder):
+
+| Fajl | Namjena | U Git? |
+| --- | --- | --- |
+| `TIM-DOKUMENTACIJA.md` | Ovaj prirucnik | **DA** |
+| `AGENTS.md` | Pravila za AI agente u IDE | **NE** |
+
+U **docs/youtrack/** (Git root):
+
+| Fajl | Namjena | U Git? |
+| --- | --- | --- |
+| `TASKOVI-SKRACENO.md` | Lista YouTrack taskova | po zelji |
+
+KB članak **Opis projekta i zahtjevi** živi samo u YouTracku (ne u Gitu). Edit u **Markdown** modu, ne Visual.
+Lista taskova: `../docs/youtrack/TASKOVI-SKRACENO.md` (iz ovog foldera).
+
+---
+
+## 11. Brzi FAQ
+
+**Zasto sprintovi ako je Waterfall?**  
+Samo UI YouTrack-a; sprint = faza. Metoda ostaje Waterfall.
+
+**Zasto M-01 a u planu STU?**  
+M-01 je veliki YouTrack task; STU-01... su checklist unutra.
+
+**Svi taskovi su u Open?**  
+Normalno dok ne radite. Prevuci u In Progress kad kreneš.
+
+**Swimlanes?**  
+Po Assignee - pregled po osobi; ne zamjenjuju State.
+
+**Due Date nema na formi?**  
+Settings -> Custom Fields -> Use existing -> Due Date (nije auto-attach na default template).
+
+**Tag Shared / Remove on resolution?**  
+Shared ON (tim); Remove on resolution OFF (FR ostaje na Done).
+
+**Gantt - svih 55?**  
+Ne. Samo F1-F6.
+
+**CI testovi bez koda?**  
+Ne. CI prvo zelen build; testovi uz implementaciju.
+
+**Gdje je detalj sta raditi u A-01 / M-01?**  
+Sekcija **12** ispod (checklist po tasku).
+
+**Ko pravi semu baze i je li gotova?**  
+Adnan, task D-02. Gotova je: ER, `V1__init.sql`, `V2__seed.sql` i view su u repou. Svi je prate (sekcija 6.1). Ne pise se nova sema uz feature.
+
+**Kako pokrenuti app bez svog MySQL root-a?**  
+Docker Desktop, pa `mvn javafx:run`. Baza je na portu 3307, korisnik i lozinka `esekretar`. Detalj u sekciji 6.2.
+
+---
+
+## 12. Detaljni opis svakog taska (sta i kako)
+
+Kako koristiti:
+1. Otvori YouTrack issue (npr. A-02)
+2. Nadji ID u ovoj sekciji
+3. Radi checklist redom
+4. Kad je sve oznaceno -> State Done
+
+Za F3, u zagradi je mapiranje na stari plan (INF, STU...).
+
+---
+
+### F1 Analiza
+
+#### A-01 YouTrack + GitHub setup (Emir)
+
+**Gotovo kada:** tim ima YouTrack (board, polja, KB) i GitHub repo s pristupom.
+
+Checklist:
+- [ ] YouTrack projekat ESK; polja Type, State, MoSCoW, Faza, Due Date, Assignee
+- [ ] State: Open, In Progress, Code Review, Done, Obsolete
+- [ ] Board eSekretar Waterfall; kolone = State; swimlanes = Assignee; sprintovi = Faza
+- [ ] Uneseni epici F1-F6 i skraceni taskovi; Faza i Due Date popunjeni
+- [ ] Gantt: samo F1-F6, start 16.11.2026, bez Estimation
+- [ ] KB: Pravila rada + Opis projekta i zahtjevi
+- [ ] People: Emir, Emin, Adnan mogu editovati issue-e
+- [ ] Tagovi FR/NFR/milestone Shared ON, Remove on resolution OFF
+- [ ] GitHub repo; README; .gitignore (Java/Maven + AGENTS/TIM van Gita)
+- [ ] Emin i Adnan kao GitHub collaboratori (invite prihvacen)
+- [ ] (Opciono) VCS YouTrack <-> GitHub
+
+#### A-02 Sastanak s klijentom + Excel/izvjestaj (Emir + Adnan)
+
+**Gotovo kada:** odgovori + struktura Excela/ministarstva u SRS (puni Excel nije potreban).
+
+- [x] Odgovori + primjer reda + ministarstvo + fakulteti u SRS v1.4
+- [x] Pun produkcijski Excel **ne treba** — mock seed u F3
+
+#### A-03 Poslovni procesi, uloge, use case (Emin)
+
+**Gotovo kada:** dokumentovani procesi + use case dijagram + kratki opisi UC.
+
+- [x] `docs/dijagrami/use-case.png` + `docs/dijagrami/use-case-opis.pdf` (ESK-9/12)
+- [x] Linkovi u SRS v1.6 (§4–§5); bez use-case.md
+
+#### A-04 Lista FR i NFR sa MoSCoW (Emir + Adnan NFR)
+
+**Gotovo kada:** kompletan spisak u SRS (§6–7). YouTrack → **Done**.
+
+- [x] FR/NFR + MoSCoW u `docs/SRS-v1.0.md`
+
+#### A-05 SRS v1.0 (Emir)
+
+**Gotovo kada:** SRS spaja F1. **Fajl:** `docs/SRS-v1.0.md` v1.6.
+
+- [x] Sve sekcije; A-03 PNG + kratki PDF opis
+- [ ] Commit/push `feature/ESK-12-srs-finish` (ti lokalno)
+
+#### A-06 Review SRS + M1 (Emir)
+
+**Bez** potvrde klijenta na SRS.
+
+- [x] Tim review SRS; F1 taskovi Done (18./19.11.2026)
+- [x] Milestone M1 / F1 zatvoren u YouTracku
+
+---
+
+### F2 Dizajn
+
+#### D-01 Arhitektura, paketi, Git, plan CI/CD (Emir)
+
+**Fajl:** `docs/arhitektura.pdf` (ESK-13)
+
+- [x] Dokument slojeva: View -> Controller -> Service -> DAO -> DB
+- [x] Struktura paketa `ba.sczenica.esekretar`
+- [x] Izbor biblioteka s kratkim obrazlozenjem
+- [x] Git pravila (grana, commit ESK-id, PR, tagovi)
+- [x] Plan CI: ci.yml (build+test), release.yml (tag v*), jpackage Windows
+- [ ] Commit + PR (ti lokalno)
+
+#### D-02 ER + SQL V1/V2 + view (Adnan)
+
+Sema je gotova i u repou. Kasniji taskovi je ne mijenjaju usput (sekcija 6.1).
+
+- [x] ER dijagram (student, prijava, soba, smjestaj, uplata, cijena, kanton...)
+- [x] Relacijska sema: tipovi, PK/FK, indeksi, unique (JMBG, broj ugovora u godini)
+- [x] `V1__init.sql` + `V2__seed.sql` (admin, fakulteti, kantoni, sobe, cijena 165 KM)
+- [x] View `v_student_pregled` (Excel kolone + uplate + dug)
+- [x] Whitelist kolona za custom upite
+
+#### D-03 UML klasa + dijagram stanja (Emin)
+
+- [ ] UML: model + enumi
+- [ ] UML: DAO + servisi (glavni)
+- [ ] Dijagram stanja prijave (PRIJAVLJEN, LISTA_CEKANJA, PRIMLJEN, ODBIJEN, ISELJEN)
+
+#### D-04 Mockup Emir
+
+**Folder:** `docs/mockupi/` (ESK-16)
+
+- [x] Login (`01-login.html`)
+- [x] Glavni prozor (`02-glavni-prozor.html`)
+- [x] Custom upit (`03-custom-upit.html`)
+- [x] Uvoz Excel (`04-uvoz-excel.html`)
+- [x] Korisnici, postavke (`05`, `06`)
+- [ ] Commit + PR (ti lokalno)
+
+#### D-05 Mockup Emin
+
+- [ ] Lista studenata (filteri)
+- [ ] Forma studenta (sve Excel kolone)
+- [ ] Detalji studenta
+- [ ] Lista cekanja
+- [ ] Carobnjak prenosa
+- [ ] Dashboard (skica kartica/grafikona)
+
+#### D-06 Mockup Adnan
+
+- [ ] Pregled soba po spratovima
+- [ ] Detalji sobe / zaduzenje
+- [ ] Matrica uplata kao Excel
+- [ ] Unos uplate, dugovanja
+- [ ] Cijena smjestaja
+- [ ] Izvjestaji, backup
+
+#### D-07 Format izvjestaja + plan testiranja (Adnan / Emin)
+
+- [ ] Zaglavlje ustanove, kolone za ministarstvo
+- [ ] Lista rucnih/unit/IT test slucajeva po FR
+
+#### D-08 Review dizajna M2 (Emir)
+
+- [ ] Tim review ER/UML/mockupa
+- [ ] Milestone M2; F2 Done
+
+---
+
+### F3 Implementacija - Emir
+
+#### E-01 Maven kostur (INF) - Due 03.12. (ESK-21)
+
+**Zavisi od:** F2 (D-02 SQL skripte spremne).
+
+- [x] `pom.xml` u Git rootu: Java 25, JavaFX 25, javafx-maven-plugin
+- [x] Zavisnosti: MySQL, HikariCP, Flyway, BCrypt, iText, POI, AtlantaFX, Jackson, Logback, JUnit, Mockito
+- [x] Paketi i resursi (view, css, db/migration)
+- [x] Main + Launcher
+- [x] AppConfig (config.example.properties u Gitu; config.properties van Gita)
+- [x] Database + HikariCP + transakcije
+- [x] Flyway: V1/V2 (+ R__) iz dizajna
+- [x] AppContext + FXML controller factory
+- [x] SceneNavigator, main.fxml, CSS, AlertUtil
+- [x] Validator + BaseDao + Logback
+- [x] Aplikacija se pokrece i pokazuje glavni prozor (Docker MySQL na 3307, korisnik `esekretar`; ne treba licni root)
+
+#### E-02 CI/CD (CI) - Due 10.12.
+
+**Zavisi od:** E-01.
+
+- [ ] `.github/workflows/ci.yml` (ubuntu, Temurin 25, Maven, unit testovi)
+- [ ] Integracijski testovi *IT + MySQL service (kad postoje)
+- [ ] Badge / vidljivi rezultati u PR
+- [ ] (Kad moze) zastita main: CI + review
+- [ ] Pakovanje JAR + libs; jpackage Windows zip artefakt
+- [ ] `release.yml` za tag `v*`
+- [ ] Tag `v0.1.0` kad kostur prolazi CI
+
+Napomena: prvo zelen build; feature testove dodavati uz E-03/M-01...
+
+#### E-03 Prijava i korisnici (AUT) - Due 10.12.
+
+**Zavisi od:** E-01, N-01 (aktivna godina u Session).
+
+- [ ] Model Korisnik (e-mail jedinstven, prikazno ime); KorisnikDao
+- [ ] PasswordUtil BCrypt + test
+- [ ] AuthService (prijava e-mail+lozinka, odjava, blokada 5x) + testovi
+- [ ] Session (korisnik + aktivna godina)
+- [ ] login.fxml + LoginController (polje E-mail)
+- [ ] Puni pristup nakon prijave; provjera u servisima
+- [ ] Promjena vlastite lozinke
+- [ ] KorisnikService + ekran korisnika
+- [ ] Odjava; KorisnikDaoIT
+
+#### E-04 Postavke, tema, notifikacije okvir (PST + NOT) - Due 17.12.
+
+- [ ] PostavkeDao/Service (kljuc-vrijednost)
+- [ ] Tamna/svijetla tema bez restarta; pamcenje po korisniku
+- [ ] Ekran postavki (ustanova, mysqldump putanja, backup folder, interval)
+- [ ] NotifikacijaService + model
+- [ ] Zvonce u headeru + toast
+
+#### E-05 Custom upiti (CQ) - Due 17.12.
+
+**Zavisi od:** IZV eksporteri (N-05 bar TableData/Pdf/Excel) i D-08 view.
+
+- [ ] Migracija/view v_student_pregled
+- [ ] QueryDefinition + whitelist
+- [ ] QueryBuilder (parametrizovan SQL) + testovi injection
+- [ ] UI: kolone, filteri, pregled
+- [ ] Export PDF i **.xlsx** (FileChooser, snimanje fajla)
+- [ ] Sabloni (JSON u bazi)
+
+#### E-06 Uvoz Excel + Pregled kao Excel (IMP + IZV-13) - Due 17.12.
+
+**Zavisi od:** M-01, N-03, N-04, N-01/AKG-06; N-05 ExcelExporter.
+
+- [ ] Citanje .xlsx (POI), pregled prije uvoza
+- [ ] Mapiranje kolona (ime/prezime, kanton, fakultet, mjeseci, soba)
+- [ ] Validacija + izvjestaj gresaka
+- [ ] Uvoz u transakciji za izabranu godinu (ADMIN ekran)
+- [ ] Izvjestaj "Pregled kao Excel" (sve kolone + mjeseci)
+- [ ] Dugme **Izvezi .xlsx** -> snimi fajl kompatibilan sa starim Excelom (rezerva)
+
+---
+
+### F3 Implementacija - Emin
+
+#### M-01 Studenti i prijave (STU) - Due 10.12.
+
+**Zavisi od:** E-01 (bolje i N-01).
+
+Checklist (STU-01..18 sažeto):
+- [ ] Modeli Student, Prijava, Fakultet, Kanton, StatusHistorija + enumi
+- [ ] DAO CRUD; pretraga ime/JMBG/licna/pasos
+- [ ] StudentService / PrijavaService + jedinstvenost JMBG i broj ugovora + testovi
+- [ ] Lista studenata + filteri (status, fakultet, kanton, opcina...)
+- [ ] Forma: licni podaci + opcina autocomplete
+- [ ] Forma: podaci za aktivnu godinu + uvjerenja
+- [ ] Fotografija (upload, skaliranje, prikaz)
+- [ ] Detalji studenta; brisanje uz potvrdu
+- [ ] Demo podaci; DaoIT testovi
+- [ ] Filter "Nedostaju uvjerenja"
+
+#### M-02 Strani studenti + pretraga (STR + PRT) - Due 10.12.
+
+**Zavisi od:** M-01.
+
+- [ ] Polja strani (drzava, pasos, razmjena, boravak) vidljiva za STRANI
+- [ ] Validacija pasos umjesto JMBG + testovi
+- [ ] Filter "Strani studenti"
+- [ ] Globalna pretraga u headeru (ime, JMBG, ugovor, soba...)
+- [ ] Popup rezultata -> detalji
+
+#### M-03 Lista cekanja (LC) - Due 17.12.
+
+**Zavisi od:** M-01, N-03.
+
+- [ ] Rang (bodovi, pa datum)
+- [ ] Primi (PRIMLJEN, NAKNADNO) + zaduzenje sobe
+- [ ] Odbij s razlogom
+- [ ] Ekran liste; historija statusa u detaljima
+- [ ] Unit testovi servisa
+
+#### M-04 Prenos (PRE) - Due 17.12.
+
+**Zavisi od:** N-01/AKG, M-01, N-03.
+
+- [ ] Kandidati PRIMLJEN iz izvorne godine
+- [ ] Prenos u transakciji; opcije godina+1 / zadrzi sobu
+- [ ] Ne prenosi ugovor/uvjerenja; prenosi karticu
+- [ ] Carobnjak 3 koraka + IT test
+
+#### M-05 Dashboard + NOT pravila (DSH) - Due 17.12.
+
+**Zavisi od:** M-01 (bolje N-02, N-04).
+
+- [ ] Agregati: smjesteni, slobodna mjesta, lista cekanja, strani, dug
+- [ ] Pie/Bar/Line chartovi
+- [ ] Osvjezavanje pri promjeni godine/podataka
+- [ ] NOT pravila: lista cekanja+slobodna mjesta; istek boravka; bez foto/uvjerenja
+
+---
+
+### F3 Implementacija - Adnan
+
+#### N-01 Akademske godine + cijena (AKG) - Due 03.12.
+
+**Zavisi od:** E-01 (Flyway).
+
+- [ ] Model/DAO AkademskaGodina
+- [ ] Service: jedna aktivna; lista mjeseci iz perioda + testovi
+- [ ] Ekran godina (naziv, period od-do)
+- [ ] Izbor aktivne godine u headeru
+- [ ] CijenaSmjestaja DAO; CijenaService (vazeca po mjesecu) + testovi
+- [ ] Ekran cijene (ADMIN mijenja od datuma; historija)
+- [ ] Seed 165 KM
+
+#### N-02 Sobe (SOB) - Due 10.12.
+
+**Zavisi od:** E-01.
+
+- [ ] Model/DAO/Service (jedinstven broj, kapacitet) + testovi
+- [ ] Lista + forma
+- [ ] Vizuelni pregled po spratovima (boje)
+- [ ] Detalji + historija; filteri
+- [ ] SobaDaoIT
+
+#### N-03 Smjestaj (SMJ) - Due 10.12.
+
+**Zavisi od:** E-01, M-01.
+
+- [ ] SmjestajDao
+- [ ] zaduzi / premjesti / razduzi + testovi (kapacitet, tip, transakcija)
+- [ ] Dijalog zaduzenja
+- [ ] Akcije u detaljima studenta/sobe
+- [ ] SmjestajDaoIT
+
+#### N-04 Uplate (UPL) - Due 17.12.
+
+**Zavisi od:** M-01, N-01 (CijenaService).
+
+- [ ] Uplata model/DAO/Service + testovi
+- [ ] Obracun duga (vazeca cijena x mjeseci - uplaceno)
+- [ ] Dijalog unosa (iznos predlozen po cijeni)
+- [ ] Uplate u detaljima studenta
+- [ ] Matrica kao Excel (10..7) + boje
+- [ ] Ekran dugovanja
+- [ ] Brzi unos dvoklik na celiju
+- [ ] UplataDaoIT
+
+#### N-05 Izvjestaji (IZV) - Due 17.12.
+
+**Zavisi od:** E-01 eksporteri-osnova; bolje M-01/N-04 za podatke.
+
+- [ ] TableData, **ExcelExporter** (pravi `.xlsx` preko POI), PdfExporter + testovi
+- [ ] IzvjestajService + ekran
+- [ ] Spiskovi: smjesteni, sobe, lista cekanja, strani, uplate/dug, statistika
+- [ ] Export dugmad: **PDF** i **.xlsx** (FileChooser); pozadinski Task
+
+(Napomena: IZV-13 "Pregled kao Excel" + izvoz .xlsx za rezervu radi Emir u E-06.)
+
+#### N-06 Backup + NOT pravila (BKP) - Due 17.12.
+
+- [ ] BackupService (mysqldump, lozinka ne u CLI)
+- [ ] Restore uz dvostruku potvrdu
+- [ ] Ekran (ADMIN)
+- [ ] Automatski backup po intervalu/postavci
+- [ ] Unit test BackupService
+- [ ] NOT: neplacen prošli mjesec; backup stariji od 7 dana
+
+---
+
+### F3 Rezerva
+
+#### Z-01 Feature freeze v0.9.0 (Emir) - Due 19.12.
+
+- [ ] Svi Must taskovi Done ili dogovoreni
+- [ ] Tag `v0.9.0`; milestone M3
+
+#### Z-02 Rezerva CR (Emir)
+
+- [ ] Odobreni Change Request-ovi u ova 2 dana
+
+#### Z-05 Should: Zaboravljena lozinka + mail (Emir) — FR-24
+
+- [ ] Link na login: Zaboravljena lozinka?
+- [ ] Unos e-maila naloga; ista poruka bez obzira postoji li nalog
+- [ ] Slanje privremene lozinke / reset uputa na e-mail sekretarice (SMTP iz postavki)
+- [ ] Forsirana promjena lozinke nakon prijave s privremenom
+- [ ] Unit/smoke test gdje je moguce (mock mail)
+
+#### Z-03 Could Audit (Emir)
+
+- [ ] AuditService + ekran historije (ADMIN)
+
+#### Z-04 Could PDF kartica (Emin)
+
+- [ ] PDF s fotografijom + dugme u detaljima
+
+---
+
+### F4 Testiranje (Due 23.12.)
+
+#### T-01 CI + sigurnosni smoke (Emir)
+
+- [ ] Svi automatski testovi zeleni
+- [ ] Bez logina nema podataka; SQL injection smoke na pretrazi/custom
+
+#### T-02 Rucni test platforma (Emir)
+
+- [ ] Auth, korisnici, postavke, custom upiti, uvoz Excel
+
+#### T-03 Rucni test studenti (Emin)
+
+- [ ] Studenti, strani, lista cekanja, prenos, dashboard
+
+#### T-04 Rucni test smjestaj/finansije (Adnan)
+
+- [ ] Sobe, smjestaj, uplate, izvjestaji, backup
+- [ ] Instalacija zip na cistom Windowsu
+- [ ] Probni uvoz anonimiziranog Excel-a (brojke)
+
+#### T-05 UAT + bugovi (Emir)
+
+- [ ] Demo klijentu; Bug/CR issue-i; ispravke
+
+#### T-06 Test izvjestaj + v1.0.0-rc1 (Emin/Emir)
+
+- [ ] Kratki test izvjestaj
+- [ ] Tag `v1.0.0-rc1` (M4)
+
+---
+
+### F5 Isporuka (Due 28.12.)
+
+#### R-01 Release v1.0.0 (Emir)
+
+- [ ] Verzija u pom + CHANGELOG
+- [ ] Tag v1.0.0 + GitHub Release (zip + JAR) M5
+
+#### R-02 Uputstvo instalacije (Adnan)
+
+- [ ] MySQL, baza, config.properties, prvo pokretanje, uvoz Excel-a
+
+#### R-03 Korisnicko uputstvo (Emin)
+
+- [ ] Screenshotovi + opis aplikacije / use case final
+
+#### R-04 Dokumentacija metoda + CI + ER/UML (Emir + Adnan)
+
+- [ ] Waterfall + YouTrack board/Gantt
+- [ ] CI/CD opis + link Release
+- [ ] ER/UML uskladjeni s kodom
+
+#### R-05 Finalni PDF + prezentacija (Emin + Adnan)
+
+- [ ] Spojeni dokument
+- [ ] Slajdovi + demo scenario
+
+---
+
+### F6 Odrzavanje (Due 31.12.)
+
+#### O-01 Bugovi / v1.0.1 (Emir)
+
+- [ ] Pracenje Bug issue-a; patch release po potrebi
+
+#### O-02 Generalna proba (Adnan)
+
+- [ ] Proba prezentacije s timom
+
+#### O-03 Zatvaranje (Emir)
+
+- [ ] Svi issue-i Done/Obsolete
+- [ ] Finalni YouTrack export

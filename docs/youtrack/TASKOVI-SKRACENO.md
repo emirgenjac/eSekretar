@@ -1,7 +1,7 @@
 # eSekretar - skracena lista za YouTrack (~60 taskova)
 
 **Detaljan opis sta i kako uraditi za svaki task:**  
-`eSekretar/TIM-DOKUMENTACIJA.md` -> **sekcija 12** (lokalno, van Gita).
+`eSekretar/TIM-DOKUMENTACIJA.md` -> **sekcija 12**.
 
 Ovaj fajl = naslovi za YouTrack. Najprije epici F1-F6, pa taskovi kao subtask.  
 Polja: Type, State=Open, Assignee, Due Date, MoSCoW, Faza, tagovi FR-xx.

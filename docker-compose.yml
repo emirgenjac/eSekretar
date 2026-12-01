@@ -1,0 +1,30 @@
+# Razvojna baza. Isti MySQL 8 kao produkcija, ali zaseban kontejner.
+# Korisnik, lozinka i baza su projektni (esekretar), ne lični nalog.
+# Podaci ostaju u volume-u esekretar-mysql između pokretanja.
+# Produkcijska instalacija ovo ne koristi: ona ima svoj config.properties.
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: esekretar-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: esekretar
+      MYSQL_DATABASE: esekretar
+      MYSQL_USER: esekretar
+      MYSQL_PASSWORD: esekretar
+    ports:
+      - "3307:3306"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_hr_0900_ai_ci
+    healthcheck:
+      test: ["CMD", "mysql", "-h", "127.0.0.1", "-uesekretar", "-pesekretar", "-e", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    volumes:
+      - esekretar-mysql:/var/lib/mysql
+
+volumes:
+  esekretar-mysql:
