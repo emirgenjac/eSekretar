@@ -11,6 +11,11 @@ public class ValidacijaException extends RuntimeException {
         this.greske = Map.copyOf(greske);
     }
 
+    /** Jedna greška koja nije vezana za konkretno polje (ključ "opste"). */
+    public ValidacijaException(String poruka) {
+        this(Map.of("opste", poruka));
+    }
+
     public Map<String, String> getGreske() {
         return greske;
     }

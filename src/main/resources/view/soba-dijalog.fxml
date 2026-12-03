@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ButtonType?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DialogPane?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Nova soba / Uredi sobu (FR-07) -->
+<DialogPane fx:id="dialogPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ba.sczenica.esekretar.controller.SobaDijalogController"
+            stylesheets="@../css/sobe.css" prefWidth="420">
+    <content>
+        <VBox spacing="10">
+            <GridPane hgap="12" vgap="10">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="90"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Broj sobe *" GridPane.rowIndex="0"/>
+                <TextField fx:id="brojPolje" promptText="npr. 19" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Sprat *" GridPane.rowIndex="1"/>
+                <Spinner fx:id="spratPolje" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Kapacitet *" GridPane.rowIndex="2"/>
+                <Spinner fx:id="kapacitetPolje" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Tip *" GridPane.rowIndex="3"/>
+                <ComboBox fx:id="tipPolje" promptText="muška / ženska" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label text="Status" GridPane.rowIndex="4"/>
+                <ComboBox fx:id="statusPolje" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                <Label text="Napomena" GridPane.rowIndex="5"/>
+                <TextArea fx:id="napomenaPolje" prefRowCount="3" wrapText="true"
+                          GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+            </GridPane>
+            <Label fx:id="greskaLabel" wrapText="true" styleClass="greska"/>
+            <Label wrapText="true" styleClass="sazetak-sitno"
+                   text="Sprat 0 = prizemlje. Zauzeta soba ne može promijeniti tip, ići van upotrebe ni dobiti manji kapacitet od broja stanara."/>
+        </VBox>
+    </content>
+    <buttonTypes>
+        <ButtonType fx:id="snimiTip" text="Snimi" buttonData="OK_DONE"/>
+        <ButtonType text="Odustani" buttonData="CANCEL_CLOSE"/>
+    </buttonTypes>
+</DialogPane>

@@ -1,0 +1,122 @@
+/* Sobe (N-02), boje prate mockup D-06 (stil-d06.css). */
+
+.sobe-ekran {
+    -fx-background-color: #f3f5f9;
+}
+
+.ekran-naslov {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #111827;
+}
+
+.dugme-glavno {
+    -fx-background-color: #111827;
+    -fx-text-fill: white;
+}
+
+.dugme-opasno {
+    -fx-background-color: #b91c1c;
+    -fx-text-fill: white;
+}
+
+.sazetak, .panel {
+    -fx-background-color: white;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 10 14;
+}
+
+.sazetak-broj {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.sazetak-sitno {
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 11px;
+}
+
+.sobe-scroll, .sobe-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: #f3f5f9;
+}
+
+.sprat-naslov, .panel-naslov {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #4b5563;
+    -fx-padding: 6 0 0 0;
+}
+
+.soba-kartica {
+    -fx-background-color: white;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8 10;
+    -fx-pref-width: 84;
+    -fx-min-width: 84;
+    -fx-cursor: hand;
+}
+
+.soba-kartica:hover {
+    -fx-border-color: #38bdf8;
+    -fx-border-width: 2;
+    -fx-padding: 7 9;
+}
+
+.soba-kartica.slobodna {
+    -fx-background-color: #f0fdf4;
+    -fx-border-color: #86efac;
+}
+
+.soba-kartica.van-upotrebe {
+    -fx-background-color: #e5e7eb;
+}
+
+.soba-broj {
+    -fx-font-weight: bold;
+    -fx-text-fill: #111827;
+}
+
+.soba-stanje {
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 11px;
+}
+
+.bedz {
+    -fx-padding: 1 7;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.bedz-m { -fx-background-color: #e0f2fe; -fx-border-color: #7dd3fc; -fx-text-fill: #075985; }
+.bedz-z { -fx-background-color: #fce7f3; -fx-border-color: #f9a8d4; -fx-text-fill: #9d174d; }
+.bedz-ok { -fx-background-color: #dcfce7; -fx-border-color: #86efac; -fx-text-fill: #166534; }
+.bedz-siva { -fx-background-color: #e5e7eb; -fx-border-color: #d1d5db; -fx-text-fill: #374151; }
+
+.mjesto-zauzeto.mjesto-m { -fx-fill: #0284c7; }
+.mjesto-zauzeto.mjesto-z { -fx-fill: #db2777; }
+.mjesto-slobodno { -fx-fill: white; -fx-stroke: #9ca3af; }
+.van-upotrebe .mjesto-slobodno { -fx-fill: #d1d5db; -fx-stroke: #9ca3af; }
+
+.napomena-traka {
+    -fx-background-color: #fffbeb;
+    -fx-border-color: #fcd34d;
+    -fx-text-fill: #92400e;
+    -fx-padding: 8 12;
+    -fx-font-size: 11px;
+}
+
+.greska {
+    -fx-text-fill: #b91c1c;
+}
+
+.prazno {
+    -fx-text-fill: #6b7280;
+    -fx-padding: 20 0;
+}

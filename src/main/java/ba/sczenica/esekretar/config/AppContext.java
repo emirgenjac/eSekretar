@@ -2,6 +2,7 @@ package ba.sczenica.esekretar.config;
 
 import ba.sczenica.esekretar.dao.AkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.CijenaSmjestajaDao;
+import ba.sczenica.esekretar.dao.SobaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcAkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcCijenaSmjestajaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcFotografijaDao;
@@ -9,6 +10,7 @@ import ba.sczenica.esekretar.dao.impl.JdbcKorisnikDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPrijavaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPrijavaStatusHistorijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcSifarnikDao;
+import ba.sczenica.esekretar.dao.impl.JdbcSobaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcStudentDao;
 import ba.sczenica.esekretar.dao.impl.JdbcStudentPregledDao;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
@@ -16,6 +18,7 @@ import ba.sczenica.esekretar.service.AuthService;
 import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.PrijavaService;
 import ba.sczenica.esekretar.service.Session;
+import ba.sczenica.esekretar.service.SobaService;
 import ba.sczenica.esekretar.service.StudentService;
 import ba.sczenica.esekretar.util.PasswordUtil;
 import ba.sczenica.esekretar.ui.SceneNavigator;
@@ -47,6 +50,8 @@ public final class AppContext implements AutoCloseable {
     private AkademskaGodinaService akademskaGodinaService;
     private StudentService studentService;
     private PrijavaService prijavaService;
+    private SobaDao sobaDao;
+    private SobaService sobaService;
     private final Session session = new Session();
     private AuthService authService;
 
@@ -109,6 +114,22 @@ public final class AppContext implements AutoCloseable {
                     this::trenutniKorisnikId);
         }
         return prijavaService;
+    }
+
+    // --- N-02 sobe ---
+
+    public synchronized SobaDao sobaDao() {
+        if (sobaDao == null) {
+            sobaDao = new JdbcSobaDao(transactionManager);
+        }
+        return sobaDao;
+    }
+
+    public synchronized SobaService sobaService() {
+        if (sobaService == null) {
+            sobaService = new SobaService(sobaDao(), transactionManager);
+        }
+        return sobaService;
     }
 
     public Session session() {
