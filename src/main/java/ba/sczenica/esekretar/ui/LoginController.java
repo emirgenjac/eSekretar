@@ -52,6 +52,7 @@ public class LoginController {
         sakrijGresku();
         try {
             Korisnik korisnik = appContext.authService().prijavi(txtEmail.getText(), txtLozinka.getText());
+            appContext.navigator().primijeniTemu(korisnik.getTema());
             if (korisnik.isMoraPromijenitiLozinku()) {
                 prikaziNovuLozinku(korisnik);
             } else {
