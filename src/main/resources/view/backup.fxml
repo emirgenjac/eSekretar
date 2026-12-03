@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Ekran Backup / restore (mockup D06-10, FR-19). Samo za prijavljenog korisnika. -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ba.sczenica.esekretar.controller.BackupController"
+      spacing="16" styleClass="sadrzaj">
+    <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+
+    <Label text="Backup / restore" styleClass="naslov"/>
+
+    <HBox spacing="16">
+        <VBox styleClass="kartica" spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Posljednji backup" styleClass="kartica-naslov"/>
+            <Label fx:id="posljednjiLabel" text="—" styleClass="stat"/>
+            <Label fx:id="posljednjiStatusLabel" styleClass="muted"/>
+        </VBox>
+        <VBox styleClass="kartica" spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Sljedeći automatski" styleClass="kartica-naslov"/>
+            <Label fx:id="sljedeciLabel" text="—" styleClass="stat"/>
+            <Label fx:id="intervalLabel" styleClass="muted"/>
+        </VBox>
+    </HBox>
+
+    <TableView fx:id="tabela" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="Još nema backupa."/></placeholder>
+        <columns>
+            <TableColumn fx:id="fajlKolona" text="Fajl" prefWidth="300"/>
+            <TableColumn fx:id="kreiranKolona" text="Kreiran" prefWidth="150"/>
+            <TableColumn fx:id="vrstaKolona" text="Vrsta" prefWidth="170"/>
+            <TableColumn fx:id="velicinaKolona" text="Veličina" prefWidth="100"/>
+        </columns>
+    </TableView>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button fx:id="napraviButton" text="Napravi backup sada" onAction="#onNapraviBackup" defaultButton="true"/>
+        <Button fx:id="excelButton" text="Excel backup (.xlsx)" onAction="#onExcelBackup" styleClass="secondary"/>
+        <Button fx:id="otvoriFolderButton" text="Otvori folder" onAction="#onOtvoriFolder" styleClass="secondary"/>
+        <Button fx:id="vratiButton" text="Vrati odabrani…" onAction="#onVrati" styleClass="danger"/>
+        <ProgressIndicator fx:id="napredak" prefWidth="22" prefHeight="22"/>
+        <Label fx:id="porukaLabel" styleClass="muted"/>
+    </HBox>
+
+    <Label wrapText="true" styleClass="note"
+           text="Backup se pravi preko mysqldump i uključuje fotografije. Folder, interval i upozorenje nakon N dana mijenjaju se u Postavkama."/>
+</VBox>
