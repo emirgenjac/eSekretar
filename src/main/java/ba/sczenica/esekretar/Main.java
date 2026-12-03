@@ -40,7 +40,11 @@ public class Main extends Application {
             SceneNavigator navigator = new SceneNavigator(stage, appContext);
             appContext.setNavigator(navigator);
 
-            navigator.showMain();
+            if (config.prijavaUkljucena()) {
+                navigator.showLogin();
+            } else {
+                navigator.showMain();
+            }
             stage.setTitle("eSekretar");
             stage.setMinWidth(960);
             stage.setMinHeight(600);
