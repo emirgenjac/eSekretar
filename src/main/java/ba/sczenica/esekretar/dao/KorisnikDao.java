@@ -1,14 +1,22 @@
 package ba.sczenica.esekretar.dao;
 
 import ba.sczenica.esekretar.model.Korisnik;
+import java.util.List;
 import java.util.Optional;
 
-/** Pristup nalogu za prijavu. Ekran korisnika (FR-03) dolazi kasnije. */
+/** Pristup nalogu (FR-01, FR-03). */
 public interface KorisnikDao {
 
     Optional<Korisnik> findById(Long id);
 
     Optional<Korisnik> findByEmail(String email);
+
+    List<Korisnik> findAll();
+
+    Long insert(Korisnik korisnik);
+
+    /** E-mail, ime, aktivan i, ako je promijenjena, lozinka. */
+    void updateNalog(Korisnik korisnik);
 
     /**
      * Snima polja koja mijenja prijava: hash, zastavicu promjene lozinke, brojač,

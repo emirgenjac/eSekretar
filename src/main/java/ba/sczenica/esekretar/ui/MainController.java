@@ -8,6 +8,7 @@ import ba.sczenica.esekretar.controller.StudentiController;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.List;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
@@ -40,6 +41,8 @@ public class MainController {
     private Button navStudenti;
     @FXML
     private Button navGodine;
+    @FXML
+    private Button navKorisnici;
     @FXML
     private Button btnOdjava;
 
@@ -76,6 +79,11 @@ public class MainController {
         c.setOnAktivnaPromijenjena(this::osvjeziGodinu);
     }
 
+    @FXML
+    private void onKorisnici() {
+        prikazi("/view/korisnici.fxml", navKorisnici);
+    }
+
     private void prikaziStudente() {
         StudentiController c = prikazi("/view/studenti.fxml", navStudenti);
         c.setOnOtvori(this::prikaziStudenta);
@@ -97,8 +105,9 @@ public class MainController {
             throw new UncheckedIOException("Ne mogu učitati ekran " + fxml, e);
         }
         sadrzaj.getChildren().setAll(ekran);
-        navStudenti.getStyleClass().remove("nav-aktivan");
-        navGodine.getStyleClass().remove("nav-aktivan");
+        for (Button stavka : List.of(navStudenti, navGodine, navKorisnici)) {
+            stavka.getStyleClass().remove("nav-aktivan");
+        }
         nav.getStyleClass().add("nav-aktivan");
         return loader.getController();
     }

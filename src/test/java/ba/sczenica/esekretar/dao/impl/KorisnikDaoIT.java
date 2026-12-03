@@ -87,6 +87,31 @@ class KorisnikDaoIT {
     }
 
     @Test
+    void noviNalogSeVidiUListiIPonisti() {
+        uTransakciji(() -> {
+            Korisnik k = new Korisnik();
+            k.setEmail("test.esk23@sczenica.ba");
+            k.setPrikaznoIme("Test nalog");
+            k.setLozinkaHash("123456789012345678901234567890123456789012345678901234567890");
+            k.setAktivan(false);
+            k.setMoraPromijenitiLozinku(true);
+            dao.insert(k);
+
+            Korisnik izBaze = dao.findByEmail("test.esk23@sczenica.ba").orElseThrow();
+            assertEquals("Test nalog", izBaze.getPrikaznoIme());
+            assertFalse(izBaze.isAktivan());
+            assertTrue(izBaze.isMoraPromijenitiLozinku());
+            izBaze.setPrikaznoIme("Izmijenjen");
+            izBaze.setAktivan(true);
+            dao.updateNalog(izBaze);
+            assertEquals("Izmijenjen", dao.findById(k.getId()).orElseThrow().getPrikaznoIme());
+            assertTrue(dao.findAll().stream().map(Korisnik::getEmail).anyMatch("test.esk23@sczenica.ba"::equals));
+        });
+
+        assertTrue(dao.findByEmail("test.esk23@sczenica.ba").isEmpty());
+    }
+
+    @Test
     void izmjenaBrojacaSePonisti() {
         uTransakciji(() -> {
             Korisnik k = dao.findByEmail("admin@sczenica.ba").orElseThrow();
