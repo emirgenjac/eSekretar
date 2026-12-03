@@ -1,0 +1,199 @@
+package ba.sczenica.esekretar.service;
+
+import ba.sczenica.esekretar.dao.AkademskaGodinaDao;
+import ba.sczenica.esekretar.dao.CijenaSmjestajaDao;
+import ba.sczenica.esekretar.model.AkademskaGodina;
+import ba.sczenica.esekretar.model.AkademskaGodinaPregled;
+import ba.sczenica.esekretar.model.CijenaSmjestaja;
+import ba.sczenica.esekretar.model.StatusAkademskeGodine;
+import ba.sczenica.esekretar.util.TransactionManager;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/** Akademske godine (FR-04, UC-05): kreiranje, aktivna AG, mjeseci obračuna. */
+public class AkademskaGodinaService {
+
+    private final AkademskaGodinaDao godinaDao;
+    private final CijenaSmjestajaDao cijenaDao;
+    private final CijenaService cijenaService;
+    private final TransactionManager tx;
+    private final Clock clock;
+
+    public AkademskaGodinaService(AkademskaGodinaDao godinaDao, CijenaSmjestajaDao cijenaDao,
+                                  CijenaService cijenaService, TransactionManager tx, Clock clock) {
+        this.godinaDao = godinaDao;
+        this.cijenaDao = cijenaDao;
+        this.cijenaService = cijenaService;
+        this.tx = tx;
+        this.clock = clock;
+    }
+
+    public AkademskaGodinaService(AkademskaGodinaDao godinaDao, CijenaSmjestajaDao cijenaDao,
+                                  CijenaService cijenaService, TransactionManager tx) {
+        this(godinaDao, cijenaDao, cijenaService, tx, Clock.systemDefaultZone());
+    }
+
+    /** Sve AG, najstarija prva. */
+    public List<AkademskaGodina> getSve() {
+        return godinaDao.findAll();
+    }
+
+    /** Aktivna AG; baza garantuje najviše jednu. */
+    public AkademskaGodina getAktivna() {
+        return godinaDao.findAktivna()
+                .orElseThrow(() -> new PoslovnoPraviloException("Nije postavljena aktivna akademska godina."));
+    }
+
+    /** Redovi za ekran D06-08: AG, cijena, status i broj prijava. */
+    public List<AkademskaGodinaPregled> getPregled() {
+        List<AkademskaGodina> sve = godinaDao.findAll();
+        AkademskaGodina aktivna = sve.stream().filter(AkademskaGodina::isAktivna).findFirst().orElse(null);
+        Map<Long, CijenaSmjestaja> cijene = cijenaDao.findHistorija().stream()
+                .collect(Collectors.toMap(CijenaSmjestaja::getAkademskaGodinaId, Function.identity()));
+        Map<Long, Integer> prijave = godinaDao.countPrijavePoGodini();
+        LocalDate danas = LocalDate.now(clock);
+        List<AkademskaGodinaPregled> redovi = new ArrayList<>();
+        for (AkademskaGodina g : sve) {
+            redovi.add(new AkademskaGodinaPregled(g, cijene.get(g.getId()),
+                    StatusAkademskeGodine.odredi(g, aktivna, danas), prijave.getOrDefault(g.getId(), 0)));
+        }
+        return redovi;
+    }
+
+    /** Prijedlog za dijalog "Nova akademska godina": godina nakon zadnje, 01.10. do 15.07. */
+    public AkademskaGodina predloziNovu() {
+        int godina = godinaDao.findAll().stream()
+                .map(g -> g.getDatumOd().getYear() + 1)
+                .max(Integer::compare)
+                .orElse(LocalDate.now(clock).getYear());
+        LocalDate od = LocalDate.of(godina, 10, 1);
+        return new AkademskaGodina(AkademskaGodina.nazivZa(od), od, LocalDate.of(godina + 1, 7, 15));
+    }
+
+    /**
+     * Kreira AG (neaktivnu). Naziv se računa iz datuma početka (npr. 2027/2028).
+     *
+     * @throws ValidacijaException      nedostaje datum ili je period pogrešan
+     * @throws PoslovnoPraviloException AG s tim nazivom postoji ili se period preklapa s drugom AG
+     */
+    public Long kreiraj(AkademskaGodina g) {
+        Map<String, String> greske = validiraj(g);
+        if (!greske.isEmpty()) {
+            throw new ValidacijaException(greske);
+        }
+        return upisi(g);
+    }
+
+    /** Kreira AG i odmah joj postavlja cijenu, u jednoj transakciji. */
+    public Long kreirajSaCijenom(AkademskaGodina g, BigDecimal iznos, LocalDate datumOdluke, String brojOdluke) {
+        Map<String, String> greske = validiraj(g);
+        greske.putAll(cijenaService.validiraj(iznos, datumOdluke, brojOdluke));
+        if (!greske.isEmpty()) {
+            throw new ValidacijaException(greske);
+        }
+        return tx.inTransaction(() -> {
+            Long id = upisi(g);
+            cijenaService.postaviCijenu(id, iznos, datumOdluke, brojOdluke);
+            return id;
+        });
+    }
+
+    /**
+     * Postavlja AG kao aktivnu, a dotadašnju aktivnu skida (jedna transakcija, TC-FR04-01).
+     * Glavni prozor nakon toga treba osvježiti aktivnu AG u sesiji.
+     *
+     * @throws PoslovnoPraviloException AG ne postoji ili nema unesenu cijenu
+     */
+    public void postaviAktivnu(Long godinaId) {
+        AkademskaGodina g = godinaDao.findById(godinaId)
+                .orElseThrow(() -> new PoslovnoPraviloException("Akademska godina ne postoji."));
+        if (g.isAktivna()) {
+            return;
+        }
+        if (cijenaDao.findByGodina(godinaId).isEmpty()) {
+            throw new PoslovnoPraviloException("Prije aktiviranja unesite cijenu smještaja za AG "
+                    + g.getNaziv() + ".");
+        }
+        tx.inTransaction(() -> godinaDao.postaviAktivnu(godinaId));
+    }
+
+    /**
+     * Briše AG zajedno s njenom cijenom. Dozvoljeno samo za neaktivnu AG bez prijava.
+     */
+    public void obrisi(Long godinaId) {
+        AkademskaGodina g = godinaDao.findById(godinaId)
+                .orElseThrow(() -> new PoslovnoPraviloException("Akademska godina ne postoji."));
+        if (g.isAktivna()) {
+            throw new PoslovnoPraviloException("Aktivna akademska godina se ne može obrisati.");
+        }
+        int prijava = godinaDao.countPrijavePoGodini().getOrDefault(godinaId, 0);
+        if (prijava > 0) {
+            throw new PoslovnoPraviloException("AG " + g.getNaziv() + " ima " + prijava
+                    + " prijava i ne može se obrisati.");
+        }
+        tx.inTransaction(() -> {
+            cijenaDao.deleteByGodina(godinaId);
+            godinaDao.delete(godinaId);
+        });
+    }
+
+    /** Mjeseci obračuna aktivne AG, npr. [10, 11, 12, 1, 2, 3, 4, 5, 6, 7]. */
+    public List<Integer> getMjeseciObracuna() {
+        return mjeseciObracuna(getAktivna());
+    }
+
+    public List<Integer> getMjeseciObracuna(Long godinaId) {
+        return mjeseciObracuna(godinaDao.findById(godinaId)
+                .orElseThrow(() -> new PoslovnoPraviloException("Akademska godina ne postoji.")));
+    }
+
+    /** Svi kalendarski mjeseci koje period AG dodiruje, redom od početka. */
+    public static List<Integer> mjeseciObracuna(AkademskaGodina g) {
+        List<Integer> mjeseci = new ArrayList<>();
+        YearMonth kraj = YearMonth.from(g.getDatumDo());
+        for (YearMonth m = YearMonth.from(g.getDatumOd()); !m.isAfter(kraj); m = m.plusMonths(1)) {
+            mjeseci.add(m.getMonthValue());
+        }
+        return mjeseci;
+    }
+
+    private Map<String, String> validiraj(AkademskaGodina g) {
+        Map<String, String> greske = new LinkedHashMap<>();
+        if (g.getDatumOd() == null) {
+            greske.put("datumOd", "Unesite datum početka.");
+        }
+        if (g.getDatumDo() == null) {
+            greske.put("datumDo", "Unesite datum kraja.");
+        }
+        if (g.getDatumOd() != null && g.getDatumDo() != null) {
+            if (!g.getDatumDo().isAfter(g.getDatumOd())) {
+                greske.put("datumDo", "Kraj akademske godine mora biti poslije početka.");
+            } else if (g.getDatumDo().isAfter(g.getDatumOd().plusYears(1))) {
+                greske.put("datumDo", "Akademska godina ne može trajati duže od godinu dana.");
+            }
+        }
+        return greske;
+    }
+
+    private Long upisi(AkademskaGodina g) {
+        g.setNaziv(AkademskaGodina.nazivZa(g.getDatumOd()));
+        g.setAktivna(false);
+        if (godinaDao.findByNaziv(g.getNaziv()).isPresent()) {
+            throw new PoslovnoPraviloException("Akademska godina " + g.getNaziv() + " već postoji.");
+        }
+        for (AkademskaGodina postojeca : godinaDao.findAll()) {
+            if (!g.getDatumOd().isAfter(postojeca.getDatumDo()) && !postojeca.getDatumOd().isAfter(g.getDatumDo())) {
+                throw new PoslovnoPraviloException("Period se preklapa s AG " + postojeca.getNaziv() + ".");
+            }
+        }
+        return godinaDao.insert(g);
+    }
+}

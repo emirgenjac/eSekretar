@@ -24,7 +24,7 @@
         <jackson.version>2.18.3</jackson.version>
         <logback.version>1.5.18</logback.version>
         <junit.version>5.12.2</junit.version>
-        <mockito.version>5.17.0</mockito.version>
+        <mockito.version>5.25.0</mockito.version>
         <main.class>ba.sczenica.esekretar.Launcher</main.class>
     </properties>
 

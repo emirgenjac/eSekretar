@@ -79,6 +79,11 @@ public final class AppConfig {
         return Boolean.parseBoolean(properties.getProperty("flyway.enabled", "true"));
     }
 
+    /** Razvoj: upiši demo studente i prijave (M-01) ako je tabela student prazna. Produkcija: false. */
+    public boolean demoPodaci() {
+        return Boolean.parseBoolean(properties.getProperty("demo.podaci", "false").trim());
+    }
+
     /**
      * Razvojni Docker MySQL. Uključeno samo za lokalni port 3307, tako da
      * produkcijski URL ne pokrene kontejner čak i ako je zastavica ostala.

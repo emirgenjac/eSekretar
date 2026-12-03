@@ -6,6 +6,7 @@ Fajlovi:
 | --- | --- |
 | [`src/main/resources/db/migration/V1__init.sql`](../../src/main/resources/db/migration/V1__init.sql) | Tabele, PK/FK, indeksi, UNIQUE i CHECK ograničenja |
 | [`src/main/resources/db/migration/V2__seed.sql`](../../src/main/resources/db/migration/V2__seed.sql) | Admin nalog, kantoni, fakulteti, AG 2026/2027, cijena 165 KM, sobe, postavke |
+| [`src/main/resources/db/migration/V3__cijena_broj_odluke.sql`](../../src/main/resources/db/migration/V3__cijena_broj_odluke.sql) | Kolona `broj_odluke` u `cijena_smjestaja` (N-01, D06-08) |
 | [`src/main/resources/db/migration/R__v_student_pregled.sql`](../../src/main/resources/db/migration/R__v_student_pregled.sql) | Pogledi `v_obracun_prijave` i `v_student_pregled` (repeatable migracija) |
 | [`docs/dijagrami/er-dijagram.png`](../dijagrami/er-dijagram.png) | ER dijagram domene (studenti, smještaj, uplate) |
 | [`docs/dijagrami/er-dijagram-sistem.png`](../dijagrami/er-dijagram-sistem.png) | ER dijagram sistemskih tabela (korisnici, postavke, notifikacije, šabloni, backup) |
@@ -49,6 +50,7 @@ erDiagram
         bigint id PK
         bigint akademska_godina_id FK,UK
         decimal iznos "KM mjesečno"
+        varchar broj_odluke "odluka UO (V3)"
         date datum_odluke
     }
     KANTON {
