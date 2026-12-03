@@ -2,17 +2,20 @@ package ba.sczenica.esekretar.config;
 
 import ba.sczenica.esekretar.dao.AkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.CijenaSmjestajaDao;
+import ba.sczenica.esekretar.dao.SobaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcAkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcCijenaSmjestajaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcFotografijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPrijavaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPrijavaStatusHistorijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcSifarnikDao;
+import ba.sczenica.esekretar.dao.impl.JdbcSobaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcStudentDao;
 import ba.sczenica.esekretar.dao.impl.JdbcStudentPregledDao;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
 import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.PrijavaService;
+import ba.sczenica.esekretar.service.SobaService;
 import ba.sczenica.esekretar.service.StudentService;
 import ba.sczenica.esekretar.ui.SceneNavigator;
 import ba.sczenica.esekretar.util.TransactionManager;
@@ -43,6 +46,8 @@ public final class AppContext implements AutoCloseable {
     private AkademskaGodinaService akademskaGodinaService;
     private StudentService studentService;
     private PrijavaService prijavaService;
+    private SobaDao sobaDao;
+    private SobaService sobaService;
 
     public AppContext(AppConfig config, Database database) {
         this.config = Objects.requireNonNull(config, "config");
@@ -103,6 +108,22 @@ public final class AppContext implements AutoCloseable {
                     this::trenutniKorisnikId);
         }
         return prijavaService;
+    }
+
+    // --- N-02 sobe ---
+
+    public synchronized SobaDao sobaDao() {
+        if (sobaDao == null) {
+            sobaDao = new JdbcSobaDao(transactionManager);
+        }
+        return sobaDao;
+    }
+
+    public synchronized SobaService sobaService() {
+        if (sobaService == null) {
+            sobaService = new SobaService(sobaDao(), transactionManager);
+        }
+        return sobaService;
     }
 
     /** Id prijavljenog korisnika; dok E-03 (Session) ne postoji, null (kolona korisnik_id je NULL). */

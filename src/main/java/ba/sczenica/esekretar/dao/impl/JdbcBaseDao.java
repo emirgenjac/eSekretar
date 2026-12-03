@@ -23,14 +23,25 @@ public abstract class JdbcBaseDao<T> {
 
     protected abstract T mapRow(ResultSet rs) throws SQLException;
 
+    /** Mapira redove ResultSet-a u bilo koji tip (npr. pregledi iz JOIN upita). */
+    @FunctionalInterface
+    protected interface RowMapper<R> {
+        R map(ResultSet rs) throws SQLException;
+    }
+
     protected List<T> query(String sql, Object... params) {
+        return queryMap(sql, this::mapRow, params);
+    }
+
+    /** Kao query, ali s posebnim mapperom; za upite koji ne vraćaju entitet T. */
+    protected <R> List<R> queryMap(String sql, RowMapper<R> mapper, Object... params) {
         Connection c = null;
         try {
             c = tx.getConnection();
             try (PreparedStatement ps = prepare(c, sql, false, params); ResultSet rs = ps.executeQuery()) {
-                List<T> lista = new ArrayList<>();
+                List<R> lista = new ArrayList<>();
                 while (rs.next()) {
-                    lista.add(mapRow(rs));
+                    lista.add(mapper.map(rs));
                 }
                 return lista;
             }
