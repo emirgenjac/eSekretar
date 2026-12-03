@@ -29,7 +29,8 @@ public class TransactionManager {
                 R r = posao.get();
                 c.commit();
                 return r;
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | Error e) {
+                // I Error mora na rollback: setAutoCommit(true) u finally bi inače potvrdio pola posla.
                 c.rollback();
                 throw e;
             } finally {

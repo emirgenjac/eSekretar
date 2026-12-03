@@ -606,17 +606,23 @@ Napomena: prvo zelen build; feature testove dodavati uz E-03/M-01... Tag i zasti
 
 **Zavisi od:** E-01 (bolje i N-01).
 
-Checklist (STU-01..18 sažeto):
-- [ ] Modeli Student, Prijava, Fakultet, Kanton, StatusHistorija + enumi
-- [ ] DAO CRUD; pretraga ime/JMBG/licna/pasos
-- [ ] StudentService / PrijavaService + jedinstvenost JMBG i broj ugovora + testovi
-- [ ] Lista studenata + filteri (status, fakultet, kanton, opcina...)
-- [ ] Forma: licni podaci + opcina autocomplete
-- [ ] Forma: podaci za aktivnu godinu + uvjerenja
-- [ ] Fotografija (upload, skaliranje, prikaz)
-- [ ] Detalji studenta; brisanje uz potvrdu
-- [ ] Demo podaci; DaoIT testovi
-- [ ] Filter "Nedostaju uvjerenja"
+Checklist (STU-01..18 sažeto), ESK-27:
+- [x] Modeli Student, Prijava, Fakultet, Kanton, StatusHistorija + enumi
+- [x] DAO CRUD; pretraga ime/JMBG/licna/pasos
+- [x] StudentService / PrijavaService + jedinstvenost JMBG i broj ugovora + testovi
+- [x] Lista studenata + filteri (status, fakultet, kanton, opcina...)
+- [x] Forma: licni podaci + opcina autocomplete
+- [x] Forma: podaci za aktivnu godinu + uvjerenja
+- [x] Fotografija (upload, skaliranje, prikaz)
+- [x] Detalji studenta; brisanje uz potvrdu
+- [x] Demo podaci; DaoIT testovi
+- [x] Filter "Nedostaju uvjerenja"
+
+Napomene za M-02 i dalje:
+- Pretraga liste radi u memoriji nad redovima iz `StudentPregledDao` (~300 redova), pa tekst nikad ne ide u SQL. Globalna pretraga u headeru (M-02) može koristiti isti `StudentFilter`.
+- Status prijave mijenja samo `PrijavaService.promijeniStatus()`. Lista čekanja (M-03) i smještaj (N-03) zovu tu metodu, a ona sama upisuje red u historiju.
+- Demo podaci: `demo.podaci=true` u config fajlu upiše 20 izmišljenih studenata ako je tabela `student` prazna. U produkciji se ne postavlja.
+- `StudentPrijavaIT` radi u transakciji koju na kraju poništi, pa se može puštati i nad razvojnom bazom.
 
 #### M-02 Strani studenti + pretraga (STR + PRT) - Due 10.12.
 

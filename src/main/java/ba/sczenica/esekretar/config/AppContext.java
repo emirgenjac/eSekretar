@@ -4,8 +4,16 @@ import ba.sczenica.esekretar.dao.AkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.CijenaSmjestajaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcAkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcCijenaSmjestajaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcFotografijaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcPrijavaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcPrijavaStatusHistorijaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcSifarnikDao;
+import ba.sczenica.esekretar.dao.impl.JdbcStudentDao;
+import ba.sczenica.esekretar.dao.impl.JdbcStudentPregledDao;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
 import ba.sczenica.esekretar.service.CijenaService;
+import ba.sczenica.esekretar.service.PrijavaService;
+import ba.sczenica.esekretar.service.StudentService;
 import ba.sczenica.esekretar.ui.SceneNavigator;
 import ba.sczenica.esekretar.util.TransactionManager;
 import javafx.util.Callback;
@@ -33,6 +41,8 @@ public final class AppContext implements AutoCloseable {
     private CijenaSmjestajaDao cijenaSmjestajaDao;
     private CijenaService cijenaService;
     private AkademskaGodinaService akademskaGodinaService;
+    private StudentService studentService;
+    private PrijavaService prijavaService;
 
     public AppContext(AppConfig config, Database database) {
         this.config = Objects.requireNonNull(config, "config");
@@ -73,6 +83,26 @@ public final class AppContext implements AutoCloseable {
                     akademskaGodinaDao(), cijenaSmjestajaDao(), cijenaService(), transactionManager);
         }
         return akademskaGodinaService;
+    }
+
+    // --- M-01 studenti i prijave ---
+
+    public synchronized StudentService studentService() {
+        if (studentService == null) {
+            studentService = new StudentService(new JdbcStudentDao(transactionManager),
+                    new JdbcStudentPregledDao(transactionManager), new JdbcFotografijaDao(transactionManager),
+                    new JdbcSifarnikDao(transactionManager), transactionManager);
+        }
+        return studentService;
+    }
+
+    public synchronized PrijavaService prijavaService() {
+        if (prijavaService == null) {
+            prijavaService = new PrijavaService(new JdbcPrijavaDao(transactionManager),
+                    new JdbcPrijavaStatusHistorijaDao(transactionManager), transactionManager,
+                    this::trenutniKorisnikId);
+        }
+        return prijavaService;
     }
 
     /** Id prijavljenog korisnika; dok E-03 (Session) ne postoji, null (kolona korisnik_id je NULL). */

@@ -4,6 +4,7 @@ import ba.sczenica.esekretar.config.AppConfig;
 import ba.sczenica.esekretar.config.AppContext;
 import ba.sczenica.esekretar.config.Database;
 import ba.sczenica.esekretar.config.DockerDevMysql;
+import ba.sczenica.esekretar.service.DemoPodaci;
 import ba.sczenica.esekretar.ui.AlertUtil;
 import ba.sczenica.esekretar.ui.SceneNavigator;
 import javafx.application.Application;
@@ -32,6 +33,10 @@ public class Main extends Application {
             database.migrate();
 
             appContext = new AppContext(config, database);
+            if (config.demoPodaci()) {
+                new DemoPodaci(appContext.studentService(), appContext.prijavaService(),
+                        appContext.akademskaGodinaService()).upisiAkoJePrazno();
+            }
             SceneNavigator navigator = new SceneNavigator(stage, appContext);
             appContext.setNavigator(navigator);
 
