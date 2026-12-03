@@ -6,7 +6,10 @@ import ba.sczenica.esekretar.model.Soba;
 import ba.sczenica.esekretar.model.SobaFilter;
 import ba.sczenica.esekretar.model.SobeSazetak;
 import ba.sczenica.esekretar.model.TipSobe;
+import ba.sczenica.esekretar.service.AkademskaGodinaService;
+import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
+import ba.sczenica.esekretar.service.SmjestajService;
 import ba.sczenica.esekretar.service.SobaService;
 import ba.sczenica.esekretar.ui.AlertUtil;
 import javafx.fxml.FXML;
@@ -34,7 +37,7 @@ import java.util.function.Consumer;
 
 /**
  * Ekran "Sobe — pregled po spratovima" (mockup D06-01, FR-07, FR-08).
- * Klik na sobu otvara detalje; desni klik nudi Uredi / Obriši.
+ * Klik na sobu otvara detalje; desni klik nudi Zaduži / Uredi / Obriši.
  */
 public class SobeController {
 
@@ -44,6 +47,9 @@ public class SobeController {
     private static final String TIP_ZENSKA = "Tip: ženske";
 
     private final SobaService sobaService;
+    private final SmjestajService smjestajService;
+    private final AkademskaGodinaService godinaService;
+    private final CijenaService cijenaService;
     private Consumer<Long> naOtvoriSobu = id -> { };
 
     @FXML private ComboBox<Integer> spratFilter;
@@ -61,11 +67,16 @@ public class SobeController {
     private static final String NASLOV = "Sobe";
 
     public SobeController(AppContext appContext) {
-        this(appContext.sobaService());
+        this(appContext.sobaService(), appContext.smjestajService(), appContext.akademskaGodinaService(),
+                appContext.cijenaService());
     }
 
-    public SobeController(SobaService sobaService) {
+    public SobeController(SobaService sobaService, SmjestajService smjestajService,
+                          AkademskaGodinaService godinaService, CijenaService cijenaService) {
         this.sobaService = sobaService;
+        this.smjestajService = smjestajService;
+        this.godinaService = godinaService;
+        this.cijenaService = cijenaService;
     }
 
     /** Šta se dešava na klik sobe (glavni prozor otvara detalje). */
@@ -216,17 +227,24 @@ public class SobeController {
             }
         });
         k.setOnContextMenuRequested(e -> {
-            meni(s).show(k, e.getScreenX(), e.getScreenY());
+            meni(p).show(k, e.getScreenX(), e.getScreenY());
             e.consume();
         });
         return k;
     }
 
-    private ContextMenu meni(Soba s) {
+    private ContextMenu meni(PopunjenostSobe p) {
+        Soba s = p.soba();
         MenuItem detalji = new MenuItem("Detalji");
         detalji.setOnAction(e -> naOtvoriSobu.accept(s.getId()));
         MenuItem zaduzi = new MenuItem("Zaduži studenta…");
-        zaduzi.setDisable(true); // N-03
+        zaduzi.setDisable(!p.imaSlobodnih());
+        zaduzi.setOnAction(e -> {
+            if (ZaduzenjeDijalogController.prikazi(spratoviBox.getScene().getWindow(), smjestajService,
+                    godinaService, cijenaService, p)) {
+                osvjezi();
+            }
+        });
         MenuItem uredi = new MenuItem("Uredi sobu…");
         uredi.setOnAction(e -> urediSobu(s.getId()));
         MenuItem obrisi = new MenuItem("Obriši sobu");

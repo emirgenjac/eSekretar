@@ -700,17 +700,27 @@ Napomene uz M-02 (ESK-28):
 - [x] Detalji + historija; filteri
 - [ ] SobaDaoIT (za sada samo rucna provjera DAO-a nad MySQL-om)
 - Pravila: brisanje samo ako soba nikad nije imala smjestaj, inace status "van upotrebe"; zauzeta soba ne smije ispod broja stanara, ne mijenja tip i ne ide van upotrebe/renoviranje; zauzeto = `datum_razduzenja IS NULL`.
-- Zaduzi/Premjesti/Razduzi su onemoguceni do N-03, izvoz do N-05, kolona "Uplate" do N-04.
+- Zaduzi/Premjesti/Razduzi su ukljuceni u N-03; izvoz ceka N-05, kolona "Uplate" N-04.
 
 #### N-03 Smjestaj (SMJ) - Due 10.12.
 
-**Zavisi od:** E-01, M-01.
+**Zavisi od:** E-01, M-01. **ESK-34.**
 
-- [ ] SmjestajDao
-- [ ] zaduzi / premjesti / razduzi + testovi (kapacitet, tip, transakcija)
-- [ ] Dijalog zaduzenja
-- [ ] Akcije u detaljima studenta/sobe
-- [ ] SmjestajDaoIT
+- [x] SmjestajDao
+- [x] zaduzi / premjesti / razduzi + testovi (kapacitet, tip, transakcija)
+- [x] Dijalog zaduzenja (D06-03), razduzenja (D06-04) i premjestaja
+- [x] Akcije u detaljima sobe i u meniju sobe na pregledu
+- [ ] Akcije na kartici studenta (Eminov ekran, kasnije)
+- [x] SmjestajDaoIT (TC-FR08-01, TC-FR09-03, -04, -05)
+
+Napomene uz N-03 (ESK-34):
+- Zaduziti se moze prijava PRIJAVLJEN (prelazi u PRIMLJEN) ili PRIMLJEN bez aktivnog smjestaja. LISTA_CEKANJA, ODBIJEN i ISELJEN se odbijaju.
+- Za M-03 "Primi": postaviti `primljen_naknadno`, `PrijavaService.promijeniStatus(PRIMLJEN)`, pa `SmjestajService.zaduzi(...)`, sve u jednoj `tx.inTransaction`.
+- Soba mora biti aktivna, tip sobe = spol studenta, mora imati slobodno mjesto. Soba se zakljucava (`SobaDao.zakljucajZaIzmjenu`) prije provjere kapaciteta.
+- Datum zaduzenja, premjestaja i razduzenja je u periodu AG prijave; razduzenje i premjestaj ne mogu biti prije zaduzenja.
+- Premjestaj: stari red dobije datum i razlog PREMJESTAJ, novi se otvori istog dana; status ostaje PRIMLJEN.
+- Razduzenje (iseljenje, kraj AG, ostalo) prebacuje prijavu u ISELJEN; napomena ide u historiju statusa. Upozorenje o dugu iz D06-04 dolazi s N-04.
+- Broj kartice iz dijaloga zaduzenja se snima na prijavu u istoj transakciji.
 
 #### N-04 Uplate (UPL) - Due 17.12.
 
