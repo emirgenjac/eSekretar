@@ -8,6 +8,8 @@ import ba.sczenica.esekretar.dao.impl.JdbcAkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcCijenaSmjestajaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcFotografijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcKorisnikDao;
+import ba.sczenica.esekretar.dao.impl.JdbcNotifikacijaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcPostavkeDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPrijavaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPrijavaStatusHistorijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcSifarnikDao;
@@ -19,6 +21,8 @@ import ba.sczenica.esekretar.service.AkademskaGodinaService;
 import ba.sczenica.esekretar.service.AuthService;
 import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.KorisnikService;
+import ba.sczenica.esekretar.service.NotifikacijaService;
+import ba.sczenica.esekretar.service.PostavkeService;
 import ba.sczenica.esekretar.service.PrijavaService;
 import ba.sczenica.esekretar.service.Session;
 import ba.sczenica.esekretar.service.SmjestajService;
@@ -60,6 +64,8 @@ public final class AppContext implements AutoCloseable {
     private final Session session = new Session();
     private AuthService authService;
     private KorisnikService korisnikService;
+    private PostavkeService postavkeService;
+    private NotifikacijaService notifikacijaService;
 
     public AppContext(AppConfig config, Database database) {
         this.config = Objects.requireNonNull(config, "config");
@@ -151,6 +157,21 @@ public final class AppContext implements AutoCloseable {
 
     public Session session() {
         return session;
+    }
+
+    public synchronized PostavkeService postavkeService() {
+        if (postavkeService == null) {
+            postavkeService = new PostavkeService(new JdbcPostavkeDao(transactionManager),
+                    new JdbcKorisnikDao(transactionManager), session);
+        }
+        return postavkeService;
+    }
+
+    public synchronized NotifikacijaService notifikacijaService() {
+        if (notifikacijaService == null) {
+            notifikacijaService = new NotifikacijaService(new JdbcNotifikacijaDao(transactionManager));
+        }
+        return notifikacijaService;
     }
 
     public synchronized KorisnikService korisnikService() {

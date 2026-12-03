@@ -1,6 +1,7 @@
 package ba.sczenica.esekretar.dao;
 
 import ba.sczenica.esekretar.model.Korisnik;
+import ba.sczenica.esekretar.model.Tema;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,4 +24,6 @@ public interface KorisnikDao {
      * zaključavanje i vrijeme prijave.
      */
     void updatePrijava(Korisnik korisnik);
+
+    void updateTema(Long id, Tema tema);
 }

@@ -92,4 +92,9 @@ public class JdbcKorisnikDao extends JdbcBaseDao<Korisnik> implements KorisnikDa
                 k.getLozinkaHash(), k.isMoraPromijenitiLozinku(), k.getPrivremenaLozinkaDo(),
                 k.getNeuspjesnePrijave(), k.getZakljucanDo(), k.getPosljednjaPrijava(), k.getId());
     }
+
+    @Override
+    public void updateTema(Long id, Tema tema) {
+        update("UPDATE korisnik SET tema = ? WHERE id = ?", tema.name(), id);
+    }
 }
