@@ -171,7 +171,11 @@ Flyway migracije pri startu
 ```
 
 - Kontroler **nikad** ne zove DAO direktno
-- DI: rucni `AppContext` + controller factory
+- DI: rucni `AppContext` + controller factory. Kontroler ima konstruktor `(AppContext)`; `AppContext` lijeno pravi DAO-e i servise (`appContext.sobaService()` i sl.). Svaki modul dodaje svoje gettere u `AppContext`.
+- Transakcije po UML-u D-03 (`docs/dijagrami/uml-dao.png`, NFR-05): `util/TransactionManager` drzi konekciju u ThreadLocal-u, pa unutar `tx.inTransaction(...)` svi DAO-i dijele istu konekciju i zajedno idu u commit ili rollback.
+- DAO implementacije nasljeduju `dao/impl/JdbcBaseDao<T>` (`query`, `queryOne`, `queryMap`, `update`, `insertAndGetId`, samo PreparedStatement) i implementiraju interfejs iz `dao/` (po potrebi `CrudDao<T, ID>`). Emirov `dao/BaseDao` ostaje za jednostavne upite van transakcija.
+- Servisi bacaju `service/ValidacijaException` (pogresan unos) ili `service/PoslovnoPraviloException` (prekrseno pravilo); kontroler poruku prikazuje kroz `ui/AlertUtil` (`info`, `warn`, `error`, `confirm`).
+- Resursi: FXML u `src/main/resources/view/`, CSS u `src/main/resources/css/`.
 - Maven u **root** Git repozitorija (ne u praznom podfolderu `eSekretar/eSekretar`)
 
 ### 6.1 ER dijagram se prati u svakom zadatku
@@ -540,6 +544,8 @@ Sema je gotova i u repou. Kasniji taskovi je ne mijenjaju usput (sekcija 6.1).
 - [x] Validator + BaseDao + Logback
 - [x] Aplikacija se pokrece i pokazuje glavni prozor (Docker MySQL na 3307, korisnik `esekretar`; ne treba licni root)
 
+Napomena (01.12.): `TransactionManager`, `JdbcBaseDao`, `CrudDao`, `ValidacijaException` i `PoslovnoPraviloException` iz UML-a D-03 nisu bili u E-01, pa su dodani uz N-01 (ESK-32). Mockito je podignut na 5.25.0 (stari Byte Buddy ne podrzava JDK 25).
+
 #### E-02 CI/CD (CI) - Due 10.12.
 
 **Zavisi od:** E-01.
@@ -673,25 +679,28 @@ Napomene uz M-02 (ESK-28):
 
 #### N-01 Akademske godine + cijena (AKG) - Due 03.12.
 
-**Zavisi od:** E-01 (Flyway).
+**Zavisi od:** E-01 (Flyway). **ESK-32, PR #14.**
 
-- [ ] Model/DAO AkademskaGodina
-- [ ] Service: jedna aktivna; lista mjeseci iz perioda + testovi
-- [ ] Ekran godina (naziv, period od-do)
-- [ ] Izbor aktivne godine u headeru
-- [ ] CijenaSmjestaja DAO; CijenaService (vazeca po mjesecu) + testovi
-- [ ] Ekran cijene (ADMIN mijenja od datuma; historija)
-- [ ] Seed 165 KM
+- [x] Model/DAO AkademskaGodina
+- [x] Service: jedna aktivna; lista mjeseci iz perioda (10, 11, 12, 1 do 7) + testovi
+- [x] Ekran godina (naziv, period od-do) + dijalog nove AG
+- [ ] Izbor aktivne godine u headeru (ceka glavni prozor i Session iz E-03; ekran vec zove `setOnAktivnaPromijenjena`)
+- [x] CijenaSmjestaja DAO; CijenaService (cijena po AG) + testovi
+- [x] Ekran cijene: cijena po AG (SRS v1.4), mijenja se samo za AG u pripremi; broj odluke UO u koloni `broj_odluke` (migracija V3)
+- [x] Seed 165 KM (V2)
+- [x] Integracioni test DAO-a nad pravom bazom (preskace se bez `-Desekretar.it.url`)
 
 #### N-02 Sobe (SOB) - Due 10.12.
 
-**Zavisi od:** E-01.
+**Zavisi od:** E-01, N-01 (platformske klase).
 
-- [ ] Model/DAO/Service (jedinstven broj, kapacitet) + testovi
-- [ ] Lista + forma
-- [ ] Vizuelni pregled po spratovima (boje)
-- [ ] Detalji + historija; filteri
-- [ ] SobaDaoIT
+- [x] Model/DAO/Service (jedinstven broj, kapacitet) + testovi
+- [x] Lista + forma (dijalog nova/uredi soba)
+- [x] Vizuelni pregled po spratovima (boje)
+- [x] Detalji + historija; filteri
+- [ ] SobaDaoIT (za sada samo rucna provjera DAO-a nad MySQL-om)
+- Pravila: brisanje samo ako soba nikad nije imala smjestaj, inace status "van upotrebe"; zauzeta soba ne smije ispod broja stanara, ne mijenja tip i ne ide van upotrebe/renoviranje; zauzeto = `datum_razduzenja IS NULL`.
+- Zaduzi/Premjesti/Razduzi su onemoguceni do N-03, izvoz do N-05, kolona "Uplate" do N-04.
 
 #### N-03 Smjestaj (SMJ) - Due 10.12.
 
@@ -720,7 +729,7 @@ Napomene uz M-02 (ESK-28):
 
 **Zavisi od:** E-01 eksporteri-osnova; bolje M-01/N-04 za podatke.
 
-- [ ] TableData, **ExcelExporter** (pravi `.xlsx` preko POI), PdfExporter + testovi
+- [x] TableData, **ExcelExporter** (pravi `.xlsx` preko POI), PdfExporter + testovi (paket `report`, testovi porede s D-07 primjerom; PR slijedi)
 - [ ] IzvjestajService + ekran
 - [ ] Spiskovi: smjesteni, sobe, lista cekanja, strani, uplate/dug, statistika
 - [ ] Export dugmad: **PDF** i **.xlsx** (FileChooser); pozadinski Task
@@ -729,12 +738,16 @@ Napomene uz M-02 (ESK-28):
 
 #### N-06 Backup + NOT pravila (BKP) - Due 17.12.
 
-- [ ] BackupService (mysqldump, lozinka ne u CLI)
-- [ ] Restore uz dvostruku potvrdu
-- [ ] Ekran (ADMIN)
-- [ ] Automatski backup po intervalu/postavci
-- [ ] Unit test BackupService
-- [ ] NOT: neplacen prošli mjesec; backup stariji od 7 dana
+**ESK-37, PR #13.**
+
+- [x] BackupService (mysqldump, lozinka ne u CLI nego u privremenom `--defaults-extra-file`)
+- [x] Restore uz dvostruku potvrdu (upis `VRATI`, sigurnosni backup prije vracanja)
+- [x] Ekran (`view/backup.fxml`)
+- [x] Automatski backup po intervalu/postavci (`backup.interval_dana`)
+- [x] Unit test BackupService (+ `BackupRestoreIT` nad pravom bazom)
+- [x] NOT: backup stariji od `notifikacija.backup_dana` (`BACKUP_ZASTARIO`)
+- [ ] NOT: neplacen prošli mjesec (ide uz N-04)
+- Ceka spajanje: `BackupPostavke` (E-04), `NotifikacijaObjava` (E-04), `OdjavaKorisnika` (E-03), `ExcelBackupIzvoz` (E-06).
 
 ---
 

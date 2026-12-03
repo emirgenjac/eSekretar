@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
- * Jednostavna validacija formi (poruke na bosanskom).
+ * Jednostavna validacija formi.
  */
 public final class Validator {
 
