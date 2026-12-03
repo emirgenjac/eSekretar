@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ButtonType?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.DialogPane?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Zaduženje sobe (D06-03, FR-09) -->
+<DialogPane fx:id="dialogPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ba.sczenica.esekretar.controller.ZaduzenjeDijalogController"
+            stylesheets="@../css/sobe.css" prefWidth="520">
+    <content>
+        <VBox spacing="10">
+            <GridPane hgap="12" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="140"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Student *" GridPane.rowIndex="0"/>
+                <TextField fx:id="pretragaPolje" promptText="Traži po imenu ili prezimenu…"
+                           GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <ComboBox fx:id="studentPolje" maxWidth="Infinity" promptText="Izaberite studenta"
+                          GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label fx:id="kandidatiNapomena" wrapText="true" styleClass="sazetak-sitno"
+                       GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Datum zaduženja *" GridPane.rowIndex="3"/>
+                <DatePicker fx:id="datumPolje" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label fx:id="periodLabel" styleClass="sazetak-sitno" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                <Label text="Broj kartice" GridPane.rowIndex="5"/>
+                <TextField fx:id="karticaPolje" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                <Label text="Napomena" GridPane.rowIndex="6"/>
+                <TextArea fx:id="napomenaPolje" prefRowCount="2" wrapText="true"
+                          GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+            </GridPane>
+            <Label fx:id="obavezaLabel" wrapText="true" maxWidth="Infinity" styleClass="napomena-traka"/>
+            <Label fx:id="greskaLabel" wrapText="true" styleClass="greska"/>
+        </VBox>
+    </content>
+    <buttonTypes>
+        <ButtonType fx:id="zaduziTip" text="Zaduži" buttonData="OK_DONE"/>
+        <ButtonType text="Otkaži" buttonData="CANCEL_CLOSE"/>
+    </buttonTypes>
+</DialogPane>

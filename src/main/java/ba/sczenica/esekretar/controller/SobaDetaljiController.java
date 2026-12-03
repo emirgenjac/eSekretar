@@ -5,6 +5,9 @@ import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.Soba;
 import ba.sczenica.esekretar.model.StanarSobe;
 import ba.sczenica.esekretar.model.TipSobe;
+import ba.sczenica.esekretar.service.AkademskaGodinaService;
+import ba.sczenica.esekretar.service.CijenaService;
+import ba.sczenica.esekretar.service.SmjestajService;
 import ba.sczenica.esekretar.service.SobaService;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -23,14 +26,18 @@ import java.util.List;
 
 /**
  * Ekran "Soba N" (mockup D06-02, FR-08): podaci sobe, trenutni stanari i historija.
- * Zaduži / Premjesti / Razduži su N-03; ovdje su dugmad onemogućena dok SmjestajService ne postoji.
+ * Zaduži / Premjesti / Razduži (N-03, FR-09) otvaraju dijaloge smještaja i nakon uspjeha osvježe ekran.
  */
 public class SobaDetaljiController {
 
     static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("dd.MM.yyyy.");
 
     private final SobaService sobaService;
+    private final SmjestajService smjestajService;
+    private final AkademskaGodinaService godinaService;
+    private final CijenaService cijenaService;
     private Long sobaId;
+    private PopunjenostSobe popunjenost;
     private Runnable naNazad = () -> { };
 
     @FXML private Label naslov;
@@ -55,11 +62,16 @@ public class SobaDetaljiController {
     @FXML private TableColumn<StanarSobe, String> histRazlogKol;
 
     public SobaDetaljiController(AppContext appContext) {
-        this(appContext.sobaService());
+        this(appContext.sobaService(), appContext.smjestajService(), appContext.akademskaGodinaService(),
+                appContext.cijenaService());
     }
 
-    public SobaDetaljiController(SobaService sobaService) {
+    public SobaDetaljiController(SobaService sobaService, SmjestajService smjestajService,
+                                 AkademskaGodinaService godinaService, CijenaService cijenaService) {
         this.sobaService = sobaService;
+        this.smjestajService = smjestajService;
+        this.godinaService = godinaService;
+        this.cijenaService = cijenaService;
     }
 
     public void setNaNazad(Runnable naNazad) {
@@ -82,8 +94,7 @@ public class SobaDetaljiController {
 
         stanariTabela.setPlaceholder(new Label("Soba je prazna."));
         historijaTabela.setPlaceholder(new Label("Nema razduženih."));
-        zaduziBtn.setDisable(true); // N-03
-        zaduziBtn.setTooltip(new Tooltip("Zaduženje dolazi uz modul Smještaj (N-03)."));
+        zaduziBtn.setOnAction(e -> zaduzi());
     }
 
     /** Prikazuje sobu sa datim id-em. */
@@ -91,6 +102,7 @@ public class SobaDetaljiController {
         this.sobaId = sobaId;
         PopunjenostSobe p = sobaService.getPopunjenost(sobaId)
                 .orElseThrow(() -> new IllegalArgumentException("Soba ne postoji: " + sobaId));
+        this.popunjenost = p;
         Soba s = p.soba();
 
         naslov.setText("Soba " + s.getBroj());
@@ -100,6 +112,9 @@ public class SobaDetaljiController {
         kapacitetLabel.setText(String.valueOf(s.getKapacitet()));
         zauzetoLabel.setText(p.zauzeto() + " / " + s.getKapacitet()
                 + (p.uUpotrebi() ? " · " + p.slobodno() + " slobodno" : ""));
+        zaduziBtn.setDisable(!p.imaSlobodnih());
+        zaduziBtn.setTooltip(p.imaSlobodnih() ? null : new Tooltip(p.uUpotrebi()
+                ? "Soba nema slobodnih mjesta." : "Soba nije u upotrebi."));
         statusLabel.setText(s.getStatus().getNaziv());
         statusLabel.getStyleClass().setAll("label", "bedz", p.uUpotrebi() ? "bedz-ok" : "bedz-siva");
         napomenaLabel.setText(s.getNapomena() == null ? "–" : s.getNapomena());
@@ -148,6 +163,27 @@ public class SobaDetaljiController {
         });
     }
 
+    private void zaduzi() {
+        if (ZaduzenjeDijalogController.prikazi(naslov.getScene().getWindow(), smjestajService, godinaService,
+                cijenaService, popunjenost)) {
+            prikazi(sobaId);
+        }
+    }
+
+    private void premjesti(StanarSobe stanar) {
+        if (PremjestajDijalogController.prikazi(naslov.getScene().getWindow(), smjestajService, sobaService,
+                stanar, popunjenost.soba())) {
+            prikazi(sobaId);
+        }
+    }
+
+    private void razduzi(StanarSobe stanar) {
+        if (RazduzenjeDijalogController.prikazi(naslov.getScene().getWindow(), smjestajService, stanar,
+                popunjenost.soba().getBroj())) {
+            prikazi(sobaId);
+        }
+    }
+
     private static <T> TableCell<T, LocalDate> datumCelija() {
         return new TableCell<>() {
             @Override
@@ -158,7 +194,7 @@ public class SobaDetaljiController {
         };
     }
 
-    private static TableCell<StanarSobe, Void> akcijeCelija() {
+    private TableCell<StanarSobe, Void> akcijeCelija() {
         return new TableCell<>() {
             private final Button premjesti = new Button("Premjesti");
             private final Button razduzi = new Button("Razduži");
@@ -166,9 +202,8 @@ public class SobaDetaljiController {
 
             {
                 razduzi.getStyleClass().add("dugme-opasno");
-                // N-03: SmjestajService.premjesti / razduzi
-                premjesti.setDisable(true);
-                razduzi.setDisable(true);
+                premjesti.setOnAction(e -> premjesti(getTableView().getItems().get(getIndex())));
+                razduzi.setOnAction(e -> razduzi(getTableView().getItems().get(getIndex())));
             }
 
             @Override
