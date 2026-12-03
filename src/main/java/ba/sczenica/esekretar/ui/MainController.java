@@ -3,8 +3,11 @@ package ba.sczenica.esekretar.ui;
 import ba.sczenica.esekretar.config.AppContext;
 import ba.sczenica.esekretar.controller.AkademskeGodineController;
 import ba.sczenica.esekretar.controller.GlobalnaPretraga;
+import ba.sczenica.esekretar.controller.PostavkeController;
 import ba.sczenica.esekretar.controller.StudentFormaController;
 import ba.sczenica.esekretar.controller.StudentiController;
+import ba.sczenica.esekretar.model.Notifikacija;
+import ba.sczenica.esekretar.service.NotifikacijaService;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -12,13 +15,20 @@ import java.util.List;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Bounds;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Popup;
+import javafx.util.Duration;
 
 /**
  * Glavni prozor: navigacija i jedan ekran u sredini. Ekrani ne znaju jedan za drugog;
@@ -44,7 +54,17 @@ public class MainController {
     @FXML
     private Button navKorisnici;
     @FXML
+    private Button navPostavke;
+    @FXML
     private Button btnOdjava;
+    @FXML
+    private Button btnObavijesti;
+    @FXML
+    private Label lblUstanova;
+    @FXML
+    private Label lblToast;
+
+    private PauseTransition toastSakrivanje;
 
     public MainController(AppContext appContext) {
         this.appContext = appContext;
@@ -55,6 +75,16 @@ public class MainController {
         boolean prijava = appContext.config().prijavaUkljucena();
         btnOdjava.setVisible(prijava);
         btnOdjava.setManaged(prijava);
+        appContext.navigator().primijeniTemu(appContext.postavkeService().trenutnaTema());
+        osvjeziUstanovu();
+        NotifikacijaService notifikacije = appContext.notifikacijaService();
+        notifikacije.postaviSlusaca(n -> Platform.runLater(() -> {
+            osvjeziZvonce();
+            if (n != null) {
+                toast(n.getNaslov() + (n.getPoruka() == null ? "" : ": " + n.getPoruka()));
+            }
+        }));
+        osvjeziZvonce();
         statusLabel.setText(probeDatabase());
         osvjeziGodinu();
         new GlobalnaPretraga(txtPretraga, appContext.studentService(), () -> aktivnaGodinaId,
@@ -84,6 +114,45 @@ public class MainController {
         prikazi("/view/korisnici.fxml", navKorisnici);
     }
 
+    @FXML
+    private void onPostavke() {
+        PostavkeController c = prikazi("/view/postavke.fxml", navPostavke);
+        c.setOnSacuvano(this::osvjeziUstanovu);
+    }
+
+    @FXML
+    private void onObavijesti() {
+        ListView<Notifikacija> lista = new ListView<>();
+        lista.setPrefWidth(380);
+        lista.setPrefHeight(240);
+        lista.getItems().setAll(appContext.notifikacijaService().lista());
+        lista.setPlaceholder(new Label("Nema obavijesti."));
+        lista.setCellFactory(v -> new ListCell<>() {
+            @Override
+            protected void updateItem(Notifikacija n, boolean prazno) {
+                super.updateItem(n, prazno);
+                if (prazno || n == null) {
+                    setText(null);
+                    return;
+                }
+                String tekst = n.getNaslov() + (n.getPoruka() == null ? "" : "\n" + n.getPoruka());
+                setText(n.isProcita() ? tekst : "● " + tekst);
+            }
+        });
+        lista.setOnMouseClicked(e -> {
+            Notifikacija n = lista.getSelectionModel().getSelectedItem();
+            if (n != null && !n.isProcita()) {
+                appContext.notifikacijaService().oznaciProcitano(n.getId());
+                lista.getItems().setAll(appContext.notifikacijaService().lista());
+            }
+        });
+        Popup popup = new Popup();
+        popup.setAutoHide(true);
+        popup.getContent().add(lista);
+        Bounds granice = btnObavijesti.localToScreen(btnObavijesti.getBoundsInLocal());
+        popup.show(btnObavijesti, granice.getMinX(), granice.getMaxY());
+    }
+
     private void prikaziStudente() {
         StudentiController c = prikazi("/view/studenti.fxml", navStudenti);
         c.setOnOtvori(this::prikaziStudenta);
@@ -105,11 +174,35 @@ public class MainController {
             throw new UncheckedIOException("Ne mogu učitati ekran " + fxml, e);
         }
         sadrzaj.getChildren().setAll(ekran);
-        for (Button stavka : List.of(navStudenti, navGodine, navKorisnici)) {
+        for (Button stavka : List.of(navStudenti, navGodine, navKorisnici, navPostavke)) {
             stavka.getStyleClass().remove("nav-aktivan");
         }
         nav.getStyleClass().add("nav-aktivan");
         return loader.getController();
+    }
+
+    private void osvjeziUstanovu() {
+        lblUstanova.setText(appContext.postavkeService().nazivUstanove());
+    }
+
+    private void osvjeziZvonce() {
+        int broj = appContext.notifikacijaService().brojNeprocitanih();
+        btnObavijesti.setText(broj == 0 ? "Obavijesti" : "Obavijesti (" + broj + ")");
+    }
+
+    private void toast(String tekst) {
+        lblToast.setText(tekst);
+        lblToast.setVisible(true);
+        lblToast.setManaged(true);
+        if (toastSakrivanje != null) {
+            toastSakrivanje.stop();
+        }
+        toastSakrivanje = new PauseTransition(Duration.seconds(4));
+        toastSakrivanje.setOnFinished(e -> {
+            lblToast.setVisible(false);
+            lblToast.setManaged(false);
+        });
+        toastSakrivanje.play();
     }
 
     private void osvjeziGodinu() {

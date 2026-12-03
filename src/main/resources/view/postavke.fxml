@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Postavke (FR-20, mockup 06-postavke). -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ba.sczenica.esekretar.controller.PostavkeController"
+      spacing="12" stylesheets="@../css/akademske-godine.css">
+    <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+    <Label text="Postavke" styleClass="naslov"/>
+
+    <VBox styleClass="kartica" spacing="12">
+        <Label text="Ustanova" styleClass="podnaslov"/>
+        <GridPane hgap="12" vgap="8">
+            <columnConstraints>
+                <ColumnConstraints minWidth="170"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="280"/>
+                <ColumnConstraints minWidth="90"/>
+            </columnConstraints>
+            <Label text="Naziv" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtNaziv" GridPane.rowIndex="0" GridPane.columnIndex="1" GridPane.columnSpan="2"/>
+            <Label text="Adresa" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtAdresa" GridPane.rowIndex="1" GridPane.columnIndex="1" GridPane.columnSpan="2"/>
+
+            <Label text="Backup" styleClass="podnaslov" GridPane.rowIndex="2" GridPane.columnIndex="0" GridPane.columnSpan="3"/>
+            <Label text="Putanja mysqldump" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtMysqldump" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            <Button text="Odaberi…" onAction="#onMysqldump" GridPane.rowIndex="3" GridPane.columnIndex="2"/>
+            <Label text="Folder backupa" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtFolder" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            <Button text="Odaberi…" onAction="#onFolder" GridPane.rowIndex="4" GridPane.columnIndex="2"/>
+            <Label text="Interval (dani)" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtInterval" prefWidth="80" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+            <Label text="Upozorenje (dani)" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtUpozorenje" prefWidth="80" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+            <Label text="Tema" styleClass="podnaslov" GridPane.rowIndex="7" GridPane.columnIndex="0" GridPane.columnSpan="3"/>
+            <HBox spacing="16" GridPane.rowIndex="8" GridPane.columnIndex="1">
+                <RadioButton fx:id="rbSvijetla" text="Svijetla" onAction="#onTema">
+                    <toggleGroup><ToggleGroup fx:id="temaGrupa"/></toggleGroup>
+                </RadioButton>
+                <RadioButton fx:id="rbTamna" text="Tamna" toggleGroup="$temaGrupa" onAction="#onTema"/>
+            </HBox>
+        </GridPane>
+        <Label styleClass="napomena" wrapText="true"
+               text="Tema se mijenja odmah i pamti se po prijavljenom korisniku. Putanje i interval koristi backup."/>
+        <Label fx:id="lblPoruka" styleClass="poruka" wrapText="true" managed="false" visible="false"/>
+        <HBox spacing="8" alignment="CENTER_RIGHT">
+            <Button text="Otkaži" onAction="#onOtkazi"/>
+            <Button text="Sačuvaj" onAction="#onSacuvaj" defaultButton="true"/>
+        </HBox>
+    </VBox>
+</VBox>

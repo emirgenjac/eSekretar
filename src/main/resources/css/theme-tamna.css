@@ -1,0 +1,41 @@
+.tamna.root-pane {
+    -fx-background-color: #0f172a;
+}
+
+.tamna.login-pozadina,
+.tamna .login-pozadina {
+    -fx-background-color: #0f172a;
+}
+
+.tamna .login-kartica,
+.tamna .kartica {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+
+.tamna .login-naslov,
+.tamna .naslov,
+.tamna .podnaslov {
+    -fx-text-fill: #f8fafc;
+}
+
+.tamna .muted,
+.tamna .napomena,
+.tamna .prigusen {
+    -fx-text-fill: #94a3b8;
+}
+
+.tamna .status-bar {
+    -fx-background-color: #1e293b;
+}
+
+.tamna .status-bar .label {
+    -fx-text-fill: #cbd5e1;
+}
+
+.toast {
+    -fx-background-color: #0f172a;
+    -fx-text-fill: #f8fafc;
+    -fx-padding: 8 16 8 16;
+    -fx-font-size: 13px;
+}
