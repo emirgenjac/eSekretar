@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ButtonType?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.DialogPane?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Unos uplate (D06-06, FR-12) -->
+<DialogPane fx:id="dialogPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ba.sczenica.esekretar.controller.UnosUplateDijalogController"
+            stylesheets="@../css/sobe.css, @../css/uplate.css" prefWidth="760">
+    <content>
+        <VBox spacing="10">
+            <HBox spacing="20">
+                <VBox spacing="8" HBox.hgrow="ALWAYS">
+                    <GridPane hgap="12" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="110"/>
+                            <ColumnConstraints hgrow="ALWAYS" minWidth="260"/>
+                        </columnConstraints>
+                        <Label text="Student *" GridPane.rowIndex="0"/>
+                        <TextField fx:id="pretragaPolje" promptText="Traži po imenu ili sobi…"
+                                   GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                        <ComboBox fx:id="studentPolje" maxWidth="Infinity" promptText="Izaberite studenta"
+                                  GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                        <Label text="Mjesec *" GridPane.rowIndex="2"/>
+                        <ComboBox fx:id="mjesecPolje" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                        <Label text="Iznos (KM) *" GridPane.rowIndex="3"/>
+                        <TextField fx:id="iznosPolje" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                        <Label text="Datum uplate *" GridPane.rowIndex="4"/>
+                        <DatePicker fx:id="datumPolje" maxWidth="Infinity" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                        <Label text="Br. priznanice" GridPane.rowIndex="5"/>
+                        <TextField fx:id="priznanicaPolje" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                    </GridPane>
+                    <Label fx:id="infoLabel" wrapText="true" styleClass="sazetak-sitno" maxWidth="380"/>
+                </VBox>
+                <VBox spacing="6" minWidth="260">
+                    <Label text="KARTICA DUGOVANJA" styleClass="kartica-naslov"/>
+                    <GridPane fx:id="karticaGrid" hgap="14" vgap="4"/>
+                </VBox>
+            </HBox>
+            <Label fx:id="greskaLabel" wrapText="true" styleClass="greska"/>
+        </VBox>
+    </content>
+    <buttonTypes>
+        <ButtonType fx:id="obrisiTip" text="Obriši uplatu" buttonData="LEFT"/>
+        <ButtonType text="Otkaži" buttonData="CANCEL_CLOSE"/>
+        <ButtonType fx:id="snimiNoviTip" text="Snimi i novi" buttonData="OTHER"/>
+        <ButtonType fx:id="snimiTip" text="Snimi uplatu" buttonData="OK_DONE"/>
+    </buttonTypes>
+</DialogPane>

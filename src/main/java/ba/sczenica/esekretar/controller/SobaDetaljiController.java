@@ -8,7 +8,9 @@ import ba.sczenica.esekretar.model.TipSobe;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
 import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.SmjestajService;
+import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import ba.sczenica.esekretar.service.SobaService;
+import ba.sczenica.esekretar.service.UplataService;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
@@ -36,6 +38,7 @@ public class SobaDetaljiController {
     private final SmjestajService smjestajService;
     private final AkademskaGodinaService godinaService;
     private final CijenaService cijenaService;
+    private final UplataService uplataService;
     private Long sobaId;
     private PopunjenostSobe popunjenost;
     private Runnable naNazad = () -> { };
@@ -54,6 +57,7 @@ public class SobaDetaljiController {
     @FXML private TableView<StanarSobe> stanariTabela;
     @FXML private TableColumn<StanarSobe, String> stanarStudentKol;
     @FXML private TableColumn<StanarSobe, LocalDate> stanarZaduzenKol;
+    @FXML private TableColumn<StanarSobe, StanarSobe> stanarUplateKol;
     @FXML private TableColumn<StanarSobe, Void> stanarAkcijeKol;
     @FXML private TableView<StanarSobe> historijaTabela;
     @FXML private TableColumn<StanarSobe, String> histStudentKol;
@@ -63,15 +67,17 @@ public class SobaDetaljiController {
 
     public SobaDetaljiController(AppContext appContext) {
         this(appContext.sobaService(), appContext.smjestajService(), appContext.akademskaGodinaService(),
-                appContext.cijenaService());
+                appContext.cijenaService(), appContext.uplataService());
     }
 
     public SobaDetaljiController(SobaService sobaService, SmjestajService smjestajService,
-                                 AkademskaGodinaService godinaService, CijenaService cijenaService) {
+                                 AkademskaGodinaService godinaService, CijenaService cijenaService,
+                                 UplataService uplataService) {
         this.sobaService = sobaService;
         this.smjestajService = smjestajService;
         this.godinaService = godinaService;
         this.cijenaService = cijenaService;
+        this.uplataService = uplataService;
     }
 
     public void setNaNazad(Runnable naNazad) {
@@ -83,6 +89,8 @@ public class SobaDetaljiController {
         stanarStudentKol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getPunoIme()));
         stanarZaduzenKol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().datumZaduzenja()));
         stanarZaduzenKol.setCellFactory(k -> datumCelija());
+        stanarUplateKol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
+        stanarUplateKol.setCellFactory(k -> uplateCelija());
         stanarAkcijeKol.setCellFactory(k -> akcijeCelija());
 
         histStudentKol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getPunoIme()));
@@ -178,7 +186,7 @@ public class SobaDetaljiController {
     }
 
     private void razduzi(StanarSobe stanar) {
-        if (RazduzenjeDijalogController.prikazi(naslov.getScene().getWindow(), smjestajService, stanar,
+        if (RazduzenjeDijalogController.prikazi(naslov.getScene().getWindow(), smjestajService, uplataService, stanar,
                 popunjenost.soba().getBroj())) {
             prikazi(sobaId);
         }
@@ -190,6 +198,30 @@ public class SobaDetaljiController {
             protected void updateItem(LocalDate d, boolean prazno) {
                 super.updateItem(d, prazno);
                 setText(prazno || d == null ? null : DATUM.format(d));
+            }
+        };
+    }
+
+    /** Kolona UPLATE iz mockupa D06-02: "uredno" ili "dug 165,00" (N-04). */
+    private TableCell<StanarSobe, StanarSobe> uplateCelija() {
+        return new TableCell<>() {
+            @Override
+            protected void updateItem(StanarSobe stanar, boolean prazno) {
+                super.updateItem(stanar, prazno);
+                setText(null);
+                setGraphic(null);
+                if (prazno || stanar == null) {
+                    return;
+                }
+                try {
+                    uplataService.getKarticaAkoImaSmjestaj(stanar.prijavaId()).ifPresent(k -> {
+                        Label bedz = new Label(k.isDuznik() ? "dug " + UnosFormat.iznos(k.dug()) : "uredno");
+                        bedz.getStyleClass().addAll("bedz", k.isDuznik() ? "bedz-dug2" : "bedz-ok");
+                        setGraphic(bedz);
+                    });
+                } catch (PoslovnoPraviloException e) {
+                    setText("—");
+                }
             }
         };
     }

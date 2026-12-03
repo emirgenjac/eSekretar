@@ -2,8 +2,11 @@ package ba.sczenica.esekretar.ui;
 
 import ba.sczenica.esekretar.config.AppContext;
 import ba.sczenica.esekretar.controller.AkademskeGodineController;
+import ba.sczenica.esekretar.controller.BackupController;
 import ba.sczenica.esekretar.controller.GlobalnaPretraga;
 import ba.sczenica.esekretar.controller.PostavkeController;
+import ba.sczenica.esekretar.controller.SobaDetaljiController;
+import ba.sczenica.esekretar.controller.SobeController;
 import ba.sczenica.esekretar.controller.StudentFormaController;
 import ba.sczenica.esekretar.controller.StudentiController;
 import ba.sczenica.esekretar.model.Notifikacija;
@@ -52,6 +55,12 @@ public class MainController {
     @FXML
     private Button navGodine;
     @FXML
+    private Button navSobe;
+    @FXML
+    private Button navUplate;
+    @FXML
+    private Button navBackup;
+    @FXML
     private Button navKorisnici;
     @FXML
     private Button navPostavke;
@@ -86,6 +95,7 @@ public class MainController {
         }));
         osvjeziZvonce();
         statusLabel.setText(probeDatabase());
+        provjeriNeplaceneUplate();
         osvjeziGodinu();
         new GlobalnaPretraga(txtPretraga, appContext.studentService(), () -> aktivnaGodinaId,
                 this::prikaziStudenta);
@@ -107,6 +117,29 @@ public class MainController {
     private void onGodine() {
         AkademskeGodineController c = prikazi("/view/akademske-godine.fxml", navGodine);
         c.setOnAktivnaPromijenjena(this::osvjeziGodinu);
+    }
+
+    @FXML
+    private void onSobe() {
+        prikaziSobe();
+    }
+
+    @FXML
+    private void onUplate() {
+        prikazi("/view/uplate.fxml", navUplate);
+    }
+
+    @FXML
+    private void onBackup() {
+        BackupController c = prikazi("/view/backup.fxml", navBackup);
+        c.postavi(appContext.backupService(), null, () -> {
+            if (appContext.config().prijavaUkljucena()) {
+                appContext.authService().odjavi();
+                appContext.navigator().showLogin();
+            } else {
+                appContext.navigator().showMain();
+            }
+        });
     }
 
     @FXML
@@ -153,6 +186,26 @@ public class MainController {
         popup.show(btnObavijesti, granice.getMinX(), granice.getMaxY());
     }
 
+    private void prikaziSobe() {
+        SobeController c = prikazi("/view/sobe-pregled.fxml", navSobe);
+        c.setNaOtvoriSobu(this::prikaziSobu);
+    }
+
+    private void prikaziSobu(Long sobaId) {
+        SobaDetaljiController c = prikazi("/view/soba-detalji.fxml", navSobe);
+        c.setNaNazad(this::prikaziSobe);
+        c.prikazi(sobaId);
+    }
+
+    /** FR-18: obavijest "neplaćen prethodni mjesec" pri otvaranju glavnog prozora (N-04). */
+    private void provjeriNeplaceneUplate() {
+        try {
+            appContext.uplataService().provjeriNeplacenPrethodniMjesec();
+        } catch (RuntimeException e) {
+            statusLabel.setText("Provjera neplaćenih uplata nije uspjela: " + e.getMessage());
+        }
+    }
+
     private void prikaziStudente() {
         StudentiController c = prikazi("/view/studenti.fxml", navStudenti);
         c.setOnOtvori(this::prikaziStudenta);
@@ -174,7 +227,8 @@ public class MainController {
             throw new UncheckedIOException("Ne mogu učitati ekran " + fxml, e);
         }
         sadrzaj.getChildren().setAll(ekran);
-        for (Button stavka : List.of(navStudenti, navGodine, navKorisnici, navPostavke)) {
+        for (Button stavka : List.of(navStudenti, navSobe, navUplate, navGodine, navKorisnici, navBackup,
+                navPostavke)) {
             stavka.getStyleClass().remove("nav-aktivan");
         }
         nav.getStyleClass().add("nav-aktivan");
