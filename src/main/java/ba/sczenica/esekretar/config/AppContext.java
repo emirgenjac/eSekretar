@@ -4,6 +4,7 @@ import ba.sczenica.esekretar.dao.AkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.CijenaSmjestajaDao;
 import ba.sczenica.esekretar.dao.SmjestajDao;
 import ba.sczenica.esekretar.dao.SobaDao;
+import ba.sczenica.esekretar.dao.impl.BackupZapisDaoImpl;
 import ba.sczenica.esekretar.dao.impl.JdbcAkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcCijenaSmjestajaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcFotografijaDao;
@@ -17,18 +18,23 @@ import ba.sczenica.esekretar.dao.impl.JdbcSmjestajDao;
 import ba.sczenica.esekretar.dao.impl.JdbcSobaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcStudentDao;
 import ba.sczenica.esekretar.dao.impl.JdbcStudentPregledDao;
+import ba.sczenica.esekretar.dao.impl.JdbcUplataDao;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
 import ba.sczenica.esekretar.service.AuthService;
+import ba.sczenica.esekretar.service.BackupService;
 import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.KorisnikService;
 import ba.sczenica.esekretar.service.NotifikacijaService;
+import ba.sczenica.esekretar.service.PodaciKonekcije;
 import ba.sczenica.esekretar.service.PostavkeService;
 import ba.sczenica.esekretar.service.PrijavaService;
 import ba.sczenica.esekretar.service.Session;
 import ba.sczenica.esekretar.service.SmjestajService;
 import ba.sczenica.esekretar.service.SobaService;
 import ba.sczenica.esekretar.service.StudentService;
+import ba.sczenica.esekretar.service.UplataService;
 import ba.sczenica.esekretar.util.PasswordUtil;
+import ba.sczenica.esekretar.util.SistemskiProcessRunner;
 import ba.sczenica.esekretar.ui.SceneNavigator;
 import ba.sczenica.esekretar.util.TransactionManager;
 import javafx.util.Callback;
@@ -36,6 +42,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Constructor;
+import java.time.Clock;
 import java.util.Objects;
 
 /**
@@ -61,6 +68,8 @@ public final class AppContext implements AutoCloseable {
     private SobaDao sobaDao;
     private SobaService sobaService;
     private SmjestajService smjestajService;
+    private UplataService uplataService;
+    private BackupService backupService;
     private final Session session = new Session();
     private AuthService authService;
     private KorisnikService korisnikService;
@@ -153,6 +162,29 @@ public final class AppContext implements AutoCloseable {
                     transactionManager, this::trenutniKorisnikId);
         }
         return smjestajService;
+    }
+
+    // --- N-04 uplate ---
+
+    public synchronized UplataService uplataService() {
+        if (uplataService == null) {
+            uplataService = new UplataService(new JdbcUplataDao(transactionManager), akademskaGodinaDao(),
+                    cijenaService(), prijavaService(), transactionManager, this::trenutniKorisnikId,
+                    notifikacijaService(), Clock.systemDefaultZone());
+        }
+        return uplataService;
+    }
+
+    // --- N-06 backup (ekran u glavnom meniju) ---
+
+    public synchronized BackupService backupService() {
+        if (backupService == null) {
+            backupService = new BackupService(postavkeService(),
+                    PodaciKonekcije.izJdbcUrl(config.dbUrl(), config.dbUser(), config.dbPassword()),
+                    new SistemskiProcessRunner(), new BackupZapisDaoImpl(database.dataSource()),
+                    this::trenutniKorisnikId, Clock.systemDefaultZone());
+        }
+        return backupService;
     }
 
     public Session session() {

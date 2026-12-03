@@ -3,6 +3,9 @@ package ba.sczenica.esekretar.controller;
 import ba.sczenica.esekretar.config.AppContext;
 import ba.sczenica.esekretar.model.AkademskaGodina;
 import ba.sczenica.esekretar.model.Kanton;
+import ba.sczenica.esekretar.model.KarticaUplata;
+import ba.sczenica.esekretar.model.MjesecUplate;
+import ba.sczenica.esekretar.model.Mjeseci;
 import ba.sczenica.esekretar.model.Prijava;
 import ba.sczenica.esekretar.model.PrijavaStatusHistorija;
 import ba.sczenica.esekretar.model.Spol;
@@ -12,6 +15,7 @@ import ba.sczenica.esekretar.service.AkademskaGodinaService;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import ba.sczenica.esekretar.service.PrijavaService;
 import ba.sczenica.esekretar.service.StudentService;
+import ba.sczenica.esekretar.service.UplataService;
 import ba.sczenica.esekretar.service.ValidacijaException;
 import ba.sczenica.esekretar.ui.AlertUtil;
 import java.io.ByteArrayInputStream;
@@ -44,6 +48,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
@@ -72,6 +77,8 @@ public class StudentFormaController {
     private final StudentService studentService;
     private final PrijavaService prijavaService;
     private final AkademskaGodinaService godinaService;
+    /** Uplate (N-04); {@code null} sakrije tab Uplate. */
+    private final UplataService uplataService;
 
     private Runnable onNazad = () -> { };
     /** Student kako je učitan; čuva i polja kojih nema na ovoj formi (strani student, M-02). */
@@ -101,6 +108,26 @@ public class StudentFormaController {
     private Tab tabLicni;
     @FXML
     private Tab tabPrijava;
+    @FXML
+    private Tab tabUplate;
+    @FXML
+    private Label lblUplateNaslov;
+    @FXML
+    private Label lblUplateDug;
+    @FXML
+    private Button btnUnesiUplatu;
+    @FXML
+    private TableView<MjesecUplate> tblUplate;
+    @FXML
+    private TableColumn<MjesecUplate, String> colUplMjesec;
+    @FXML
+    private TableColumn<MjesecUplate, String> colUplObaveza;
+    @FXML
+    private TableColumn<MjesecUplate, String> colUplUplaceno;
+    @FXML
+    private TableColumn<MjesecUplate, String> colUplDatum;
+    @FXML
+    private TableColumn<MjesecUplate, String> colUplPriznanica;
 
     @FXML
     private TextField txtPrezime;
@@ -208,14 +235,21 @@ public class StudentFormaController {
     private TableColumn<Prijava, String> colPrijFakultet;
 
     public StudentFormaController(AppContext appContext) {
-        this(appContext.studentService(), appContext.prijavaService(), appContext.akademskaGodinaService());
+        this(appContext.studentService(), appContext.prijavaService(), appContext.akademskaGodinaService(),
+                appContext.uplataService());
     }
 
     public StudentFormaController(StudentService studentService, PrijavaService prijavaService,
                                   AkademskaGodinaService godinaService) {
+        this(studentService, prijavaService, godinaService, null);
+    }
+
+    public StudentFormaController(StudentService studentService, PrijavaService prijavaService,
+                                  AkademskaGodinaService godinaService, UplataService uplataService) {
         this.studentService = Objects.requireNonNull(studentService);
         this.prijavaService = Objects.requireNonNull(prijavaService);
         this.godinaService = Objects.requireNonNull(godinaService);
+        this.uplataService = uplataService;
     }
 
     public void setOnNazad(Runnable onNazad) {
@@ -229,6 +263,7 @@ public class StudentFormaController {
         dpBoravakOd.setConverter(UnosFormat.datumConverter());
         dpBoravakDo.setConverter(UnosFormat.datumConverter());
         gridStrani.disableProperty().bind(chkStrani.selectedProperty().not());
+        pripremiUplate();
 
         colHistDatum.setCellValueFactory(c -> tekst(c.getValue().getKreirano() == null ? ""
                 : VRIJEME.format(c.getValue().getKreirano())));
@@ -531,6 +566,88 @@ public class StudentFormaController {
         }
     }
 
+    // --- uplate za aktivnu AG (N-04, FR-12) ---
+
+    private KarticaUplata karticaUplata;
+
+    private void pripremiUplate() {
+        colUplMjesec.setCellValueFactory(c -> new ReadOnlyStringWrapper(Mjeseci.rimski(c.getValue().mjesec())));
+        colUplObaveza.setCellValueFactory(c -> new ReadOnlyStringWrapper(
+                c.getValue().imaObavezu() ? UnosFormat.iznos(c.getValue().obaveza()) : ""));
+        colUplUplaceno.setCellValueFactory(c -> new ReadOnlyStringWrapper(switch (c.getValue().stanje()) {
+            case PLACENO -> UnosFormat.iznos(c.getValue().uplaceno());
+            case NEPLACENO -> "0,00 (neplaćeno)";
+            case NIJE_DOSPJELO -> "nije dospjelo";
+            default -> "";
+        }));
+        colUplDatum.setCellValueFactory(c -> new ReadOnlyStringWrapper(
+                c.getValue().uplata() == null ? "" : UnosFormat.datum(c.getValue().uplata().getDatumUplate())));
+        colUplPriznanica.setCellValueFactory(c -> new ReadOnlyStringWrapper(
+                c.getValue().uplata() == null || c.getValue().uplata().getBrojPriznanice() == null ? ""
+                        : c.getValue().uplata().getBrojPriznanice()));
+        tblUplate.setRowFactory(t -> {
+            TableRow<MjesecUplate> red = new TableRow<>();
+            red.setOnMouseClicked(e -> {
+                if (e.getClickCount() == 2 && !red.isEmpty()) {
+                    otvoriUnosUplate(red.getItem().broj());
+                }
+            });
+            return red;
+        });
+    }
+
+    /** Tab Uplate: kartica uplata prijave u aktivnoj AG (mjeseci u domu ili s uplatom). */
+    private void ucitajUplate() {
+        karticaUplata = null;
+        tabUplate.setDisable(uplataService == null || prijava == null);
+        if (uplataService == null) {
+            return;
+        }
+        tabUplate.setText(godina == null ? "Uplate" : "Uplate " + godina.getNaziv());
+        if (prijava != null) {
+            try {
+                karticaUplata = uplataService.getKarticaAkoImaSmjestaj(prijava.getId()).orElse(null);
+            } catch (PoslovnoPraviloException e) {
+                lblUplateNaslov.setText(e.getMessage());
+            }
+        }
+        btnUnesiUplatu.setDisable(karticaUplata == null);
+        if (karticaUplata == null) {
+            tblUplate.getItems().clear();
+            lblUplateDug.setText("");
+            if (prijava != null) {
+                lblUplateNaslov.setText("Student nije zadužen u sobu u ovoj akademskoj godini, pa nema uplata.");
+            }
+            return;
+        }
+        lblUplateNaslov.setText("Soba " + karticaUplata.soba() + " · cijena "
+                + UnosFormat.km(karticaUplata.cijena()) + (karticaUplata.aktivan() ? "" : " · razdužen "
+                + UnosFormat.datum(karticaUplata.datumRazduzenja())));
+        lblUplateDug.setText("Dug na " + UnosFormat.datum(karticaUplata.stanjeNa()) + ": "
+                + UnosFormat.km(karticaUplata.dug()) + (karticaUplata.neplaceniMjeseci().isEmpty() ? ""
+                : " (" + Mjeseci.lista(karticaUplata.neplaceniMjeseci()) + ")"));
+        lblUplateDug.getStyleClass().removeAll("celija-dug", "celija-ok");
+        lblUplateDug.getStyleClass().add(karticaUplata.isDuznik() ? "celija-dug" : "celija-ok");
+        tblUplate.setItems(FXCollections.observableArrayList(karticaUplata.mjeseci().stream()
+                .filter(m -> m.imaObavezu() || m.uplata() != null).toList()));
+    }
+
+    @FXML
+    private void onUnesiUplatu() {
+        MjesecUplate izabran = tblUplate.getSelectionModel().getSelectedItem();
+        otvoriUnosUplate(izabran == null ? null : izabran.broj());
+    }
+
+    private void otvoriUnosUplate(Integer mjesec) {
+        if (karticaUplata == null || godina == null) {
+            return;
+        }
+        if (UnosUplateDijalogController.prikazi(tblUplate.getScene().getWindow(), uplataService, godina,
+                List.of(karticaUplata), karticaUplata.prijavaId(), mjesec)) {
+            ucitajUplate();
+        }
+    }
+
     // --- prijava za aktivnu AG ---
 
     private void ucitajPrijavu() {
@@ -543,6 +660,7 @@ public class StudentFormaController {
                 student.getId() == null ? List.of() : prijavaService.getPrijaveStudenta(student.getId())));
         tblHistorija.setItems(FXCollections.observableArrayList(
                 prijava == null ? List.of() : prijavaService.getHistorija(prijava.getId())));
+        ucitajUplate();
 
         if (godina == null) {
             lblPrijavaNaslov.setText("Nije postavljena aktivna akademska godina.");

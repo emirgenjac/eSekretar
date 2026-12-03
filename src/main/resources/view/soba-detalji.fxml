@@ -14,7 +14,7 @@
 <!-- Detalji sobe (D06-02, FR-08) -->
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="ba.sczenica.esekretar.controller.SobaDetaljiController"
-      styleClass="sobe-ekran" spacing="12" stylesheets="@../css/sobe.css">
+      styleClass="sobe-ekran" spacing="12" stylesheets="@../css/sobe.css, @../css/uplate.css">
     <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
 
     <HBox spacing="8" alignment="CENTER_LEFT">
@@ -58,6 +58,7 @@
                 <columns>
                     <TableColumn fx:id="stanarStudentKol" text="STUDENT" prefWidth="220"/>
                     <TableColumn fx:id="stanarZaduzenKol" text="ZADUŽEN" prefWidth="110"/>
+                    <TableColumn fx:id="stanarUplateKol" text="UPLATE" sortable="false" prefWidth="110"/>
                     <TableColumn fx:id="stanarAkcijeKol" sortable="false" prefWidth="180"/>
                 </columns>
             </TableView>

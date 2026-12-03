@@ -15,7 +15,7 @@
 <!-- Razduženje (D06-04, FR-09) -->
 <DialogPane fx:id="dialogPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="ba.sczenica.esekretar.controller.RazduzenjeDijalogController"
-            stylesheets="@../css/sobe.css" prefWidth="460">
+            stylesheets="@../css/sobe.css, @../css/uplate.css" prefWidth="540">
     <fx:define>
         <ToggleGroup fx:id="razlogGrupa"/>
     </fx:define>
@@ -40,6 +40,7 @@
                 <TextArea fx:id="napomenaPolje" prefRowCount="2" wrapText="true"
                           GridPane.rowIndex="3" GridPane.columnIndex="1"/>
             </GridPane>
+            <Label fx:id="dugLabel" wrapText="true" maxWidth="Infinity" styleClass="upozorenje-traka"/>
             <Label wrapText="true" maxWidth="Infinity" styleClass="napomena-traka"
                    text="Razduženi student prelazi u historiju sobe i u pregled „razduženi“, a status prijave postaje „iseljen“. Za drugu sobu koristite „Premjesti“."/>
             <Label fx:id="greskaLabel" wrapText="true" styleClass="greska"/>
