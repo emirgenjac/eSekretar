@@ -619,20 +619,25 @@ Checklist (STU-01..18 sažeto), ESK-27:
 - [x] Filter "Nedostaju uvjerenja"
 
 Napomene za M-02 i dalje:
-- Pretraga liste radi u memoriji nad redovima iz `StudentPregledDao` (~300 redova), pa tekst nikad ne ide u SQL. Globalna pretraga u headeru (M-02) može koristiti isti `StudentFilter`.
+- Pretraga liste radi u memoriji nad redovima iz `StudentPregledDao` (~300 redova), pa tekst nikad ne ide u SQL. Globalna pretraga u headeru (M-02) ide u bazu, jer traži i kad lista nije otvorena; tekst je samo parametar.
 - Status prijave mijenja samo `PrijavaService.promijeniStatus()`. Lista čekanja (M-03) i smještaj (N-03) zovu tu metodu, a ona sama upisuje red u historiju.
-- Demo podaci: `demo.podaci=true` u config fajlu upiše 20 izmišljenih studenata ako je tabela `student` prazna. U produkciji se ne postavlja.
+- Demo podaci: `demo.podaci=true` u config fajlu upiše 22 izmišljena studenta (2 strana) ako je tabela `student` prazna. U produkciji se ne postavlja.
 - `StudentPrijavaIT` radi u transakciji koju na kraju poništi, pa se može puštati i nad razvojnom bazom.
 
 #### M-02 Strani studenti + pretraga (STR + PRT) - Due 10.12.
 
 **Zavisi od:** M-01.
 
-- [ ] Polja strani (drzava, pasos, razmjena, boravak) vidljiva za STRANI
-- [ ] Validacija pasos umjesto JMBG + testovi
-- [ ] Filter "Strani studenti"
-- [ ] Globalna pretraga u headeru (ime, JMBG, ugovor, soba...)
-- [ ] Popup rezultata -> detalji
+- [x] Polja strani (drzava, pasos, razmjena, boravak) vidljiva za STRANI
+- [x] Validacija pasos umjesto JMBG + testovi
+- [x] Filter "Strani studenti"
+- [x] Globalna pretraga u headeru (ime, JMBG, ugovor, soba...)
+- [x] Popup rezultata -> detalji
+
+Napomene uz M-02 (ESK-28):
+- Kvačica "Strani student" otključa državu, pasoš, program razmjene i boravak. Za stranog su obavezni država i pasoš, za domaćeg JMBG. Kad se kvačica skine, servis ta polja obriše.
+- `StudentPregledDao.pretrazi()`: svaka riječ mora postojati u nekom polju (ime, prezime, ime roditelja, JMBG, lična, pasoš, država, e-mail, telefon, ugovor, kartica, soba, fakultet). Poređenje je bez kvačica (`utf8mb4_0900_ai_ci`), a `%`, `_` i `!` se traže doslovno. Najviše 30 rezultata.
+- Ugovor, kartica i soba se traže samo u aktivnoj AG.
 
 #### M-03 Lista cekanja (LC) - Due 17.12.
 

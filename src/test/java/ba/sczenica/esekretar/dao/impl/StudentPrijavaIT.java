@@ -34,7 +34,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * M-01 nad pravim MySQL-om (TC-FR05-02, -06, -07, TC-FR06-02, -03). Svaki test radi u jednoj transakciji
+ * M-01 i M-02 nad pravim MySQL-om (TC-FR05-02, -06, -07, TC-FR06-02, -03, TC-FR11-01, -02, TC-FR14-03). Svaki test radi u jednoj transakciji
  * koja se na kraju poništi, pa razvojna baza ostaje kakva je bila. CI postavlja DB_URL i tada je pad
  * obavezan; lokalno, bez Docker baze na 3307, test se preskače (kao FlywaySmokeIT).
  */
@@ -237,6 +237,89 @@ class StudentPrijavaIT {
             assertTrue(masovni.stream().allMatch(r -> r.imaFotografiju() && r.imaPrijavu()
                     && r.status() == StatusPrijave.PRIJAVLJEN));
             assertTrue(ms < 1000, "lista od 300+ studenata: " + ms + " ms");
+        });
+    }
+
+    private static Student strani(String pasos, String prezime) {
+        Student s = new Student();
+        s.setPrezime(prezime);
+        s.setIme("Elif");
+        s.setSpol(Spol.Z);
+        s.setStrani(true);
+        s.setDrzava("Turska");
+        s.setBrojPasosa(pasos);
+        s.setProgramRazmjene("Erasmus+");
+        s.setBoravakOd(LocalDate.of(2026, 10, 1));
+        s.setBoravakDo(LocalDate.of(2027, 2, 28));
+        return s;
+    }
+
+    private static List<Long> idovi(List<StudentPregledRed> redovi) {
+        return redovi.stream().map(StudentPregledRed::studentId).toList();
+    }
+
+    /** TC-FR11-01 (DAO dio): strani student bez JMBG-a, sva polja FR-11 se vrate iz baze. */
+    @Test
+    void straniStudentSeSnimaBezJmbga() {
+        uTransakciji(() -> {
+            Long id = studentService.kreiraj(strani("ITP998801", "Itstrana"));
+            Student s = studentDao.findById(id).orElseThrow();
+            assertTrue(s.isStrani());
+            assertEquals(null, s.getJmbg());
+            assertEquals("Turska", s.getDrzava());
+            assertEquals("ITP998801", s.getBrojPasosa());
+            assertEquals("Erasmus+", s.getProgramRazmjene());
+            assertEquals(LocalDate.of(2026, 10, 1), s.getBoravakOd());
+            assertEquals(LocalDate.of(2027, 2, 28), s.getBoravakDo());
+        });
+    }
+
+    /** TC-FR11-02: servis odbije dupli pasoš, a i baza ga odbije (uk_student_broj_pasosa) ako servis zaobiđeš. */
+    @Test
+    void dupliPasosOdbijen() {
+        uTransakciji(() -> {
+            studentService.kreiraj(strani("ITP998802", "Prva"));
+            ValidacijaException e = assertThrows(ValidacijaException.class,
+                    () -> studentService.kreiraj(strani("ITP998802", "Druga")));
+            assertTrue(e.getGreske().containsKey("brojPasosa"));
+            assertThrows(IllegalStateException.class, () -> studentDao.insert(strani("ITP998802", "Treca")));
+        });
+    }
+
+    /** FR-14 / TC-FR11-04: pretraga bez kvačica, po pasošu, ugovoru i s više riječi. */
+    @Test
+    void globalnaPretraga() {
+        uTransakciji(() -> {
+            long domaci = studentService.kreiraj(student("9900001000008", "Itkovačević"));
+            prijavaService.kreiraj(prijava(domaci, agId, "IT-PRETRAGA-77/26"));
+            long strani = studentService.kreiraj(strani("ITP998803", "Ityılmaz"));
+
+            assertEquals(List.of(domaci), idovi(pregledDao.pretrazi("itkovacevic", agId, 30)));
+            assertEquals(List.of(domaci), idovi(pregledDao.pretrazi("ITKOVAČEVIĆ test", agId, 30)));
+            assertEquals(List.of(domaci), idovi(pregledDao.pretrazi("pretraga-77", agId, 30)));
+            assertEquals(List.of(strani), idovi(pregledDao.pretrazi("itp998803", agId, 30)));
+            assertTrue(pregledDao.pretrazi("itkovacevic visoko-nepostoji", agId, 30).isEmpty());
+
+            // Ugovor pripada AG 2026/2027, pa ga pretraga za drugu godinu ne nađe.
+            update("INSERT INTO akademska_godina (naziv, datum_od, datum_do) VALUES ('2090/2091', "
+                    + "'2090-10-01', '2091-07-15')");
+            long drugaAg = skalar("SELECT id FROM akademska_godina WHERE naziv = '2090/2091'");
+            assertTrue(pregledDao.pretrazi("pretraga-77", drugaAg, 30).isEmpty());
+        });
+    }
+
+    /** TC-FR14-03: % _ i apostrof se traže doslovno, bez greške i bez vraćanja svih redova. */
+    @Test
+    void posebniZnakoviUPretrazi() {
+        uTransakciji(() -> {
+            long obrien = studentService.kreiraj(student("9900001000009", "O'Brien"));
+            studentService.kreiraj(student("9900001000010", "Itdrugi"));
+
+            assertEquals(List.of(obrien), idovi(pregledDao.pretrazi("O'Brien", agId, 30)));
+            assertTrue(pregledDao.pretrazi("50%", agId, 30).isEmpty());
+            assertTrue(pregledDao.pretrazi("_", agId, 30).isEmpty());
+            assertTrue(pregledDao.pretrazi("%", agId, 30).isEmpty());
+            assertEquals(1, pregledDao.pretrazi("test", agId, 1).size());
         });
     }
 

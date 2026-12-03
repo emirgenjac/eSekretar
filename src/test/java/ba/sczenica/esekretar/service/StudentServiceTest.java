@@ -124,6 +124,7 @@ class StudentServiceTest {
         Student strani = tarik();
         strani.setJmbg(null);
         strani.setStrani(true);
+        strani.setDrzava("Turska");
         strani.setBrojPasosa("P1234567");
         when(studentDao.insert(any())).thenReturn(2L);
         assertEquals(2L, servis.kreiraj(strani));
@@ -169,9 +170,75 @@ class StudentServiceTest {
         drugi.setId(9L);
         when(studentDao.findByBrojPasosa("P1")).thenReturn(Optional.of(drugi));
         Student s = tarik();
+        s.setStrani(true);
+        s.setDrzava("Slovenija");
         s.setBrojPasosa("P1");
         assertTrue(assertThrows(ValidacijaException.class, () -> servis.kreiraj(s))
                 .getGreske().containsKey("brojPasosa"));
+    }
+
+    /** TC-FR11-01 (servisni dio): strani student bez JMBG-a, s državom i pasošem. */
+    @Test
+    void straniStudentTraziPasosIDrzavu() {
+        Student s = tarik();
+        s.setJmbg(null);
+        s.setStrani(true);
+        ValidacijaException e = assertThrows(ValidacijaException.class, () -> servis.kreiraj(s));
+        assertEquals(java.util.Set.of("brojPasosa", "drzava"), e.getGreske().keySet());
+
+        s.setBrojPasosa(" U12345678 ");
+        s.setDrzava("Turska");
+        s.setProgramRazmjene("Erasmus+");
+        s.setBoravakOd(java.time.LocalDate.of(2026, 10, 1));
+        s.setBoravakDo(java.time.LocalDate.of(2027, 2, 28));
+        when(studentDao.insert(any())).thenReturn(8L);
+        assertEquals(8L, servis.kreiraj(s));
+        assertEquals("U12345678", s.getBrojPasosa());
+        assertEquals("Erasmus+", s.getProgramRazmjene());
+    }
+
+    /** TC-FR11-03 */
+    @Test
+    void boravakDoNeMozeBitiPrijeOd() {
+        Student s = tarik();
+        s.setStrani(true);
+        s.setDrzava("Turska");
+        s.setBrojPasosa("U1");
+        s.setBoravakOd(java.time.LocalDate.of(2027, 3, 1));
+        s.setBoravakDo(java.time.LocalDate.of(2027, 2, 1));
+        ValidacijaException e = assertThrows(ValidacijaException.class, () -> servis.kreiraj(s));
+        assertEquals("Kraj boravka ne može biti prije početka.", e.getGreske().get("boravak"));
+    }
+
+    @Test
+    void domaciStudentNeCuvaPoljaStranog() {
+        when(studentDao.insert(any())).thenReturn(1L);
+        Student s = tarik();
+        s.setStrani(false);
+        s.setDrzava("Turska");
+        s.setBrojPasosa("U1");
+        s.setProgramRazmjene("Erasmus+");
+        s.setBoravakOd(java.time.LocalDate.of(2027, 3, 1));
+        s.setBoravakDo(java.time.LocalDate.of(2027, 2, 1));
+
+        servis.kreiraj(s);
+
+        assertNull(s.getDrzava());
+        assertNull(s.getBrojPasosa());
+        assertNull(s.getProgramRazmjene());
+        assertNull(s.getBoravakOd());
+        assertNull(s.getBoravakDo());
+        verify(studentDao, never()).findByBrojPasosa(any());
+    }
+
+    @Test
+    void globalnaPretragaNeTraziZaManjeOdDvaZnaka() {
+        assertTrue(servis.globalnaPretraga(" a ", 1L).isEmpty());
+        assertTrue(servis.globalnaPretraga(null, 1L).isEmpty());
+        verify(pregledDao, never()).pretrazi(any(), any(), org.mockito.ArgumentMatchers.anyInt());
+
+        servis.globalnaPretraga(" ko ", 1L);
+        verify(pregledDao).pretrazi("ko", 1L, StudentService.MAX_REZULTATA_PRETRAGE);
     }
 
     /** TC-FR05-07 (servisni dio). */

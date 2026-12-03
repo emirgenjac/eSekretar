@@ -353,7 +353,7 @@ public class StudentiController {
                 sredina(tekst("Spol", 45, r -> r.spol().getOznaka())),
                 tekst("E-mail", 180, StudentPregledRed::email),
                 tekst("Telefon", 100, StudentPregledRed::telefon),
-                tekst("JMBG", 115, r -> r.jmbg() != null ? r.jmbg() : r.brojPasosa()),
+                tekst("JMBG / pasoš", 115, r -> r.jmbg() != null ? r.jmbg() : r.brojPasosa()),
                 tekst("Lična", 90, StudentPregledRed::brojLicne),
                 tekst("Ugovor", 130, StudentPregledRed::brojUgovora),
                 tekst("Fakultet", 200, StudentPregledRed::fakultet),
@@ -367,7 +367,9 @@ public class StudentiController {
                 sredina(tekst("Ljek.", 45, r -> r.imaPrijavu() ? StudentPrikaz.da(r.ljekarskoUvjerenje()) : null)),
                 sredina(tekst("Fak.", 45, r -> r.imaPrijavu() ? StudentPrikaz.da(r.fakultetskoUvjerenje()) : null)),
                 sredina(tekst("Foto", 50, r -> r.imaFotografiju() ? "✓" : "nema")),
-                dug));
+                dug,
+                // Nije Excel kolona (FR-11), pa ide iza njih; puna je samo kod stranih studenata.
+                tekst("Država", 90, StudentPregledRed::drzava)));
     }
 
     private static TableColumn<StudentPregledRed, String> tekst(String naslov, double sirina,

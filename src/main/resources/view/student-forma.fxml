@@ -44,7 +44,8 @@
             <ScrollPane fitToWidth="true">
                 <HBox spacing="20">
                     <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
-                    <GridPane hgap="10" vgap="8" HBox.hgrow="ALWAYS">
+                    <VBox spacing="14" HBox.hgrow="ALWAYS">
+                    <GridPane hgap="10" vgap="8">
                         <columnConstraints>
                             <ColumnConstraints minWidth="110"/>
                             <ColumnConstraints minWidth="200" hgrow="ALWAYS"/>
@@ -89,6 +90,32 @@
                         <Label text="Napomena" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
                         <TextField fx:id="txtNapomena" GridPane.rowIndex="7" GridPane.columnIndex="1" GridPane.columnSpan="3"/>
                     </GridPane>
+
+                    <!-- FR-11 strani student (M-02): polja su aktivna samo uz kvačicu -->
+                    <VBox spacing="8" styleClass="stu-kartica">
+                        <CheckBox fx:id="chkStrani" text="Strani student"/>
+                        <GridPane fx:id="gridStrani" hgap="10" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="110"/>
+                                <ColumnConstraints minWidth="200" hgrow="ALWAYS"/>
+                                <ColumnConstraints minWidth="110"/>
+                                <ColumnConstraints minWidth="240" hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <Label text="Država *" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtDrzava" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <Label text="Broj pasoša *" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                            <TextField fx:id="txtPasos" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+                            <Label text="Program razmjene" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtProgram" promptText="npr. Erasmus+" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <Label text="Boravak" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                            <HBox fx:id="boxBoravak" spacing="6" alignment="CENTER_LEFT" GridPane.rowIndex="1" GridPane.columnIndex="3">
+                                <DatePicker fx:id="dpBoravakOd" promptText="od" prefWidth="140"/>
+                                <Label text="–"/>
+                                <DatePicker fx:id="dpBoravakDo" promptText="do" prefWidth="140"/>
+                            </HBox>
+                        </GridPane>
+                    </VBox>
+                    </VBox>
 
                     <VBox spacing="6" alignment="TOP_CENTER" minWidth="140">
                         <StackPane styleClass="stu-foto" prefWidth="130" prefHeight="170" maxWidth="130" maxHeight="170">

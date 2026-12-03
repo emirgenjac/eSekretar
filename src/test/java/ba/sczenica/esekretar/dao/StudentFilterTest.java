@@ -15,12 +15,12 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** FR-14 pretraga i filteri nad učitanom listom (TC-FR14-01, TC-FR14-03). */
-class StudentFilterTest {
+public class StudentFilterTest {
 
-    static StudentPregledRed red(long id, String ime, String prezime, Long prijavaId, StatusPrijave status) {
+    public static StudentPregledRed red(long id, String ime, String prezime, Long prijavaId, StatusPrijave status) {
         return new StudentPregledRed(id, prijavaId, ime, prezime, "Edin", "061 552 019", 4L, "ZDK", "Kakanj",
                 "Alije Izetbegovića 33", Spol.M, ime.toLowerCase() + "@gmail.com", "062 774 093", "090900317004" + id, "11K774012",
-                false, null, true, status, prijavaId == null ? null : StanjeSmjestaja.BEZ_SMJESTAJA,
+                false, null, null, true, status, prijavaId == null ? null : StanjeSmjestaja.BEZ_SMJESTAJA,
                 prijavaId == null ? null : "09-130-820-31" + id + "/26",
                 prijavaId == null ? null : "Politehnički fakultet", "III", 4, 2024, LocalDate.of(2026, 9, 9),
                 "2691", true, prijavaId != null && id % 2 == 0, null, null, BigDecimal.ZERO);
@@ -83,6 +83,28 @@ class StudentFilterTest {
             f.setTekst(t);
             assertTrue(StudentService.filtriraj(svi, f).isEmpty(), t);
         }
+    }
+
+    public static StudentPregledRed strani(long id, String ime, String prezime, String pasos, String drzava) {
+        return new StudentPregledRed(id, 100L + id, ime, prezime, null, null, null, null, null, null, Spol.Z,
+                null, null, null, null, true, pasos, drzava, false, StatusPrijave.PRIJAVLJEN,
+                StanjeSmjestaja.BEZ_SMJESTAJA, null, "Filozofski fakultet", "II", null, null, null, null, true,
+                false, null, null, BigDecimal.ZERO);
+    }
+
+    /** TC-FR11-04 (lista): strani student se nalazi po pasošu i državi, a filter "samo strani" radi. */
+    @Test
+    void straniPoPasosuIDrzavi() {
+        StudentPregledRed elif = strani(9, "Elif", "Yılmaz", "U12345678", "Turska");
+        List<StudentPregledRed> redovi = List.of(tarik, amina, elif);
+        StudentFilter f = new StudentFilter();
+        f.setTekst("u1234");
+        assertEquals(List.of(elif), StudentService.filtriraj(redovi, f));
+        f.setTekst("turska");
+        assertEquals(List.of(elif), StudentService.filtriraj(redovi, f));
+        f.setTekst(null);
+        f.setStrani(true);
+        assertEquals(List.of(elif), StudentService.filtriraj(redovi, f));
     }
 
     @Test

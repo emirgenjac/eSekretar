@@ -16,7 +16,7 @@ import java.util.stream.Stream;
  * u memoriji (~300 redova), pa tekst pretrage nikad ne ulazi u SQL. Null polje znači "bez filtera".
  *
  * <p>Tekst se dijeli na riječi; red prolazi ako svaka riječ postoji u imenu, prezimenu, imenu roditelja,
- * JMBG-u, ličnoj, pasošu, ugovoru, sobi, fakultetu, kartici, telefonu ili e-mailu. Velika slova i
+ * JMBG-u, ličnoj, pasošu, državi, ugovoru, sobi, fakultetu, kartici, telefonu ili e-mailu. Velika slova i
  * kvačice se ne gledaju ("cehic" nalazi "Čehić").
  */
 public class StudentFilter {
@@ -73,7 +73,7 @@ public class StudentFilter {
             return true;
         }
         String polja = Stream.of(red.ime(), red.prezime(), red.imeRoditelja(), red.jmbg(), red.brojLicne(),
-                        red.brojPasosa(), red.brojUgovora(), red.soba(), red.fakultet(), red.brojKartice(),
+                        red.brojPasosa(), red.drzava(), red.brojUgovora(), red.soba(), red.fakultet(), red.brojKartice(),
                         red.telefon(), red.email())
                 .filter(Objects::nonNull)
                 .map(StudentFilter::normalizuj)

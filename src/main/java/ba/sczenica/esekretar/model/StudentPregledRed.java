@@ -26,6 +26,7 @@ public record StudentPregledRed(
         String brojLicne,
         boolean strani,
         String brojPasosa,
+        String drzava,
         boolean imaFotografiju,
         StatusPrijave status,
         StanjeSmjestaja stanjeSmjestaja,

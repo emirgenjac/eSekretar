@@ -75,6 +75,15 @@ public class DemoPodaci {
             new Red("Topalović", "Izet", "Haris", Spol.M, "ZDK", "Vareš", "Zvijezda 11",
                     "Politehnički fakultet", "I", 4, 2026, true, "33.00"));
 
+    /** Strani studenti na razmjeni (FR-11): država, pasoš, program, boravak. */
+    private record Strani(String prezime, String ime, Spol spol, String drzava, String pasos, String program,
+                          String fakultet) {
+    }
+
+    private static final List<Strani> STRANI = List.of(
+            new Strani("Yılmaz", "Elif", Spol.Z, "Turska", "U12345678", "Erasmus+", "Filozofski fakultet"),
+            new Strani("Novak", "Luka", Spol.M, "Slovenija", "PB0456721", "CEEPUS", "Mašinski fakultet"));
+
     private final StudentService studentService;
     private final PrijavaService prijavaService;
     private final AkademskaGodinaService godinaService;
@@ -127,8 +136,34 @@ public class DemoPodaci {
                 prijavaService.promijeniStatus(prijavaId, StatusPrijave.LISTA_CEKANJA, "Bodovi " + r.bodovi());
             }
         }
-        log.info("Upisano {} demo studenata za AG {}", REDOVI.size(), ag.getNaziv());
-        return REDOVI.size();
+        for (int i = 0; i < STRANI.size(); i++) {
+            Strani r = STRANI.get(i);
+            Student s = new Student();
+            s.setPrezime(r.prezime());
+            s.setIme(r.ime());
+            s.setSpol(r.spol());
+            s.setStrani(true);
+            s.setDrzava(r.drzava());
+            s.setBrojPasosa(r.pasos());
+            s.setProgramRazmjene(r.program());
+            s.setBoravakOd(ag.getDatumOd());
+            s.setBoravakDo(ag.getDatumOd().plusMonths(5).minusDays(1));
+            s.setEmail(ascii(r.ime() + "." + r.prezime()).toLowerCase().replace("ı", "i") + "@exchange.eu");
+            Long studentId = studentService.kreiraj(s);
+
+            Prijava p = new Prijava();
+            p.setStudentId(studentId);
+            p.setAkademskaGodinaId(ag.getId());
+            p.setFakultet(r.fakultet());
+            p.setGodinaStudijaCiklus("II");
+            p.setDatumPrijave(konkurs.plusDays(i));
+            p.setLjekarskoUvjerenje(true);
+            p.setBrojUgovora("09-130-820-" + (401 + i) + "/" + sufiksGodine);
+            prijavaService.kreiraj(p);
+        }
+        int ukupno = REDOVI.size() + STRANI.size();
+        log.info("Upisano {} demo studenata za AG {}", ukupno, ag.getNaziv());
+        return ukupno;
     }
 
     private static Student student(Red r, int i, Function<String, Long> kanton) {

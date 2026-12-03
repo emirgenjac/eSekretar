@@ -34,6 +34,8 @@ public class StudentService {
     static final long MAX_FAJL_FOTOGRAFIJE = 15L * 1024 * 1024;
     static final int FOTO_SIRINA = 600;
     static final int FOTO_VISINA = 800;
+    /** Najviše redova u popupu globalne pretrage. */
+    static final int MAX_REZULTATA_PRETRAGE = 30;
 
     private static final Pattern JMBG = Pattern.compile("\\d{13}");
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
@@ -114,6 +116,18 @@ public class StudentService {
         return redovi.stream().filter(filter::prihvata).toList();
     }
 
+    /**
+     * Globalna pretraga iz headera (FR-14, FR-11): ime, JMBG, pasoš, ugovor, soba... Kraći tekst od dva
+     * znaka ne traži ništa, da popup ne izbaci pola baze na prvo slovo.
+     */
+    public List<StudentPregledRed> globalnaPretraga(String tekst, Long godinaId) {
+        String t = prazanUNull(tekst);
+        if (t == null || t.length() < 2) {
+            return List.of();
+        }
+        return pregledDao.pretrazi(t, godinaId, MAX_REZULTATA_PRETRAGE);
+    }
+
     public List<Kanton> getKantoni() {
         return sifarnikDao.findKantoni();
     }
@@ -175,6 +189,14 @@ public class StudentService {
         s.setBrojPasosa(prazanUNull(s.getBrojPasosa()));
         s.setProgramRazmjene(prazanUNull(s.getProgramRazmjene()));
         s.setNapomena(prazanUNull(s.getNapomena()));
+        if (!s.isStrani()) {
+            // Polja FR-11 važe samo za strane studente; domaći se vodi po JMBG-u.
+            s.setDrzava(null);
+            s.setBrojPasosa(null);
+            s.setProgramRazmjene(null);
+            s.setBoravakOd(null);
+            s.setBoravakDo(null);
+        }
 
         List<TelefonRoditelja> telefoni = new ArrayList<>();
         for (TelefonRoditelja t : s.getTelefoniRoditelja() == null ? List.<TelefonRoditelja>of()
@@ -196,8 +218,15 @@ public class StudentService {
         if (s.getJmbg() != null && !JMBG.matcher(s.getJmbg()).matches()) {
             g.put("jmbg", "JMBG mora imati tačno 13 cifara.");
         }
-        if (s.getJmbg() == null && s.getBrojPasosa() == null) {
-            g.put("jmbg", "Unesi JMBG ili, za strane studente, broj pasoša.");
+        if (s.isStrani()) {
+            if (s.getBrojPasosa() == null) {
+                g.put("brojPasosa", "Za stranog studenta je obavezan broj pasoša.");
+            }
+            if (s.getDrzava() == null) {
+                g.put("drzava", "Za stranog studenta je obavezna država.");
+            }
+        } else if (s.getJmbg() == null) {
+            g.put("jmbg", "JMBG je obavezan. Za stranog studenta označi \"Strani student\" i unesi pasoš.");
         }
         duzina(g, "brojLicne", "Broj lične", s.getBrojLicne(), 20);
         duzina(g, "adresa", "Adresa", s.getAdresa(), 255);
