@@ -18,6 +18,7 @@ import ba.sczenica.esekretar.dao.impl.JdbcStudentPregledDao;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
 import ba.sczenica.esekretar.service.AuthService;
 import ba.sczenica.esekretar.service.CijenaService;
+import ba.sczenica.esekretar.service.KorisnikService;
 import ba.sczenica.esekretar.service.PrijavaService;
 import ba.sczenica.esekretar.service.Session;
 import ba.sczenica.esekretar.service.SmjestajService;
@@ -58,6 +59,7 @@ public final class AppContext implements AutoCloseable {
     private SmjestajService smjestajService;
     private final Session session = new Session();
     private AuthService authService;
+    private KorisnikService korisnikService;
 
     public AppContext(AppConfig config, Database database) {
         this.config = Objects.requireNonNull(config, "config");
@@ -149,6 +151,13 @@ public final class AppContext implements AutoCloseable {
 
     public Session session() {
         return session;
+    }
+
+    public synchronized KorisnikService korisnikService() {
+        if (korisnikService == null) {
+            korisnikService = new KorisnikService(new JdbcKorisnikDao(transactionManager), new PasswordUtil(), session);
+        }
+        return korisnikService;
     }
 
     public synchronized AuthService authService() {

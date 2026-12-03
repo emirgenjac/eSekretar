@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Dijalog promjene vlastite lozinke (FR-03). Dugmad dodaje DialogPane. -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ba.sczenica.esekretar.controller.PromjenaLozinkeController"
+      spacing="10" prefWidth="420" stylesheets="@../css/akademske-godine.css">
+    <Label fx:id="lblOpis" wrapText="true" styleClass="napomena"/>
+    <GridPane hgap="12" vgap="8">
+        <columnConstraints>
+            <ColumnConstraints minWidth="140"/>
+            <ColumnConstraints minWidth="220"/>
+        </columnConstraints>
+        <Label fx:id="lblEmail" text="E-mail" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtEmail" promptText="ime@sczenica.ba" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Trenutna lozinka" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <PasswordField fx:id="txtTrenutna" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Label text="Nova lozinka" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <PasswordField fx:id="txtNova" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="Ponovi lozinku" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <PasswordField fx:id="txtPonovo" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+    </GridPane>
+    <Label fx:id="lblGreske" styleClass="poruka" wrapText="true" managed="false" visible="false"/>
+</VBox>
