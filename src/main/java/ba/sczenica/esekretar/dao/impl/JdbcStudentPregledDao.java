@@ -9,6 +9,8 @@ import ba.sczenica.esekretar.util.TransactionManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -17,9 +19,9 @@ import java.util.List;
  */
 public class JdbcStudentPregledDao extends JdbcBaseDao<StudentPregledRed> implements StudentPregledDao {
 
-    static final String SQL = "SELECT st.id AS student_id, st.ime, st.prezime, st.ime_roditelja, st.kanton_id, "
+    private static final String SELECT = "SELECT st.id AS student_id, st.ime, st.prezime, st.ime_roditelja, st.kanton_id, "
             + "k.sifra AS kanton_sifra, st.opcina, st.adresa, st.spol, st.email, st.telefon, st.jmbg, st.broj_licne, "
-            + "st.strani, st.broj_pasosa, "
+            + "st.strani, st.broj_pasosa, st.drzava, "
             + "(SELECT GROUP_CONCAT(t.broj ORDER BY t.redoslijed, t.id SEPARATOR ', ') "
             + "   FROM student_telefon_roditelja t WHERE t.student_id = st.id) AS telefoni_roditelja, "
             + "EXISTS (SELECT 1 FROM student_fotografija f WHERE f.student_id = st.id) AS ima_fotografiju, "
@@ -28,8 +30,21 @@ public class JdbcStudentPregledDao extends JdbcBaseDao<StudentPregledRed> implem
             + "v.ljekarsko_uvjerenje, v.fakultetsko_uvjerenje, v.soba, v.datum_zaduzenja, v.dug "
             + "FROM student st "
             + "LEFT JOIN kanton k ON k.id = st.kanton_id "
-            + "LEFT JOIN v_student_pregled v ON v.student_id = st.id AND v.akademska_godina_id = ? "
-            + "ORDER BY st.prezime, st.ime, st.id";
+            + "LEFT JOIN v_student_pregled v ON v.student_id = st.id AND v.akademska_godina_id = ? ";
+
+    private static final String REDOSLIJED = "ORDER BY st.prezime, st.ime, st.id";
+
+    static final String SQL = SELECT + REDOSLIJED;
+
+    /**
+     * Polja u kojima traži globalna pretraga. COLLATE utf8mb4_0900_ai_ci jer hrvatska kolacija baze
+     * č, ć, š, ž tretira kao posebna slova, pa "kovacevic" ne bi našlo "Kovačević".
+     */
+    private static final String POLJA_PRETRAGE = "CONCAT_WS(' ', st.ime, st.prezime, st.ime_roditelja, st.jmbg, "
+            + "st.broj_licne, st.broj_pasosa, st.drzava, st.email, st.telefon, v.broj_ugovora, v.broj_kartice, "
+            + "v.soba, v.fakultet) COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'";
+
+    static final int MAX_RIJECI = 6;
 
     public JdbcStudentPregledDao(TransactionManager tx) {
         super(tx);
@@ -57,6 +72,7 @@ public class JdbcStudentPregledDao extends JdbcBaseDao<StudentPregledRed> implem
                 rs.getString("broj_licne"),
                 rs.getBoolean("strani"),
                 rs.getString("broj_pasosa"),
+                rs.getString("drzava"),
                 rs.getBoolean("ima_fotografiju"),
                 status == null ? null : StatusPrijave.valueOf(status),
                 stanje == null ? null : StanjeSmjestaja.valueOf(stanje),
@@ -77,5 +93,40 @@ public class JdbcStudentPregledDao extends JdbcBaseDao<StudentPregledRed> implem
     @Override
     public List<StudentPregledRed> findByGodina(Long godinaId) {
         return query(SQL, godinaId);
+    }
+
+    /**
+     * Svaka riječ teksta mora postojati u nekom od polja. SQL se slaže samo od konstanti (jedan uslov po
+     * riječi), a tekst ide kao parametar s escapanim % i _ (TC-FR14-03, NFR-02).
+     */
+    @Override
+    public List<StudentPregledRed> pretrazi(String tekst, Long godinaId, int limit) {
+        List<String> rijeci = rijeci(tekst);
+        if (rijeci.isEmpty()) {
+            return List.of();
+        }
+        StringBuilder sql = new StringBuilder(SELECT).append("WHERE ");
+        List<Object> params = new ArrayList<>();
+        params.add(godinaId);
+        for (int i = 0; i < rijeci.size(); i++) {
+            sql.append(i == 0 ? "" : " AND ").append(POLJA_PRETRAGE);
+            params.add(likeUzorak(rijeci.get(i)));
+        }
+        sql.append(' ').append(REDOSLIJED).append(" LIMIT ?");
+        params.add(limit);
+        return query(sql.toString(), params.toArray());
+    }
+
+    static List<String> rijeci(String tekst) {
+        if (tekst == null || tekst.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(tekst.strip().split("\\s+")).limit(MAX_RIJECI).toList();
+    }
+
+    /** "50%" -> "%50!%%": znakovi % _ ! se traže doslovno (ESCAPE '!'). */
+    static String likeUzorak(String rijec) {
+        String doslovno = rijec.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+        return "%" + doslovno + "%";
     }
 }

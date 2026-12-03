@@ -48,6 +48,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -63,7 +64,8 @@ public class StudentFormaController {
     private static final DateTimeFormatter VRIJEME = DateTimeFormatter.ofPattern("dd.MM.yyyy. HH:mm");
     private static final int MAX_PRIJEDLOGA_OPCINE = 8;
     private static final List<String> REDOSLIJED_POLJA = List.of("prezime", "ime", "imeRoditelja", "spol", "jmbg",
-            "brojPasosa", "brojLicne", "opcina", "adresa", "telefon", "email", "telefoniRoditelja", "boravak",
+            "brojLicne", "opcina", "adresa", "telefon", "email", "telefoniRoditelja", "drzava", "brojPasosa",
+            "programRazmjene", "boravak",
             "napomena", "fakultet", "godinaStudijaCiklus", "trajanjeStudija", "godinaUpisa", "datumPrijave",
             "brojUgovora", "brojKartice", "bodovi", "napomenaPrijave");
 
@@ -130,6 +132,22 @@ public class StudentFormaController {
     private VBox boxTelefoni;
     @FXML
     private TextField txtNapomena;
+    @FXML
+    private CheckBox chkStrani;
+    @FXML
+    private GridPane gridStrani;
+    @FXML
+    private TextField txtDrzava;
+    @FXML
+    private TextField txtPasos;
+    @FXML
+    private TextField txtProgram;
+    @FXML
+    private HBox boxBoravak;
+    @FXML
+    private DatePicker dpBoravakOd;
+    @FXML
+    private DatePicker dpBoravakDo;
 
     @FXML
     private ImageView imgFoto;
@@ -208,6 +226,9 @@ public class StudentFormaController {
     private void initialize() {
         cbSpol.setItems(FXCollections.observableArrayList(Spol.values()));
         dpDatumPrijave.setConverter(UnosFormat.datumConverter());
+        dpBoravakOd.setConverter(UnosFormat.datumConverter());
+        dpBoravakDo.setConverter(UnosFormat.datumConverter());
+        gridStrani.disableProperty().bind(chkStrani.selectedProperty().not());
 
         colHistDatum.setCellValueFactory(c -> tekst(c.getValue().getKreirano() == null ? ""
                 : VRIJEME.format(c.getValue().getKreirano())));
@@ -237,6 +258,8 @@ public class StudentFormaController {
                 Map.entry("jmbg", txtJmbg), Map.entry("brojLicne", txtBrojLicne), Map.entry("adresa", txtAdresa),
                 Map.entry("opcina", txtOpcina), Map.entry("telefon", txtTelefon), Map.entry("email", txtEmail),
                 Map.entry("napomena", txtNapomena), Map.entry("telefoniRoditelja", boxTelefoni),
+                Map.entry("drzava", txtDrzava), Map.entry("brojPasosa", txtPasos),
+                Map.entry("programRazmjene", txtProgram), Map.entry("boravak", boxBoravak),
                 Map.entry("fakultet", cbFakultet), Map.entry("godinaStudijaCiklus", txtGodinaCiklus),
                 Map.entry("trajanjeStudija", txtTrajanje), Map.entry("godinaUpisa", txtGodinaUpisa),
                 Map.entry("datumPrijave", dpDatumPrijave), Map.entry("brojUgovora", txtUgovor),
@@ -292,6 +315,12 @@ public class StudentFormaController {
         txtTelefon.setText(student.getTelefon());
         txtEmail.setText(student.getEmail());
         txtNapomena.setText(student.getNapomena());
+        chkStrani.setSelected(student.isStrani());
+        txtDrzava.setText(student.getDrzava());
+        txtPasos.setText(student.getBrojPasosa());
+        txtProgram.setText(student.getProgramRazmjene());
+        postaviDatum(dpBoravakOd, student.getBoravakOd());
+        postaviDatum(dpBoravakDo, student.getBoravakDo());
         boxTelefoni.getChildren().clear();
         for (TelefonRoditelja t : student.getTelefoniRoditelja()) {
             dodajRedTelefona(t.getOpis(), t.getBroj());
@@ -316,6 +345,12 @@ public class StudentFormaController {
         student.setTelefon(txtTelefon.getText());
         student.setEmail(txtEmail.getText());
         student.setNapomena(txtNapomena.getText());
+        student.setStrani(chkStrani.isSelected());
+        student.setDrzava(txtDrzava.getText());
+        student.setBrojPasosa(txtPasos.getText());
+        student.setProgramRazmjene(txtProgram.getText());
+        student.setBoravakOd(UnosFormat.datumIz(dpBoravakOd));
+        student.setBoravakDo(UnosFormat.datumIz(dpBoravakDo));
         List<TelefonRoditelja> telefoni = new ArrayList<>();
         for (Node red : boxTelefoni.getChildren()) {
             HBox h = (HBox) red;
@@ -363,6 +398,11 @@ public class StudentFormaController {
     private boolean snimiStudenta() {
         ocistiGreske();
         procitajStudenta();
+        if (student.isStrani() && (neispravanDatum(dpBoravakOd) || neispravanDatum(dpBoravakDo))) {
+            prikaziGreske(Map.of("boravak", "Datum boravka nije ispravan (npr. 01.03.2027.)."));
+            tabovi.getSelectionModel().select(tabLicni);
+            return false;
+        }
         boolean nov = student.getId() == null;
         try {
             Long id = nov ? studentService.kreiraj(student) : student.getId();
@@ -545,8 +585,7 @@ public class StudentFormaController {
         txtGodinaCiklus.setText(p.getGodinaStudijaCiklus());
         txtTrajanje.setText(p.getTrajanjeStudija() == null ? "" : p.getTrajanjeStudija().toString());
         txtGodinaUpisa.setText(p.getGodinaUpisa() == null ? "" : p.getGodinaUpisa().toString());
-        dpDatumPrijave.setValue(p.getDatumPrijave());
-        dpDatumPrijave.getEditor().setText(UnosFormat.datum(p.getDatumPrijave()));
+        postaviDatum(dpDatumPrijave, p.getDatumPrijave());
         txtUgovor.setText(p.getBrojUgovora());
         txtKartica.setText(p.getBrojKartice());
         txtBodovi.setText(p.getBodovi() == null ? "" : UnosFormat.iznos(p.getBodovi()));
@@ -660,6 +699,17 @@ public class StudentFormaController {
     private void sakrijPoruku() {
         lblPoruka.setVisible(false);
         lblPoruka.setManaged(false);
+    }
+
+    /** Upisan tekst koji nije datum (prazno polje je u redu). */
+    private static boolean neispravanDatum(DatePicker dp) {
+        String t = dp.getEditor().getText();
+        return t != null && !t.isBlank() && UnosFormat.datumIz(dp) == null;
+    }
+
+    private static void postaviDatum(DatePicker dp, LocalDate d) {
+        dp.setValue(d);
+        dp.getEditor().setText(UnosFormat.datum(d));
     }
 
     private static ReadOnlyStringWrapper tekst(String s) {

@@ -2,6 +2,7 @@ package ba.sczenica.esekretar.ui;
 
 import ba.sczenica.esekretar.config.AppContext;
 import ba.sczenica.esekretar.controller.AkademskeGodineController;
+import ba.sczenica.esekretar.controller.GlobalnaPretraga;
 import ba.sczenica.esekretar.controller.StudentFormaController;
 import ba.sczenica.esekretar.controller.StudentiController;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
@@ -15,6 +16,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 
 /**
@@ -24,6 +26,7 @@ import javafx.scene.layout.StackPane;
 public class MainController {
 
     private final AppContext appContext;
+    private Long aktivnaGodinaId;
 
     @FXML
     private StackPane sadrzaj;
@@ -31,6 +34,8 @@ public class MainController {
     private Label statusLabel;
     @FXML
     private Label lblGodina;
+    @FXML
+    private TextField txtPretraga;
     @FXML
     private Button navStudenti;
     @FXML
@@ -44,6 +49,8 @@ public class MainController {
     private void initialize() {
         statusLabel.setText(probeDatabase());
         osvjeziGodinu();
+        new GlobalnaPretraga(txtPretraga, appContext.studentService(), () -> aktivnaGodinaId,
+                this::prikaziStudenta);
         prikaziStudente();
     }
 
@@ -87,8 +94,11 @@ public class MainController {
 
     private void osvjeziGodinu() {
         try {
-            lblGodina.setText("Akademska godina " + appContext.akademskaGodinaService().getAktivna().getNaziv());
+            var aktivna = appContext.akademskaGodinaService().getAktivna();
+            aktivnaGodinaId = aktivna.getId();
+            lblGodina.setText("Akademska godina " + aktivna.getNaziv());
         } catch (PoslovnoPraviloException e) {
+            aktivnaGodinaId = null;
             lblGodina.setText("Nema aktivne akademske godine");
         }
     }
