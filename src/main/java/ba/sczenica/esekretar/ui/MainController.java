@@ -40,6 +40,8 @@ public class MainController {
     private Button navStudenti;
     @FXML
     private Button navGodine;
+    @FXML
+    private Button btnOdjava;
 
     public MainController(AppContext appContext) {
         this.appContext = appContext;
@@ -47,6 +49,9 @@ public class MainController {
 
     @FXML
     private void initialize() {
+        boolean prijava = appContext.config().prijavaUkljucena();
+        btnOdjava.setVisible(prijava);
+        btnOdjava.setManaged(prijava);
         statusLabel.setText(probeDatabase());
         osvjeziGodinu();
         new GlobalnaPretraga(txtPretraga, appContext.studentService(), () -> aktivnaGodinaId,
@@ -57,6 +62,12 @@ public class MainController {
     @FXML
     private void onStudenti() {
         prikaziStudente();
+    }
+
+    @FXML
+    private void onOdjava() {
+        appContext.authService().odjavi();
+        appContext.navigator().showLogin();
     }
 
     @FXML

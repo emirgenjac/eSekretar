@@ -27,6 +27,7 @@
             <TextField fx:id="txtPretraga" prefWidth="340" styleClass="globalna-pretraga"
                        promptText="Pretraga: ime, JMBG, pasoš, ugovor, soba…"/>
             <Label fx:id="lblGodina" styleClass="app-godina"/>
+            <Button fx:id="btnOdjava" text="Odjava" onAction="#onOdjava" visible="false" managed="false"/>
         </HBox>
     </top>
     <left>

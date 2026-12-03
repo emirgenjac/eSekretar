@@ -85,6 +85,14 @@ public final class AppConfig {
     }
 
     /**
+     * Ekran prijave. Podrazumijevano isključeno dok ostali moduli nisu gotovi:
+     * aplikacija se otvara ravno na glavni prozor. Uključi sa {@code prijava.ukljucena=true}.
+     */
+    public boolean prijavaUkljucena() {
+        return Boolean.parseBoolean(properties.getProperty("prijava.ukljucena", "false").trim());
+    }
+
+    /**
      * Razvojni Docker MySQL. Uključeno samo za lokalni port 3307, tako da
      * produkcijski URL ne pokrene kontejner čak i ako je zastavica ostala.
      */

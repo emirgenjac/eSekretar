@@ -5,15 +5,19 @@ import ba.sczenica.esekretar.dao.CijenaSmjestajaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcAkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcCijenaSmjestajaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcFotografijaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcKorisnikDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPrijavaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPrijavaStatusHistorijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcSifarnikDao;
 import ba.sczenica.esekretar.dao.impl.JdbcStudentDao;
 import ba.sczenica.esekretar.dao.impl.JdbcStudentPregledDao;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
+import ba.sczenica.esekretar.service.AuthService;
 import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.PrijavaService;
+import ba.sczenica.esekretar.service.Session;
 import ba.sczenica.esekretar.service.StudentService;
+import ba.sczenica.esekretar.util.PasswordUtil;
 import ba.sczenica.esekretar.ui.SceneNavigator;
 import ba.sczenica.esekretar.util.TransactionManager;
 import javafx.util.Callback;
@@ -43,6 +47,8 @@ public final class AppContext implements AutoCloseable {
     private AkademskaGodinaService akademskaGodinaService;
     private StudentService studentService;
     private PrijavaService prijavaService;
+    private final Session session = new Session();
+    private AuthService authService;
 
     public AppContext(AppConfig config, Database database) {
         this.config = Objects.requireNonNull(config, "config");
@@ -105,9 +111,21 @@ public final class AppContext implements AutoCloseable {
         return prijavaService;
     }
 
-    /** Id prijavljenog korisnika; dok E-03 (Session) ne postoji, null (kolona korisnik_id je NULL). */
+    public Session session() {
+        return session;
+    }
+
+    public synchronized AuthService authService() {
+        if (authService == null) {
+            authService = new AuthService(new JdbcKorisnikDao(transactionManager), akademskaGodinaDao(),
+                    new PasswordUtil(), session);
+        }
+        return authService;
+    }
+
+    /** Id prijavljenog korisnika. Dok je prijava isključena, sesija je prazna i ovo je null. */
     private Long trenutniKorisnikId() {
-        return null;
+        return session.korisnikId();
     }
 
     public AppConfig config() {
