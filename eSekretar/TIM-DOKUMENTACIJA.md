@@ -700,7 +700,7 @@ Napomene uz M-02 (ESK-28):
 - [x] Detalji + historija; filteri
 - [ ] SobaDaoIT (za sada samo rucna provjera DAO-a nad MySQL-om)
 - Pravila: brisanje samo ako soba nikad nije imala smjestaj, inace status "van upotrebe"; zauzeta soba ne smije ispod broja stanara, ne mijenja tip i ne ide van upotrebe/renoviranje; zauzeto = `datum_razduzenja IS NULL`.
-- Zaduzi/Premjesti/Razduzi su ukljuceni u N-03; izvoz ceka N-05, kolona "Uplate" N-04.
+- Zaduzi/Premjesti/Razduzi su ukljuceni u N-03; izvoz ceka N-05; kolona "Uplate" (uredno / dug) dodana u N-04.
 
 #### N-03 Smjestaj (SMJ) - Due 10.12.
 
@@ -719,21 +719,29 @@ Napomene uz N-03 (ESK-34):
 - Soba mora biti aktivna, tip sobe = spol studenta, mora imati slobodno mjesto. Soba se zakljucava (`SobaDao.zakljucajZaIzmjenu`) prije provjere kapaciteta.
 - Datum zaduzenja, premjestaja i razduzenja je u periodu AG prijave; razduzenje i premjestaj ne mogu biti prije zaduzenja.
 - Premjestaj: stari red dobije datum i razlog PREMJESTAJ, novi se otvori istog dana; status ostaje PRIMLJEN.
-- Razduzenje (iseljenje, kraj AG, ostalo) prebacuje prijavu u ISELJEN; napomena ide u historiju statusa. Upozorenje o dugu iz D06-04 dolazi s N-04.
+- Razduzenje (iseljenje, kraj AG, ostalo) prebacuje prijavu u ISELJEN; napomena ide u historiju statusa. Upozorenje o dugu iz D06-04 dodano u N-04.
 - Broj kartice iz dijaloga zaduzenja se snima na prijavu u istoj transakciji.
 
 #### N-04 Uplate (UPL) - Due 17.12.
 
-**Zavisi od:** M-01, N-01 (CijenaService).
+**Zavisi od:** M-01, N-01 (CijenaService). **ESK-35.**
 
-- [ ] Uplata model/DAO/Service + testovi
-- [ ] Obracun duga (vazeca cijena x mjeseci - uplaceno)
-- [ ] Dijalog unosa (iznos predlozen po cijeni)
-- [ ] Uplate u detaljima studenta
-- [ ] Matrica kao Excel (10..7) + boje
-- [ ] Ekran dugovanja
-- [ ] Brzi unos dvoklik na celiju
-- [ ] UplataDaoIT
+- [x] Uplata model/DAO/Service + testovi
+- [x] Obracun duga (cijena AG x mjeseci u domu - uplaceno)
+- [x] Dijalog unosa (iznos predlozen po cijeni, D06-06)
+- [x] Uplate u detaljima studenta (tab "Uplate" na kartici studenta, dvoklik na mjesec = unos/izmjena)
+- [x] Matrica kao Excel (10..7) + boje (D06-05)
+- [x] Ekran dugovanja (D06-07)
+- [x] Brzi unos dvoklik na celiju
+- [x] UplataDaoIT (TC-FR12-02, -03, -04, TC-FR18-01)
+
+Napomene uz N-04 (ESK-35):
+- Obracun je u `ObracunUplata` (isto pravilo kao `v_obracun_prijave`): mjesec se placa cijeli ako je student bio u domu bar jedan dan (ER-model §5); premjestaj u toku mjeseca ne duplira mjesec; dug = mjeseci koji su poceli do danas x cijena AG - sve uplate. `UplataDaoIT` provjerava da Java obracun i pogled daju isti dug.
+- Jedna uplata po mjesecu (bez rata); samo X..VII; samo mjesec u kojem je student bio ili ce biti u domu (aktivan student moze platiti unaprijed). Postojeca uplata se mijenja ili brise iz istog dijaloga.
+- Migracija `V4__uplata_broj_priznanice.sql`: polje "Br. priznanice" iz mockupa D06-06. Sljedeca migracija je V5.
+- Za E-06 (uvoz Excela): uplate upisivati kroz `UplataService.evidentiraj(...)` ili direktno u tabelu `uplata` (UNIQUE prijava+mjesec, CHECK bez VIII i IX).
+- Za M-05 (dashboard): dug po studentu daje `UplataService.getMatrica(godinaId)` ili pogled (`dug`, `dug_dospjeli`).
+- Glavni meni: dodani Sobe, Uplate i Backup (N-02, N-04, N-06). Automatski backup (`AutomatskiBackup`) jos se ne pokrece pri startu.
 
 #### N-05 Izvjestaji (IZV) - Due 17.12.
 
@@ -756,7 +764,7 @@ Napomene uz N-03 (ESK-34):
 - [x] Automatski backup po intervalu/postavci (`backup.interval_dana`)
 - [x] Unit test BackupService (+ `BackupRestoreIT` nad pravom bazom)
 - [x] NOT: backup stariji od `notifikacija.backup_dana` (`BACKUP_ZASTARIO`)
-- [ ] NOT: neplacen prošli mjesec (ide uz N-04)
+- [x] NOT: neplacen prošli mjesec (`NEPLACEN_MJESEC`, uradjeno u N-04: `UplataService.provjeriNeplacenPrethodniMjesec`, pri otvaranju glavnog prozora i poslije svake izmjene uplata)
 - Ceka spajanje: `BackupPostavke` (E-04), `NotifikacijaObjava` (E-04), `OdjavaKorisnika` (E-03), `ExcelBackupIzvoz` (E-06).
 
 ---

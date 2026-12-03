@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Uplate: matrica (D06-05) i dugovanja (D06-07), FR-12 -->
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ba.sczenica.esekretar.controller.UplateController"
+      styleClass="sobe-ekran" spacing="12" stylesheets="@../css/sobe.css, @../css/uplate.css">
+    <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
+    <fx:define>
+        <ToggleGroup fx:id="pregledGrupa"/>
+    </fx:define>
+
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <Label text="Uplate" styleClass="ekran-naslov"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label text="AG"/>
+        <ComboBox fx:id="godinaPolje"/>
+    </HBox>
+
+    <TabPane fx:id="tabovi" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <Tab fx:id="matricaTab" text="Matrica (KM)">
+            <VBox spacing="10">
+                <padding><Insets top="10"/></padding>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <ToggleButton fx:id="aktivniBtn" text="Aktivni" toggleGroup="$pregledGrupa" selected="true"
+                                  styleClass="prekidac"/>
+                    <ToggleButton fx:id="razduzeniBtn" text="Razduženi" toggleGroup="$pregledGrupa"
+                                  styleClass="prekidac"/>
+                    <CheckBox fx:id="samoDuznici" text="samo dužnici"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="matricaPdf" text="Izvezi PDF"/>
+                    <Button fx:id="matricaExcel" text="Izvezi Excel (.xlsx)"/>
+                    <Button text="Unos uplate" styleClass="dugme-glavno" onAction="#unosUplate"/>
+                </HBox>
+                <TableView fx:id="matrica" styleClass="uplate-tabela" VBox.vgrow="ALWAYS"/>
+                <Label wrapText="true" maxWidth="Infinity" styleClass="napomena-traka"
+                       text="FR-12: mjeseci X–XII i I–VII (uključen maj), jedan iznos po mjesecu, bez rata. Sivo = prije zaduženja, crveno = mjesec je počeo, a nije plaćen. Dug = cijena AG × mjeseci u domu do danas − uplate. Dvoklik na ćeliju = unos/izmjena."/>
+            </VBox>
+        </Tab>
+        <Tab fx:id="dugovanjaTab" text="Dugovanja">
+            <VBox spacing="10">
+                <padding><Insets top="10"/></padding>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Stanje na:"/>
+                    <DatePicker fx:id="stanjeNaPolje" prefWidth="140"/>
+                    <CheckBox fx:id="samoAktivni" text="samo aktivni" selected="true"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="dugPdf" text="Izvezi PDF"/>
+                    <Button fx:id="dugExcel" text="Izvezi Excel (.xlsx)"/>
+                </HBox>
+                <HBox spacing="12">
+                    <VBox styleClass="kpi" HBox.hgrow="ALWAYS">
+                        <Label text="DUŽNIKA" styleClass="kpi-naslov"/>
+                        <Label fx:id="duznikaLabel" styleClass="kpi-broj"/>
+                    </VBox>
+                    <VBox styleClass="kpi" HBox.hgrow="ALWAYS">
+                        <Label text="UKUPAN DUG" styleClass="kpi-naslov"/>
+                        <Label fx:id="ukupanDugLabel" styleClass="kpi-broj"/>
+                        <Label text="KM" styleClass="sazetak-sitno"/>
+                    </VBox>
+                    <VBox styleClass="kpi" HBox.hgrow="ALWAYS">
+                        <Label fx:id="naplacenoNaslov" text="NAPLAĆENO" styleClass="kpi-naslov"/>
+                        <Label fx:id="naplacenoLabel" styleClass="kpi-broj"/>
+                        <Label text="KM" styleClass="sazetak-sitno"/>
+                    </VBox>
+                </HBox>
+                <TableView fx:id="dugovanja" VBox.vgrow="ALWAYS"/>
+                <Label wrapText="true" maxWidth="Infinity" styleClass="napomena-traka"
+                       text="FR-12/FR-18: dug = obaveze − uplate (mjeseci koji su počeli do izabranog dana). Obavijest „Neplaćen prethodni mjesec“ (zvonce) vodi na ovaj pregled."/>
+            </VBox>
+        </Tab>
+    </TabPane>
+</VBox>
