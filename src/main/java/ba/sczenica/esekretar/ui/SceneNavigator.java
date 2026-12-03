@@ -31,6 +31,10 @@ public final class SceneNavigator {
         setRoot("/view/main.fxml");
     }
 
+    public void showLogin() {
+        setRoot("/view/login.fxml");
+    }
+
     public void setRoot(String fxmlClasspath) {
         try {
             Parent root = load(fxmlClasspath);
