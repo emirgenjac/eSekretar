@@ -1,0 +1,147 @@
+package ba.sczenica.esekretar.controller;
+
+import ba.sczenica.esekretar.model.PopunjenostSobe;
+import ba.sczenica.esekretar.model.Soba;
+import ba.sczenica.esekretar.model.StanarSobe;
+import ba.sczenica.esekretar.model.TipSobe;
+import ba.sczenica.esekretar.service.PoslovnoPraviloException;
+import ba.sczenica.esekretar.service.SmjestajService;
+import ba.sczenica.esekretar.service.SobaService;
+import ba.sczenica.esekretar.service.ValidacijaException;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.stage.Window;
+import javafx.util.StringConverter;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.time.LocalDate;
+import java.util.List;
+
+/**
+ * Dijalog "Premještaj" (FR-09): nova soba istog tipa sa slobodnim mjestom i datum. Servis u jednoj transakciji
+ * razduži staru sobu (PREMJESTAJ) i zaduži novu.
+ */
+public class PremjestajDijalogController {
+
+    private final SmjestajService smjestajService;
+    private StanarSobe stanar;
+
+    @FXML private DialogPane dialogPane;
+    @FXML private ComboBox<PopunjenostSobe> sobaPolje;
+    @FXML private Label sobeNapomena;
+    @FXML private DatePicker datumPolje;
+    @FXML private Label datumNapomena;
+    @FXML private TextArea napomenaPolje;
+    @FXML private Label greskaLabel;
+    @FXML private ButtonType premjestiTip;
+
+    public PremjestajDijalogController(SmjestajService smjestajService) {
+        this.smjestajService = smjestajService;
+    }
+
+    /** @return true ako je student premješten */
+    public static boolean prikazi(Window vlasnik, SmjestajService smjestajService, SobaService sobaService,
+                                  StanarSobe stanar, Soba trenutna) {
+        FXMLLoader loader = new FXMLLoader(PremjestajDijalogController.class
+                .getResource("/view/premjestaj-dijalog.fxml"));
+        loader.setControllerFactory(k -> new PremjestajDijalogController(smjestajService));
+        DialogPane pane;
+        try {
+            pane = loader.load();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        PremjestajDijalogController c = loader.getController();
+        List<PopunjenostSobe> sobe = sobaService.getSlobodneSobe(trenutna.getTip()).stream()
+                .filter(p -> !p.soba().getId().equals(trenutna.getId()))
+                .toList();
+        c.postavi(stanar, trenutna, sobe);
+
+        Dialog<ButtonType> d = new Dialog<>();
+        d.initOwner(vlasnik);
+        d.setTitle("Premještaj");
+        d.setDialogPane(pane);
+        return d.showAndWait().filter(b -> b == c.premjestiTip).isPresent();
+    }
+
+    @FXML
+    private void initialize() {
+        datumPolje.setConverter(UnosFormat.datumConverter());
+        datumPolje.setPromptText("dd.mm.gggg.");
+        sobaPolje.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(PopunjenostSobe p) {
+                if (p == null) {
+                    return "";
+                }
+                Soba s = p.soba();
+                return "Soba " + s.getBroj() + " · " + Soba.nazivSprata(s.getSprat()) + " · "
+                        + p.zauzeto() + "/" + s.getKapacitet() + " (" + p.slobodno() + " slobodno)";
+            }
+
+            @Override
+            public PopunjenostSobe fromString(String s) {
+                return null;
+            }
+        });
+        greskaLabel.setManaged(false);
+        greskaLabel.setVisible(false);
+
+        Button premjesti = (Button) dialogPane.lookupButton(premjestiTip);
+        premjesti.setDefaultButton(true);
+        premjesti.addEventFilter(ActionEvent.ACTION, e -> {
+            if (!premjesti()) {
+                e.consume();
+            }
+        });
+    }
+
+    private void postavi(StanarSobe stanar, Soba trenutna, List<PopunjenostSobe> sobe) {
+        this.stanar = stanar;
+        dialogPane.setHeaderText("Premještaj — " + stanar.getPunoIme() + ", iz sobe " + trenutna.getBroj());
+        sobaPolje.getItems().setAll(sobe);
+        boolean muska = trenutna.getTip() == TipSobe.MUSKA;
+        sobeNapomena.setText(sobe.isEmpty()
+                ? "Nema drugih " + (muska ? "muških" : "ženskih") + " soba sa slobodnim mjestom."
+                : "Samo aktivne " + (muska ? "muške" : "ženske") + " sobe sa slobodnim mjestom.");
+        datumNapomena.setText("Ne može biti prije zaduženja (" + UnosFormat.datum(stanar.datumZaduzenja()) + ").");
+        LocalDate danas = LocalDate.now();
+        datumPolje.setValue(danas.isBefore(stanar.datumZaduzenja()) ? stanar.datumZaduzenja() : danas);
+    }
+
+    private boolean premjesti() {
+        PopunjenostSobe nova = sobaPolje.getValue();
+        if (nova == null) {
+            prikaziGresku("Izaberite novu sobu.");
+            return false;
+        }
+        LocalDate datum = UnosFormat.datumIz(datumPolje);
+        if (datum == null) {
+            prikaziGresku("Upišite ispravan datum premještaja (npr. 18.11.2026.).");
+            return false;
+        }
+        try {
+            smjestajService.premjesti(stanar.prijavaId(), nova.soba().getId(), datum, napomenaPolje.getText());
+            return true;
+        } catch (ValidacijaException | PoslovnoPraviloException e) {
+            prikaziGresku(e.getMessage());
+            return false;
+        }
+    }
+
+    private void prikaziGresku(String poruka) {
+        greskaLabel.setText(poruka);
+        greskaLabel.setManaged(true);
+        greskaLabel.setVisible(true);
+    }
+}

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ButtonType?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.DialogPane?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Razduženje (D06-04, FR-09) -->
+<DialogPane fx:id="dialogPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ba.sczenica.esekretar.controller.RazduzenjeDijalogController"
+            stylesheets="@../css/sobe.css" prefWidth="460">
+    <fx:define>
+        <ToggleGroup fx:id="razlogGrupa"/>
+    </fx:define>
+    <content>
+        <VBox spacing="10">
+            <GridPane hgap="12" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="140"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Datum razduženja *" GridPane.rowIndex="0"/>
+                <DatePicker fx:id="datumPolje" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label fx:id="datumNapomena" wrapText="true" styleClass="sazetak-sitno"
+                       GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Razlog *" GridPane.rowIndex="2"/>
+                <HBox spacing="14" GridPane.rowIndex="2" GridPane.columnIndex="1">
+                    <RadioButton fx:id="iseljenjeRadio" text="Napustio dom" toggleGroup="$razlogGrupa"/>
+                    <RadioButton fx:id="krajAgRadio" text="Kraj AG" toggleGroup="$razlogGrupa"/>
+                    <RadioButton fx:id="ostaloRadio" text="Ostalo" toggleGroup="$razlogGrupa"/>
+                </HBox>
+                <Label text="Napomena" GridPane.rowIndex="3"/>
+                <TextArea fx:id="napomenaPolje" prefRowCount="2" wrapText="true"
+                          GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            </GridPane>
+            <Label wrapText="true" maxWidth="Infinity" styleClass="napomena-traka"
+                   text="Razduženi student prelazi u historiju sobe i u pregled „razduženi“, a status prijave postaje „iseljen“. Za drugu sobu koristite „Premjesti“."/>
+            <Label fx:id="greskaLabel" wrapText="true" styleClass="greska"/>
+        </VBox>
+    </content>
+    <buttonTypes>
+        <ButtonType fx:id="razduziTip" text="Razduži" buttonData="OK_DONE"/>
+        <ButtonType text="Otkaži" buttonData="CANCEL_CLOSE"/>
+    </buttonTypes>
+</DialogPane>

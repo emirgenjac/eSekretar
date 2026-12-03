@@ -2,6 +2,7 @@ package ba.sczenica.esekretar.config;
 
 import ba.sczenica.esekretar.dao.AkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.CijenaSmjestajaDao;
+import ba.sczenica.esekretar.dao.SmjestajDao;
 import ba.sczenica.esekretar.dao.SobaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcAkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcCijenaSmjestajaDao;
@@ -10,6 +11,7 @@ import ba.sczenica.esekretar.dao.impl.JdbcKorisnikDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPrijavaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPrijavaStatusHistorijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcSifarnikDao;
+import ba.sczenica.esekretar.dao.impl.JdbcSmjestajDao;
 import ba.sczenica.esekretar.dao.impl.JdbcSobaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcStudentDao;
 import ba.sczenica.esekretar.dao.impl.JdbcStudentPregledDao;
@@ -18,6 +20,7 @@ import ba.sczenica.esekretar.service.AuthService;
 import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.PrijavaService;
 import ba.sczenica.esekretar.service.Session;
+import ba.sczenica.esekretar.service.SmjestajService;
 import ba.sczenica.esekretar.service.SobaService;
 import ba.sczenica.esekretar.service.StudentService;
 import ba.sczenica.esekretar.util.PasswordUtil;
@@ -52,6 +55,7 @@ public final class AppContext implements AutoCloseable {
     private PrijavaService prijavaService;
     private SobaDao sobaDao;
     private SobaService sobaService;
+    private SmjestajService smjestajService;
     private final Session session = new Session();
     private AuthService authService;
 
@@ -130,6 +134,17 @@ public final class AppContext implements AutoCloseable {
             sobaService = new SobaService(sobaDao(), transactionManager);
         }
         return sobaService;
+    }
+
+    // --- N-03 smještaj ---
+
+    public synchronized SmjestajService smjestajService() {
+        if (smjestajService == null) {
+            SmjestajDao smjestajDao = new JdbcSmjestajDao(transactionManager);
+            smjestajService = new SmjestajService(smjestajDao, sobaDao(), akademskaGodinaDao(), prijavaService(),
+                    transactionManager, this::trenutniKorisnikId);
+        }
+        return smjestajService;
     }
 
     public Session session() {

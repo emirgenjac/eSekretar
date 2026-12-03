@@ -49,5 +49,5 @@
     </ScrollPane>
 
     <Label wrapText="true" styleClass="napomena-traka"
-           text="Brojke = aktivna zaduženja (datum razduženja prazan). Zeleno = ima slobodnih mjesta, sivo = soba van upotrebe. Klik na sobu otvara detalje; desni klik: Uredi / Obriši."/>
+           text="Brojke = aktivna zaduženja (datum razduženja prazan). Zeleno = ima slobodnih mjesta, sivo = soba van upotrebe. Klik na sobu otvara detalje; desni klik: Zaduži / Uredi / Obriši."/>
 </VBox>
