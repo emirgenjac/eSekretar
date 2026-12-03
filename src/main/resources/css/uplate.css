@@ -1,0 +1,85 @@
+/* Uplate (N-04), boje prate mockupe D06-05..07 (stil-d06.css). Osnovne klase su u sobe.css. */
+
+.uplate-tabela .table-cell {
+    -fx-alignment: CENTER_RIGHT;
+}
+
+.uplate-tabela .kolona-tekst {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.celija-prije {
+    -fx-background-color: #eef2f7;
+    -fx-text-fill: #94a3b8;
+    -fx-alignment: CENTER;
+}
+
+.celija-neplaceno {
+    -fx-background-color: #fdecec;
+    -fx-text-fill: #b91c1c;
+}
+
+.celija-dug {
+    -fx-text-fill: #9f1d1d;
+    -fx-font-weight: bold;
+}
+
+.celija-ok {
+    -fx-text-fill: #166534;
+    -fx-font-weight: bold;
+}
+
+.red-ukupno .table-cell {
+    -fx-font-weight: bold;
+}
+
+.prekidac {
+    -fx-background-color: white;
+    -fx-border-color: #d1d5db;
+}
+
+.prekidac:selected {
+    -fx-background-color: #111827;
+    -fx-text-fill: white;
+}
+
+.kpi {
+    -fx-background-color: white;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 12 16;
+    -fx-min-width: 180;
+}
+
+.kpi-naslov {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #4b5563;
+}
+
+.kpi-broj {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #111827;
+}
+
+.bedz-dug1 { -fx-background-color: #fef9c3; -fx-border-color: #facc15; -fx-text-fill: #854d0e; }
+.bedz-dug2 { -fx-background-color: #fee2e2; -fx-border-color: #fca5a5; -fx-text-fill: #991b1b; }
+
+.kartica-naslov {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}
+
+.kartica-red-izabran {
+    -fx-background-color: #e0f2fe;
+}
+
+.upozorenje-traka {
+    -fx-background-color: #fffbeb;
+    -fx-border-color: #fcd34d;
+    -fx-text-fill: #92400e;
+    -fx-padding: 8 12;
+}

@@ -24,7 +24,7 @@
 <!-- D05-02 Novi student / kartica studenta i D05-03 Prijava za AG (M-01, FR-05, FR-06). -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="ba.sczenica.esekretar.controller.StudentFormaController"
-      styleClass="stu-ekran" spacing="10" stylesheets="@../css/studenti.css">
+      styleClass="stu-ekran" spacing="10" stylesheets="@../css/studenti.css, @../css/uplate.css">
     <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
 
     <HBox spacing="8" alignment="CENTER_LEFT">
@@ -212,6 +212,32 @@
                     </HBox>
                 </VBox>
             </ScrollPane>
+        </Tab>
+        <Tab fx:id="tabUplate" text="Uplate">
+            <VBox spacing="10">
+                <padding><Insets top="12" right="4" bottom="4" left="4"/></padding>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <VBox spacing="2">
+                        <Label fx:id="lblUplateNaslov" styleClass="podnaslov"/>
+                        <Label fx:id="lblUplateDug"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="btnUnesiUplatu" text="Unesi uplatu" onAction="#onUnesiUplatu" styleClass="accent"/>
+                </HBox>
+                <TableView fx:id="tblUplate" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colUplMjesec" text="Mjesec" prefWidth="90" sortable="false"/>
+                        <TableColumn fx:id="colUplObaveza" text="Obaveza (KM)" prefWidth="110" sortable="false"/>
+                        <TableColumn fx:id="colUplUplaceno" text="Uplaćeno (KM)" prefWidth="140" sortable="false"/>
+                        <TableColumn fx:id="colUplDatum" text="Datum uplate" prefWidth="110" sortable="false"/>
+                        <TableColumn fx:id="colUplPriznanica" text="Br. priznanice" prefWidth="140" sortable="false"/>
+                    </columns>
+                    <placeholder><Label text="Nema uplata."/></placeholder>
+                </TableView>
+                <Label wrapText="true" styleClass="stu-prigusen"
+                       text="FR-12: jedan iznos po mjesecu (bez rata), mjeseci X–VII. Dvoklik na mjesec = unos ili izmjena uplate. Sve uplate AG su i na ekranu Uplate."/>
+            </VBox>
         </Tab>
     </TabPane>
 </VBox>
