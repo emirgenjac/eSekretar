@@ -7,7 +7,9 @@ import ba.sczenica.esekretar.model.MjesecUplate;
 import ba.sczenica.esekretar.model.Mjeseci;
 import ba.sczenica.esekretar.model.SazetakDugovanja;
 import ba.sczenica.esekretar.model.StanjeMjeseca;
+import ba.sczenica.esekretar.report.FormatIzvoza;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
+import ba.sczenica.esekretar.service.IzvjestajService;
 import ba.sczenica.esekretar.service.ObracunUplata;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import ba.sczenica.esekretar.service.UplataService;
@@ -58,8 +60,10 @@ public class UplateController {
 
     private final UplataService uplataService;
     private final AkademskaGodinaService godinaService;
+    private final IzvjestajService izvjestajService;
     private AkademskaGodina godina;
     private List<KarticaUplata> sviRedovi = List.of();
+    private List<KarticaUplata> prikazani = List.of();
     private String greska;
 
     @FXML private ComboBox<AkademskaGodina> godinaPolje;
@@ -84,20 +88,22 @@ public class UplateController {
     @FXML private TableView<KarticaUplata> dugovanja;
 
     public UplateController(AppContext appContext) {
-        this(appContext.uplataService(), appContext.akademskaGodinaService());
+        this(appContext.uplataService(), appContext.akademskaGodinaService(), appContext.izvjestajService());
     }
 
-    public UplateController(UplataService uplataService, AkademskaGodinaService godinaService) {
+    public UplateController(UplataService uplataService, AkademskaGodinaService godinaService,
+                            IzvjestajService izvjestajService) {
         this.uplataService = uplataService;
         this.godinaService = godinaService;
+        this.izvjestajService = izvjestajService;
     }
 
     @FXML
     private void initialize() {
-        // Izvoz je N-05; dugmad su tu da raspored prati mockup.
-        for (Button b : List.of(matricaPdf, matricaExcel, dugPdf, dugExcel)) {
-            b.setDisable(true);
-        }
+        matricaPdf.setOnAction(e -> izveziMatricu(FormatIzvoza.PDF));
+        matricaExcel.setOnAction(e -> izveziMatricu(FormatIzvoza.XLSX));
+        dugPdf.setOnAction(e -> izveziDugovanja(FormatIzvoza.PDF));
+        dugExcel.setOnAction(e -> izveziDugovanja(FormatIzvoza.XLSX));
         pregledGrupa.selectedToggleProperty().addListener((o, a, b) -> {
             if (b == null) {
                 a.setSelected(true);
@@ -262,7 +268,7 @@ public class UplateController {
         razduzeniBtn.setText("Razduženi (" + (sviRedovi.size() - aktivnih) + ")");
         boolean aktivni = pregledGrupa.getSelectedToggle() != razduzeniBtn;
         List<KarticaUplata> uGrupi = sviRedovi.stream().filter(k -> k.aktivan() == aktivni).toList();
-        List<KarticaUplata> prikazani = uGrupi.stream()
+        prikazani = uGrupi.stream()
                 .filter(k -> !samoDuznici.isSelected() || k.isDuznik())
                 .toList();
 
@@ -307,6 +313,29 @@ public class UplateController {
                 sviRedovi, prijavaId, mjesec)) {
             osvjezi();
         }
+    }
+
+    // --- izvoz (N-05): ono što je na ekranu ---
+
+    private void izveziMatricu(FormatIzvoza format) {
+        if (godina == null) {
+            return;
+        }
+        String opis = (pregledGrupa.getSelectedToggle() == razduzeniBtn ? "razduženi" : "aktivni")
+                + (samoDuznici.isSelected() ? ", samo dužnici" : "");
+        IzvozFajla.izvezi(matrica.getScene().getWindow(), izvjestajService, format,
+                () -> izvjestajService.matricaUplata(godina.getId(), prikazani, opis),
+                List.of(matricaPdf, matricaExcel));
+    }
+
+    private void izveziDugovanja(FormatIzvoza format) {
+        if (godina == null) {
+            return;
+        }
+        LocalDate stanjeNa = UnosFormat.datumIz(stanjeNaPolje);
+        List<KarticaUplata> duznici = List.copyOf(dugovanja.getItems());
+        IzvozFajla.izvezi(dugovanja.getScene().getWindow(), izvjestajService, format,
+                () -> izvjestajService.dugovanja(godina.getId(), duznici, stanjeNa), List.of(dugPdf, dugExcel));
     }
 
     // --- dugovanja ---
