@@ -23,8 +23,8 @@
         <ComboBox fx:id="tipFilter"/>
         <CheckBox fx:id="samoSlobodne" text="samo sa slobodnim mjestima"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button fx:id="izveziPdf" text="Izvezi PDF"/>
-        <Button fx:id="izveziExcel" text="Izvezi Excel (.xlsx)"/>
+        <Button fx:id="izveziPdf" text="Izvezi PDF" onAction="#izveziPdf"/>
+        <Button fx:id="izveziExcel" text="Izvezi Excel (.xlsx)" onAction="#izveziExcel"/>
         <Button text="Nova soba" styleClass="dugme-glavno" onAction="#novaSoba"/>
     </HBox>
 

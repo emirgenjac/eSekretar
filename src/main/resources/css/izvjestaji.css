@@ -1,0 +1,33 @@
+/* Izvještaji (D06-09) */
+
+.chip {
+    -fx-background-color: white;
+    -fx-border-color: #d1d5db;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-padding: 4 12 4 12;
+    -fx-text-fill: #374151;
+}
+
+.chip:selected {
+    -fx-background-color: #e0f2fe;
+    -fx-border-color: #7dd3fc;
+    -fx-text-fill: #0c4a6e;
+}
+
+.izv-kartica {
+    -fx-background-color: white;
+    -fx-border-color: #e5e7eb;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 14 18 14 18;
+}
+
+.izv-pregled-naslov {
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}
+
+.izv-istaknut .table-cell {
+    -fx-font-weight: bold;
+}
