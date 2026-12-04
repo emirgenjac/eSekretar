@@ -700,7 +700,7 @@ Napomene uz M-02 (ESK-28):
 - [x] Detalji + historija; filteri
 - [ ] SobaDaoIT (za sada samo rucna provjera DAO-a nad MySQL-om)
 - Pravila: brisanje samo ako soba nikad nije imala smjestaj, inace status "van upotrebe"; zauzeta soba ne smije ispod broja stanara, ne mijenja tip i ne ide van upotrebe/renoviranje; zauzeto = `datum_razduzenja IS NULL`.
-- Zaduzi/Premjesti/Razduzi su ukljuceni u N-03; izvoz ceka N-05; kolona "Uplate" (uredno / dug) dodana u N-04.
+- Zaduzi/Premjesti/Razduzi su ukljuceni u N-03; izvoz dodan u N-05; kolona "Uplate" (uredno / dug) dodana u N-04.
 
 #### N-03 Smjestaj (SMJ) - Due 10.12.
 
@@ -745,12 +745,20 @@ Napomene uz N-04 (ESK-35):
 
 #### N-05 Izvjestaji (IZV) - Due 17.12.
 
-**Zavisi od:** E-01 eksporteri-osnova; bolje M-01/N-04 za podatke.
+**Zavisi od:** E-01 eksporteri-osnova; bolje M-01/N-04 za podatke. **ESK-36.**
 
-- [x] TableData, **ExcelExporter** (pravi `.xlsx` preko POI), PdfExporter + testovi (paket `report`, testovi porede s D-07 primjerom; PR slijedi)
-- [ ] IzvjestajService + ekran
-- [ ] Spiskovi: smjesteni, sobe, lista cekanja, strani, uplate/dug, statistika
-- [ ] Export dugmad: **PDF** i **.xlsx** (FileChooser); pozadinski Task
+- [x] TableData, **ExcelExporter** (pravi `.xlsx` preko POI), PdfExporter (iText) + testovi (paket `report`, testovi porede s D-07 primjerom)
+- [x] IzvjestajService + ekran (D06-09, meni "Izvještaji")
+- [x] Spiskovi: smjesteni, sobe, lista cekanja, strani, uplate/dug, statistika, ministarstvo
+- [x] Export dugmad: **PDF** i **.xlsx** (FileChooser); pozadinski Task; isto na ekranima Sobe i Uplate (matrica, dugovanja)
+- [x] IzvjestajDaoIT (TC-FR15-07, redoslijed po nasoj abecedi radi baza)
+
+Napomene uz N-05 (ESK-36):
+- Podaci dolaze iz `v_student_pregled` (`IzvjestajDao`, ORDER BY prezime, ime, ime roditelja u bazi); uplate i dug iz `UplataService.getMatrica` (isti obracun kao ekran Uplate).
+- Ministarstvo tacno po D-07: R.br. + kolone SRS §8.5, strani ne ulaze, obuhvat "Smjesteni (aktivni)" / "Svi smjesteni u AG", provjera podataka koji fale prije izvoza (Otvori studenta / Izvezi svejedno / Otkazi), predlozeni naziv `Ministarstvo_2026-2027_2026-11-18`.
+- PDF: A4 polozeno, font Liberation Sans u `resources/fonts` (OFL), zaglavlje tabele na svakoj strani, red se ne dijeli, potpisi idu na novu stranu zajedno s posljednja tri reda, "Strana X od Y".
+- Fajl se pise u privremeni fajl pa zamijeni; ako je otvoren u Excelu: "Fajl je otvoren u drugom programu...".
+- Za E-05 (custom upiti) i E-06 (Pregled kao Excel): napraviti `TableData` (builder) i pozvati `IzvjestajService.izvezi(podaci, FormatIzvoza, Path)`, ili `IzvozFajla.izvezi(...)` iz kontrolera (FileChooser + pozadinski izvoz). Novi izvjestaj na ekranu = nova vrijednost u `VrstaIzvjestaja`.
 
 (Napomena: IZV-13 "Pregled kao Excel" + izvoz .xlsx za rezervu radi Emir u E-06.)
 

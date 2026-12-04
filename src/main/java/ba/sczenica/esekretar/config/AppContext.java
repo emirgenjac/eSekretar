@@ -8,6 +8,7 @@ import ba.sczenica.esekretar.dao.impl.BackupZapisDaoImpl;
 import ba.sczenica.esekretar.dao.impl.JdbcAkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcCijenaSmjestajaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcFotografijaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcIzvjestajDao;
 import ba.sczenica.esekretar.dao.impl.JdbcKorisnikDao;
 import ba.sczenica.esekretar.dao.impl.JdbcNotifikacijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPostavkeDao;
@@ -23,6 +24,7 @@ import ba.sczenica.esekretar.service.AkademskaGodinaService;
 import ba.sczenica.esekretar.service.AuthService;
 import ba.sczenica.esekretar.service.BackupService;
 import ba.sczenica.esekretar.service.CijenaService;
+import ba.sczenica.esekretar.service.IzvjestajService;
 import ba.sczenica.esekretar.service.KorisnikService;
 import ba.sczenica.esekretar.service.NotifikacijaService;
 import ba.sczenica.esekretar.service.PodaciKonekcije;
@@ -70,6 +72,7 @@ public final class AppContext implements AutoCloseable {
     private SmjestajService smjestajService;
     private UplataService uplataService;
     private BackupService backupService;
+    private IzvjestajService izvjestajService;
     private final Session session = new Session();
     private AuthService authService;
     private KorisnikService korisnikService;
@@ -173,6 +176,16 @@ public final class AppContext implements AutoCloseable {
                     notifikacijaService(), Clock.systemDefaultZone());
         }
         return uplataService;
+    }
+
+    // --- N-05 izvještaji ---
+
+    public synchronized IzvjestajService izvjestajService() {
+        if (izvjestajService == null) {
+            izvjestajService = new IzvjestajService(new JdbcIzvjestajDao(transactionManager), akademskaGodinaDao(),
+                    sobaService(), uplataService(), postavkeService(), Clock.systemDefaultZone());
+        }
+        return izvjestajService;
     }
 
     // --- N-06 backup (ekran u glavnom meniju) ---

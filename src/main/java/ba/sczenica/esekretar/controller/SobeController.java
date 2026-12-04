@@ -7,7 +7,9 @@ import ba.sczenica.esekretar.model.SobaFilter;
 import ba.sczenica.esekretar.model.SobeSazetak;
 import ba.sczenica.esekretar.model.TipSobe;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
+import ba.sczenica.esekretar.report.FormatIzvoza;
 import ba.sczenica.esekretar.service.CijenaService;
+import ba.sczenica.esekretar.service.IzvjestajService;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import ba.sczenica.esekretar.service.SmjestajService;
 import ba.sczenica.esekretar.service.SobaService;
@@ -50,7 +52,9 @@ public class SobeController {
     private final SmjestajService smjestajService;
     private final AkademskaGodinaService godinaService;
     private final CijenaService cijenaService;
+    private final IzvjestajService izvjestajService;
     private Consumer<Long> naOtvoriSobu = id -> { };
+    private List<PopunjenostSobe> prikazane = List.of();
 
     @FXML private ComboBox<Integer> spratFilter;
     @FXML private ComboBox<String> tipFilter;
@@ -68,15 +72,17 @@ public class SobeController {
 
     public SobeController(AppContext appContext) {
         this(appContext.sobaService(), appContext.smjestajService(), appContext.akademskaGodinaService(),
-                appContext.cijenaService());
+                appContext.cijenaService(), appContext.izvjestajService());
     }
 
     public SobeController(SobaService sobaService, SmjestajService smjestajService,
-                          AkademskaGodinaService godinaService, CijenaService cijenaService) {
+                          AkademskaGodinaService godinaService, CijenaService cijenaService,
+                          IzvjestajService izvjestajService) {
         this.sobaService = sobaService;
         this.smjestajService = smjestajService;
         this.godinaService = godinaService;
         this.cijenaService = cijenaService;
+        this.izvjestajService = izvjestajService;
     }
 
     /** Šta se dešava na klik sobe (glavni prozor otvara detalje). */
@@ -106,9 +112,6 @@ public class SobeController {
         tipFilter.valueProperty().addListener((o, a, b) -> osvjezi());
         samoSlobodne.selectedProperty().addListener((o, a, b) -> osvjezi());
 
-        // Izvoz je N-05; dugmad su tu da raspored prati mockup.
-        izveziPdf.setDisable(true);
-        izveziExcel.setDisable(true);
         osvjeziSpratove();
         osvjezi();
     }
@@ -130,6 +133,7 @@ public class SobeController {
                 poSpratu.computeIfAbsent(p.soba().getSprat(), k -> new ArrayList<>()).add(p);
             }
         }
+        prikazane = poSpratu.values().stream().flatMap(List::stream).toList();
 
         spratoviBox.getChildren().clear();
         if (poSpratu.isEmpty()) {
@@ -145,6 +149,38 @@ public class SobeController {
             sobe.forEach(p -> kartice.getChildren().add(kartica(p)));
             spratoviBox.getChildren().addAll(naslov, kartice);
         });
+    }
+
+    @FXML
+    private void izveziPdf() {
+        izvezi(FormatIzvoza.PDF);
+    }
+
+    @FXML
+    private void izveziExcel() {
+        izvezi(FormatIzvoza.XLSX);
+    }
+
+    /** Izvoz soba koje su sada na ekranu (N-05), s opisom filtera u podnaslovu. */
+    private void izvezi(FormatIzvoza format) {
+        IzvozFajla.izvezi(spratoviBox.getScene().getWindow(), izvjestajService, format,
+                () -> izvjestajService.sobe(prikazane, opisFiltera()), List.of(izveziPdf, izveziExcel));
+    }
+
+    private String opisFiltera() {
+        List<String> dijelovi = new ArrayList<>();
+        Integer sprat = spratFilter.getValue();
+        if (sprat != null && !SVI_SPRATOVI.equals(sprat)) {
+            dijelovi.add(Soba.nazivSprata(sprat));
+        }
+        TipSobe tip = odabraniTip();
+        if (tip != null) {
+            dijelovi.add(tip == TipSobe.MUSKA ? "muške sobe" : "ženske sobe");
+        }
+        if (samoSlobodne.isSelected()) {
+            dijelovi.add("samo sa slobodnim mjestima");
+        }
+        return String.join(", ", dijelovi);
     }
 
     private TipSobe odabraniTip() {
