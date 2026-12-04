@@ -39,6 +39,7 @@
             <Button fx:id="navStudenti" text="Studenti" onAction="#onStudenti"/>
             <Button fx:id="navSobe" text="Sobe" onAction="#onSobe"/>
             <Button fx:id="navUplate" text="Uplate" onAction="#onUplate"/>
+            <Button fx:id="navIzvjestaji" text="Izvještaji" onAction="#onIzvjestaji"/>
             <Button fx:id="navGodine" text="Akad. godine / cijena" onAction="#onGodine"/>
             <Button fx:id="navKorisnici" text="Korisnici" onAction="#onKorisnici"/>
             <Button fx:id="navBackup" text="Backup" onAction="#onBackup"/>

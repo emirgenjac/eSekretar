@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Izvještaji (mockup D06-09, FR-15): predefinisani izvještaji, pregled i izvoz u PDF i .xlsx -->
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ba.sczenica.esekretar.controller.IzvjestajiController"
+      styleClass="sobe-ekran" spacing="12" stylesheets="@../css/sobe.css, @../css/izvjestaji.css">
+    <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
+
+    <Label text="Izvještaji" styleClass="ekran-naslov"/>
+
+    <FlowPane fx:id="chipovi" hgap="6" vgap="6"/>
+
+    <VBox styleClass="izv-kartica" spacing="10">
+        <GridPane hgap="16" vgap="8">
+            <columnConstraints>
+                <ColumnConstraints minWidth="150"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+            <Label text="Akademska godina" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="godinaPolje" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <Label text="Obuhvat" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="obuhvatPolje" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        </GridPane>
+        <HBox spacing="8">
+            <Button fx:id="prikaziBtn" text="Prikaži" styleClass="dugme-glavno" onAction="#prikazi"/>
+            <Button fx:id="izveziPdf" text="Izvezi PDF" onAction="#izveziPdf"/>
+            <Button fx:id="izveziExcel" text="Izvezi Excel (.xlsx)" onAction="#izveziExcel"/>
+        </HBox>
+    </VBox>
+
+    <Label fx:id="pregledNaslov" styleClass="izv-pregled-naslov"/>
+    <TableView fx:id="tabela" styleClass="izv-tabela" VBox.vgrow="ALWAYS"/>
+    <Label fx:id="napomena" wrapText="true" maxWidth="Infinity" styleClass="napomena-traka"/>
+</VBox>
