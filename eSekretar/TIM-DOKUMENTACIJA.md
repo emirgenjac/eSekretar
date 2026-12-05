@@ -416,8 +416,8 @@ Checklist:
 - [ ] KB: Pravila rada + Opis projekta i zahtjevi
 - [ ] People: Emir, Emin, Adnan mogu editovati issue-e
 - [ ] Tagovi FR/NFR/milestone Shared ON, Remove on resolution OFF
-- [ ] GitHub repo; README; .gitignore (Java/Maven + AGENTS/TIM van Gita)
-- [ ] Emin i Adnan kao GitHub collaboratori (invite prihvacen)
+- [x] GitHub repo; README; .gitignore (Java/Maven, `AGENTS.md` van Gita; `TIM-DOKUMENTACIJA.md` ide u Git, sekcija 10)
+- [x] Emin i Adnan kao GitHub collaboratori (write: eminahbabovich, adnan-jasarevic)
 - [ ] (Opciono) VCS YouTrack <-> GitHub
 
 #### A-02 Sastanak s klijentom + Excel/izvjestaj (Emir + Adnan)
@@ -445,7 +445,7 @@ Checklist:
 **Gotovo kada:** SRS spaja F1. **Fajl:** `docs/SRS-v1.0.md` v1.6.
 
 - [x] Sve sekcije; A-03 PNG + kratki PDF opis
-- [ ] Commit/push `feature/ESK-12-srs-finish` (ti lokalno)
+- [x] Spojeno u main (PR #3, `feature/ESK-12-srs-finish`)
 
 #### A-06 Review SRS + M1 (Emir)
 
@@ -467,7 +467,7 @@ Checklist:
 - [x] Izbor biblioteka s kratkim obrazlozenjem
 - [x] Git pravila (grana, commit ESK-id, PR, tagovi)
 - [x] Plan CI: ci.yml (build+test), release.yml (tag v*), jpackage Windows
-- [ ] Commit + PR (ti lokalno)
+- [x] Spojeno u main (PR #4, ESK-13)
 
 #### D-02 ER + SQL V1/V2 + view (Adnan)
 
@@ -481,9 +481,11 @@ Sema je gotova i u repou. Kasniji taskovi je ne mijenjaju usput (sekcija 6.1).
 
 #### D-03 UML klasa + dijagram stanja (Emin)
 
-- [ ] UML: model + enumi
-- [ ] UML: DAO + servisi (glavni)
-- [ ] Dijagram stanja prijave (PRIJAVLJEN, LISTA_CEKANJA, PRIMLJEN, ODBIJEN, ISELJEN)
+**ESK-15, PR #9.** Fajlovi u `docs/dijagrami/`.
+
+- [x] UML: model + enumi (`uml-model-domena.png`, `uml-model-sistem.png`)
+- [x] UML: DAO + servisi (`uml-dao.png`, `uml-servisi-domena.png`, `uml-servisi-platforma.png`)
+- [x] Dijagram stanja prijave (`stanja-prijave.png`: PRIJAVLJEN, LISTA_CEKANJA, PRIMLJEN, ODBIJEN, ISELJEN)
 
 #### D-04 Mockup Emir
 
@@ -494,30 +496,36 @@ Sema je gotova i u repou. Kasniji taskovi je ne mijenjaju usput (sekcija 6.1).
 - [x] Custom upit (`03-custom-upit.html`)
 - [x] Uvoz Excel (`04-uvoz-excel.html`)
 - [x] Korisnici, postavke (`05`, `06`)
-- [ ] Commit + PR (ti lokalno)
+- [x] Spojeno u main (PR #5 i #6, ESK-16)
 
 #### D-05 Mockup Emin
 
-- [ ] Lista studenata (filteri)
-- [ ] Forma studenta (sve Excel kolone)
-- [ ] Detalji studenta
-- [ ] Lista cekanja
-- [ ] Carobnjak prenosa
-- [ ] Dashboard (skica kartica/grafikona)
+**ESK-17, PR #10.** `docs/mockupi/D05-01` … `D05-09`.
+
+- [x] Lista studenata (filteri)
+- [x] Forma studenta (sve Excel kolone)
+- [x] Detalji studenta
+- [x] Lista cekanja
+- [x] Carobnjak prenosa
+- [x] Dashboard (skica kartica/grafikona)
 
 #### D-06 Mockup Adnan
 
-- [ ] Pregled soba po spratovima
-- [ ] Detalji sobe / zaduzenje
-- [ ] Matrica uplata kao Excel
-- [ ] Unos uplate, dugovanja
-- [ ] Cijena smjestaja
-- [ ] Izvjestaji, backup
+**ESK-18, PR #8.** `docs/mockupi/D06-01` … `D06-11`.
+
+- [x] Pregled soba po spratovima
+- [x] Detalji sobe / zaduzenje
+- [x] Matrica uplata kao Excel
+- [x] Unos uplate, dugovanja
+- [x] Cijena smjestaja
+- [x] Izvjestaji, backup
 
 #### D-07 Format izvjestaja + plan testiranja (Adnan / Emin)
 
-- [ ] Zaglavlje ustanove, kolone za ministarstvo
-- [ ] Lista rucnih/unit/IT test slucajeva po FR
+**ESK-19, PR #11.**
+
+- [x] Zaglavlje ustanove, kolone za ministarstvo (`docs/izvjestaji/ministarstvo-format.pdf`)
+- [x] Lista rucnih/unit/IT test slucajeva po FR (`docs/testiranje/plan-testiranja.pdf`)
 
 #### D-08 Review dizajna M2 (Emir)
 
@@ -553,34 +561,36 @@ Napomena (01.12.): `TransactionManager`, `JdbcBaseDao`, `CrudDao`, `ValidacijaEx
 - [x] `.github/workflows/ci.yml` (ubuntu, Temurin 25, Maven, unit testovi)
 - [x] Integracijski testovi *IT + MySQL service (Flyway smoke; ostali IT uz feature)
 - [x] Badge u README + check na pull requestu
-- [ ] (Kad moze) zastita main: CI + review — tek kad je `ci.yml` na `main` (check se zove `build`)
+- [x] Zastita `main`: obavezan check `build` (grana mora biti azurna); vazi i za admina. Autor PR-a moze sam spojiti. Direktni push i force-push su zabranjeni (05.12.2026, CI na `9ae4907` zelen)
 - [x] Pakovanje JAR + libs; jpackage Windows zip (`scripts/package-windows.ps1`, artefakti u `release.yml`)
 - [x] `release.yml` za tag `v*`
-- [ ] Tag `v0.1.0` kad kostur prolazi CI na `main`
+- [x] Tag `v0.1.0` na `9ae4907` (CI na `main` zelen). Tag pokrece Release (Windows zip + JAR)
 
-Napomena: prvo zelen build; feature testove dodavati uz E-03/M-01... Tag i zastita `main` cekaju da workflow bude na default grani.
+Napomena: feature testove dodavati uz feature. `v0.1.0` je na trenutnom `main`, ne na samom kosturu.
 
 #### E-03 Prijava i korisnici (AUT) - Due 10.12.
 
-**Zavisi od:** E-01, N-01 (aktivna godina u Session).
+**Zavisi od:** E-01, N-01 (aktivna godina u Session). **ESK-23, PR #18 i #21.**
 
-- [ ] Model Korisnik (e-mail jedinstven, prikazno ime); KorisnikDao
-- [ ] PasswordUtil BCrypt + test
-- [ ] AuthService (prijava e-mail+lozinka, odjava, blokada 5x) + testovi
-- [ ] Session (korisnik + aktivna godina)
-- [ ] login.fxml + LoginController (polje E-mail)
-- [ ] Puni pristup nakon prijave; provjera u servisima
-- [ ] Promjena vlastite lozinke
-- [ ] KorisnikService + ekran korisnika
-- [ ] Odjava; KorisnikDaoIT
+- [x] Model Korisnik (e-mail jedinstven, prikazno ime); KorisnikDao
+- [x] PasswordUtil BCrypt + test
+- [x] AuthService (prijava e-mail+lozinka, odjava, blokada 5x) + testovi
+- [x] Session (korisnik + aktivna godina)
+- [x] login.fxml + LoginController (polje E-mail)
+- [x] Puni pristup nakon prijave (nema podjele uloga u v1.0)
+- [x] Promjena vlastite lozinke
+- [x] KorisnikService + ekran korisnika
+- [x] Odjava; KorisnikDaoIT
 
 #### E-04 Postavke, tema, notifikacije okvir (PST + NOT) - Due 17.12.
 
-- [ ] PostavkeDao/Service (kljuc-vrijednost)
-- [ ] Tamna/svijetla tema bez restarta; pamcenje po korisniku
-- [ ] Ekran postavki (ustanova, mysqldump putanja, backup folder, interval)
-- [ ] NotifikacijaService + model
-- [ ] Zvonce u headeru + toast
+**ESK-24, PR #22.**
+
+- [x] PostavkeDao/Service (kljuc-vrijednost); `PostavkeService` implementira `BackupPostavke`
+- [x] Tamna/svijetla tema bez restarta; pamcenje po korisniku
+- [x] Ekran postavki (ustanova, mysqldump putanja, backup folder, interval)
+- [x] NotifikacijaService + model (`NotifikacijaObjava`)
+- [x] Zvonce u headeru + toast
 
 #### E-05 Custom upiti (CQ) - Due 17.12.
 
@@ -684,7 +694,7 @@ Napomene uz M-02 (ESK-28):
 - [x] Model/DAO AkademskaGodina
 - [x] Service: jedna aktivna; lista mjeseci iz perioda (10, 11, 12, 1 do 7) + testovi
 - [x] Ekran godina (naziv, period od-do) + dijalog nove AG
-- [ ] Izbor aktivne godine u headeru (ceka glavni prozor i Session iz E-03; ekran vec zove `setOnAktivnaPromijenjena`)
+- [ ] Izbor aktivne godine u headeru (header samo prikazuje naziv; promjena je na ekranu godina, koji osvjezava header preko `setOnAktivnaPromijenjena`)
 - [x] CijenaSmjestaja DAO; CijenaService (cijena po AG) + testovi
 - [x] Ekran cijene: cijena po AG (SRS v1.4), mijenja se samo za AG u pripremi; broj odluke UO u koloni `broj_odluke` (migracija V3)
 - [x] Seed 165 KM (V2)
@@ -773,7 +783,7 @@ Napomene uz N-05 (ESK-36):
 - [x] Unit test BackupService (+ `BackupRestoreIT` nad pravom bazom)
 - [x] NOT: backup stariji od `notifikacija.backup_dana` (`BACKUP_ZASTARIO`)
 - [x] NOT: neplacen prošli mjesec (`NEPLACEN_MJESEC`, uradjeno u N-04: `UplataService.provjeriNeplacenPrethodniMjesec`, pri otvaranju glavnog prozora i poslije svake izmjene uplata)
-- Ceka spajanje: `BackupPostavke` (E-04), `NotifikacijaObjava` (E-04), `OdjavaKorisnika` (E-03), `ExcelBackupIzvoz` (E-06).
+- Spojeno s E-03 i E-04: `PostavkeService` je `BackupPostavke`, `NotifikacijaService` je `NotifikacijaObjava`, odjava iz backupa ide preko `OdjavaKorisnika`. `ExcelBackupIzvoz` i dalje ceka E-06 (u `MainController` se salje `null`).
 
 ---
 
