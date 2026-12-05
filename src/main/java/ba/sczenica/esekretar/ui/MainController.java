@@ -7,6 +7,7 @@ import ba.sczenica.esekretar.controller.GlobalnaPretraga;
 import ba.sczenica.esekretar.controller.IzvjestajiController;
 import ba.sczenica.esekretar.controller.ListaCekanjaController;
 import ba.sczenica.esekretar.controller.PostavkeController;
+import ba.sczenica.esekretar.controller.PrenosController;
 import ba.sczenica.esekretar.controller.SobaDetaljiController;
 import ba.sczenica.esekretar.controller.SobeController;
 import ba.sczenica.esekretar.controller.StudentFormaController;
@@ -62,6 +63,8 @@ public class MainController {
     private Button navSobe;
     @FXML
     private Button navUplate;
+    @FXML
+    private Button navPrenos;
     @FXML
     private Button navIzvjestaji;
     @FXML
@@ -140,6 +143,12 @@ public class MainController {
     @FXML
     private void onUplate() {
         prikazi("/view/uplate.fxml", navUplate);
+    }
+
+    @FXML
+    private void onPrenos() {
+        PrenosController c = prikazi("/view/prenos.fxml", navPrenos);
+        c.setNaGodine(this::onGodine);
     }
 
     @FXML
@@ -261,8 +270,8 @@ public class MainController {
             throw new UncheckedIOException("Ne mogu učitati ekran " + fxml, e);
         }
         sadrzaj.getChildren().setAll(ekran);
-        for (Button stavka : List.of(navStudenti, navListaCekanja, navSobe, navUplate, navIzvjestaji, navGodine,
-                navKorisnici, navBackup, navHistorija, navPostavke)) {
+        for (Button stavka : List.of(navStudenti, navListaCekanja, navSobe, navUplate, navPrenos, navIzvjestaji,
+                navGodine, navKorisnici, navBackup, navHistorija, navPostavke)) {
             stavka.getStyleClass().remove("nav-aktivan");
         }
         nav.getStyleClass().add("nav-aktivan");

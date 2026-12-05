@@ -12,6 +12,7 @@ import ba.sczenica.esekretar.dao.impl.JdbcFotografijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcIzvjestajDao;
 import ba.sczenica.esekretar.dao.impl.JdbcKorisnikDao;
 import ba.sczenica.esekretar.dao.impl.JdbcListaCekanjaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcPrenosDao;
 import ba.sczenica.esekretar.dao.impl.JdbcNotifikacijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPostavkeDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPrijavaDao;
@@ -32,6 +33,7 @@ import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.IzvjestajService;
 import ba.sczenica.esekretar.service.KorisnikService;
 import ba.sczenica.esekretar.service.ListaCekanjaService;
+import ba.sczenica.esekretar.service.PrenosService;
 import ba.sczenica.esekretar.service.NotifikacijaService;
 import ba.sczenica.esekretar.service.PodaciKonekcije;
 import ba.sczenica.esekretar.service.PostavkeService;
@@ -77,6 +79,7 @@ public final class AppContext implements AutoCloseable {
     private SobaService sobaService;
     private SmjestajService smjestajService;
     private ListaCekanjaService listaCekanjaService;
+    private PrenosService prenosService;
     private UplataService uplataService;
     private BackupService backupService;
     private AutomatskiBackup automatskiBackup;
@@ -186,6 +189,16 @@ public final class AppContext implements AutoCloseable {
                     prijavaService(), smjestajService(), sobaService(), transactionManager);
         }
         return listaCekanjaService;
+    }
+
+    // --- M-04 prenos u novu AG ---
+
+    public synchronized PrenosService prenosService() {
+        if (prenosService == null) {
+            prenosService = new PrenosService(new JdbcPrenosDao(transactionManager), akademskaGodinaDao(),
+                    prijavaService(), uplataService(), transactionManager);
+        }
+        return prenosService;
     }
 
     // --- N-04 uplate ---

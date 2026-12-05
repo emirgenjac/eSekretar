@@ -676,12 +676,21 @@ Napomene uz M-03 (ESK-29):
 
 #### M-04 Prenos (PRE) - Due 17.12.
 
-**Zavisi od:** N-01/AKG, M-01, N-03.
+**Zavisi od:** N-01/AKG, M-01, N-03. **ESK-30.**
 
-- [ ] Kandidati PRIMLJEN iz izvorne godine
-- [ ] Prenos u transakciji; opcije godina+1 / zadrzi sobu
-- [ ] Ne prenosi ugovor/uvjerenja; prenosi karticu
-- [ ] Carobnjak 3 koraka + IT test
+- [x] Kandidati PRIMLJEN iz izvorne godine
+- [x] Prenos u transakciji; opcije godina+1 / zadrzi sobu
+- [x] Ne prenosi ugovor/uvjerenja; prenosi karticu
+- [x] Carobnjak 3 koraka + IT test
+
+Napomene (ESK-30):
+- Ekran "Prenos" u meniju (D05-07 odabir, D05-08 potvrda, korak 3 rezultat). Iz AG je aktivna AG, U AG je prva AG poslije nje. Ako je nema, ekran kaže da se napravi na "Akad. godine / cijena".
+- Kandidati su sve prijave izvorne AG. Uz uključen filter "samo primljeni i iseljeni" vide se samo PRIMLJEN i ISELJEN, i oni su odabrani unaprijed. Ko već ima prijavu u ciljnoj AG ne može se odabrati. Završna godina (godina studija = trajanje, npr. IV/4) nije odabrana, a dug iz izvorne AG je samo oznaka u tabeli. I završnu godinu i dug sekretarica može ručno promijeniti.
+- `PrenosService.prenesi` je jedna transakcija (NFR-05): ako jedna prijava ne uspije, ne upisuje se nijedna. To provjerava `PrenosIT.greskaUsredPrenosaNeOstavljaNista` na pravoj bazi.
+- Nova prijava: PRIJAVLJEN, `prethodna_prijava_id` na staru prijavu, fakultet, godina studija, trajanje, godina upisa i broj kartice. Bez ugovora, uvjerenja, bodova, datuma prijave, sobe i uplata (SRS 4.5). U historiji statusa piše "Prenos iz 2026/2027", a u historiji promjena (Z-03) "Prenos iz 2026/2027: <student>". Stara prijava se ne mijenja.
+- Opcija "godina +1": I→II…VII→VIII. Završna godina i upis koji nije rimski broj (npr. "apsolvent") ostaju isti.
+- Opcija "zadrži sobu": SRS 4.5 kaže da smještaj nove AG kreće od nule, a stari smještaj je aktivan do kraja AG, pa bi automatsko zaduženje zauzelo drugo mjesto u sobi. Zato se soba ne zadužuje sama. Broj sobe iz izvorne AG ide u napomenu nove prijave ("Preneseno iz 2026/2027, soba 20."), a soba se zadužuje s kartice studenta (tab Smještaj) kad ga stari smještaj pusti.
+- Testovi: `PrenosServiceTest` (9) i `PrenosIT` (2).
 
 #### M-05 Dashboard + NOT pravila (DSH) - Due 17.12.
 
@@ -820,7 +829,7 @@ Stanje Must zahtjeva (FR-01…FR-21) na dan 05.12.2026:
 | E-01, E-02, E-03, E-04 | NFR, FR-01…03, FR-18, FR-20 | Done (PR #12, #15, #18, #21, #22) |
 | N-01…N-06 | FR-04, FR-07…09, FR-12, FR-15, FR-18, FR-19 | Done (PR #13, #14, #19, #20, #23, #24) |
 | M-01, M-02, M-03 | FR-05, FR-06, FR-10, FR-11, FR-14 | Done (PR #16, #17, #26) |
-| M-04 Prenos | FR-13 | dogovoren izuzetak, Due 17.12. |
+| M-04 Prenos | FR-13 | Done (ESK-30) |
 | M-05 Dashboard + NOT pravila | FR-17, FR-18 | dogovoren izuzetak, Due 17.12. |
 | E-05 Custom upiti | FR-16 | dogovoren izuzetak, Due 17.12. |
 | E-06 Uvoz Excel + Pregled kao Excel | FR-21, FR-15 | dogovoren izuzetak, Due 17.12. (čeka ga i `ExcelBackupIzvoz` u N-06) |
