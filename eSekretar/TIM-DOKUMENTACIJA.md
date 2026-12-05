@@ -803,8 +803,8 @@ Napomene uz N-05 (ESK-36):
 **ESK-38.**
 
 - [x] Integracija modula (vidi ispod)
-- [ ] Svi Must taskovi Done ili dogovoreni (otvoreni: M-04, M-05, E-05, E-06)
-- [ ] Tag `v0.9.0`; milestone M3
+- [x] Svi Must taskovi Done ili dogovoreni: M-04, M-05, E-05, E-06 i izbor AG u headeru su dogovoreni izuzeci freeze-a, idu na `main` do 17.12. (tabela ispod)
+- [x] Tag `v0.9.0` na `main` poslije merge-a ESK-38 (PR #27); milestone M3
 
 Integracija (ESK-38):
 - Kartica studenta ima tab "Smještaj": trenutna soba, historija smještaja u AG i dugmad Zaduži sobu / Premjesti / Razduži. Premjesti i Razduži otvaraju iste dijaloge kao ekran Sobe (D06-04 s upozorenjem o dugu). Zaduži koristi dijalog `ZaduzenjeStudentaDijalogController`, isti koji radi i "Primi" s liste čekanja (bivši `PrimiDijalogController`). Student na listi čekanja ne može dobiti sobu s kartice, nego samo preko "Primi".
@@ -820,17 +820,18 @@ Stanje Must zahtjeva (FR-01…FR-21) na dan 05.12.2026:
 | E-01, E-02, E-03, E-04 | NFR, FR-01…03, FR-18, FR-20 | Done (PR #12, #15, #18, #21, #22) |
 | N-01…N-06 | FR-04, FR-07…09, FR-12, FR-15, FR-18, FR-19 | Done (PR #13, #14, #19, #20, #23, #24) |
 | M-01, M-02, M-03 | FR-05, FR-06, FR-10, FR-11, FR-14 | Done (PR #16, #17, #26) |
-| M-04 Prenos | FR-13 | otvoren, Due 17.12. |
-| M-05 Dashboard + NOT pravila | FR-17, FR-18 | otvoren, Due 17.12. |
-| E-05 Custom upiti | FR-16 | otvoren, Due 17.12. |
-| E-06 Uvoz Excel + Pregled kao Excel | FR-21, FR-15 | otvoren, Due 17.12. (čeka ga i `ExcelBackupIzvoz` u N-06) |
-| N-01 izbor AG u headeru | FR-04 | otvoreno: header samo prikazuje aktivnu AG, mijenja se na ekranu godina |
+| M-04 Prenos | FR-13 | dogovoren izuzetak, Due 17.12. |
+| M-05 Dashboard + NOT pravila | FR-17, FR-18 | dogovoren izuzetak, Due 17.12. |
+| E-05 Custom upiti | FR-16 | dogovoren izuzetak, Due 17.12. |
+| E-06 Uvoz Excel + Pregled kao Excel | FR-21, FR-15 | dogovoren izuzetak, Due 17.12. (čeka ga i `ExcelBackupIzvoz` u N-06) |
+| N-01 izbor AG u headeru | FR-04 | dogovoren izuzetak: header zasad samo prikazuje aktivnu AG, mijenja se na ekranu godina |
 
 Pravila freeze-a (od taga `v0.9.0`):
-- Na `main` idu samo bugfixevi i taskovi iz tabele iznad koji su dogovoreni prije freeze-a. Nove funkcije su Change Request (Z-02).
-- Tag se pravi na `main` poslije merge-a zadnjeg Must taska, i tek kad CI prođe:
+- Na `main` idu samo bugfixevi i dogovoreni izuzeci iz tabele iznad (rok 17.12.). Sve ostalo je Change Request (Z-02).
+- Tag `v0.9.0` je anotirani tag na merge commitu ESK-38, napravljen kad je CI prošao:
   `git checkout main && git pull && git tag -a v0.9.0 -m "v0.9.0 feature freeze (M3)" && git push origin v0.9.0`.
   Tag pokreće `release.yml` (Windows zip + JAR na GitHub Release).
+- Izuzeci koji uđu poslije taga idu u bugfix verziju `v0.9.x` istim postupkom, a `v1.0.0` ostaje za kraj F4.
 - Poslije taga: milestone M3 u YouTracku, faza F3 Done.
 
 #### Z-02 Rezerva CR (Emir)
