@@ -4,6 +4,7 @@ import ba.sczenica.esekretar.dao.PrijavaDao;
 import ba.sczenica.esekretar.model.Prijava;
 import ba.sczenica.esekretar.model.StatusPrijave;
 import ba.sczenica.esekretar.util.TransactionManager;
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -115,6 +116,21 @@ public class JdbcPrijavaDao extends JdbcBaseDao<Prijava> implements PrijavaDao {
     @Override
     public void updateStatus(Long prijavaId, StatusPrijave status) {
         update("UPDATE prijava SET status = ? WHERE id = ?", status.name(), prijavaId);
+    }
+
+    @Override
+    public void oznaciPrimljenNaknadno(Long prijavaId) {
+        update("UPDATE prijava SET primljen_naknadno = TRUE WHERE id = ?", prijavaId);
+    }
+
+    @Override
+    public void updateRazlogOdbijanja(Long prijavaId, String razlog) {
+        update("UPDATE prijava SET razlog_odbijanja = ? WHERE id = ?", razlog, prijavaId);
+    }
+
+    @Override
+    public void updateBodovi(Long prijavaId, BigDecimal bodovi) {
+        update("UPDATE prijava SET bodovi = ? WHERE id = ?", bodovi, prijavaId);
     }
 
     @Override

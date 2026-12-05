@@ -9,6 +9,7 @@ import ba.sczenica.esekretar.model.Mjeseci;
 import ba.sczenica.esekretar.model.Prijava;
 import ba.sczenica.esekretar.model.PrijavaStatusHistorija;
 import ba.sczenica.esekretar.model.Spol;
+import ba.sczenica.esekretar.model.StatusPrijave;
 import ba.sczenica.esekretar.model.Student;
 import ba.sczenica.esekretar.model.TelefonRoditelja;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
@@ -61,7 +62,8 @@ import javafx.stage.FileChooser;
 
 /**
  * Novi student i kartica studenta (D05-02) s prijavom za aktivnu AG (D05-03). Zove samo servise.
- * Status prijave se ovdje samo prikazuje: mijenjaju ga lista čekanja (M-03) i smještaj (N-03).
+ * Status prijave se ne upisuje rukom: ovdje ga mijenjaju samo dugmad "Stavi na listu čekanja" i "Odbij" (M-03),
+ * a ostalo lista čekanja i smještaj (N-03). Svaka promjena ide kroz PrijavaService u historiju.
  */
 public class StudentFormaController {
 
@@ -90,6 +92,8 @@ public class StudentFormaController {
     private final ContextMenu prijedloziOpcine = new ContextMenu();
     private final Map<String, Node> poljaZaGreske = new HashMap<>();
 
+    @FXML
+    private Button btnNazad;
     @FXML
     private Label lblNaslov;
     @FXML
@@ -218,6 +222,10 @@ public class StudentFormaController {
     @FXML
     private Button btnSnimiPrijavu;
     @FXML
+    private Button btnStaviNaListu;
+    @FXML
+    private Button btnOdbij;
+    @FXML
     private TableView<PrijavaStatusHistorija> tblHistorija;
     @FXML
     private TableColumn<PrijavaStatusHistorija, String> colHistDatum;
@@ -254,6 +262,12 @@ public class StudentFormaController {
 
     public void setOnNazad(Runnable onNazad) {
         this.onNazad = Objects.requireNonNull(onNazad);
+    }
+
+    /** Kad se kartica otvori s drugog ekrana (npr. lista čekanja), dugme nazad nosi njegovo ime. */
+    public void setOnNazad(String ekran, Runnable onNazad) {
+        setOnNazad(onNazad);
+        btnNazad.setText("← " + ekran);
     }
 
     @FXML
@@ -661,6 +675,9 @@ public class StudentFormaController {
         tblHistorija.setItems(FXCollections.observableArrayList(
                 prijava == null ? List.of() : prijavaService.getHistorija(prijava.getId())));
         ucitajUplate();
+        StatusPrijave status = prijava == null ? null : prijava.getStatus();
+        prikaziDugme(btnStaviNaListu, status == StatusPrijave.PRIJAVLJEN);
+        prikaziDugme(btnOdbij, status != null && status.mozePreciU(StatusPrijave.ODBIJEN));
 
         if (godina == null) {
             lblPrijavaNaslov.setText("Nije postavljena aktivna akademska godina.");
@@ -690,6 +707,44 @@ public class StudentFormaController {
         btnDodajPrijavu.setVisible(false);
         prikaziFormuPrijave(true);
         cbFakultet.requestFocus();
+    }
+
+    @FXML
+    private void onStaviNaListu() {
+        if (prijava == null) {
+            return;
+        }
+        if (prijava.getBodovi() == null && !AlertUtil.confirm(NASLOV, "Prijava nema upisane bodove, pa će na listi "
+                + "čekanja biti iza svih koji ih imaju. Bodovi se mogu upisati i kasnije.\n\n"
+                + "Staviti studenta na listu?")) {
+            return;
+        }
+        try {
+            prijavaService.staviNaListuCekanja(prijava.getId());
+            ucitajPrijavu();
+            poruka("Student je stavljen na listu čekanja.", "stu-uspjeh");
+        } catch (PoslovnoPraviloException e) {
+            AlertUtil.warn(NASLOV, e.getMessage());
+            ucitajPrijavu();
+        }
+    }
+
+    @FXML
+    private void onOdbij() {
+        if (prijava == null) {
+            return;
+        }
+        Long prijavaId = prijava.getId();
+        if (OdbijDijalogController.prikazi(btnOdbij.getScene().getWindow(), student.getPunoIme(),
+                prijava.getStatus(), razlog -> prijavaService.odbij(prijavaId, razlog))) {
+            ucitajPrijavu();
+            poruka("Prijava je odbijena.", "stu-uspjeh");
+        }
+    }
+
+    private static void prikaziDugme(Button b, boolean vidljivo) {
+        b.setVisible(vidljivo);
+        b.setManaged(vidljivo);
     }
 
     private void prikaziFormuPrijave(boolean vidljiva) {

@@ -7,6 +7,7 @@ import ba.sczenica.esekretar.model.PrijavaStatusHistorija;
 import ba.sczenica.esekretar.model.StatusPrijave;
 import ba.sczenica.esekretar.util.TransactionManager;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,7 @@ public class PrijavaService {
 
     static final String NAPOMENA_UNOS = "Unos prijave";
     private static final BigDecimal MAX_BODOVI = new BigDecimal("9999.99");
+    private static final int MAX_RAZLOG = 500;
 
     private final PrijavaDao prijavaDao;
     private final PrijavaStatusHistorijaDao historijaDao;
@@ -82,6 +84,66 @@ public class PrijavaService {
             historijaDao.insert(new PrijavaStatusHistorija(prijavaId, stari, novi,
                     StudentService.prazanUNull(napomena), trenutniKorisnik.get()));
         });
+    }
+
+    /** PRIJAVLJEN -> LISTA_CEKANJA (D05-03, "Stavi na listu čekanja"). Bodovi idu u napomenu historije. */
+    public void staviNaListuCekanja(Long prijavaId) {
+        tx.inTransaction(() -> {
+            Prijava p = getPrijava(prijavaId);
+            promijeniStatus(prijavaId, StatusPrijave.LISTA_CEKANJA,
+                    p.getBodovi() == null ? "bez bodova" : "bodovi " + bodovi(p.getBodovi()));
+        });
+    }
+
+    /**
+     * Odbijanje prijave (D05-06): razlog je obavezan, snima se na prijavu i u historiju statusa.
+     * Odbiti se može prijavljen ili student na listi čekanja; odbijen se više ne može primiti u ovoj AG.
+     */
+    public void odbij(Long prijavaId, String razlog) {
+        String r = StudentService.prazanUNull(razlog);
+        if (r == null) {
+            throw new ValidacijaException(Map.of("razlog", "Razlog odbijanja je obavezan."));
+        }
+        if (r.length() > MAX_RAZLOG) {
+            throw new ValidacijaException(Map.of("razlog",
+                    "Razlog odbijanja smije imati najviše " + MAX_RAZLOG + " znakova."));
+        }
+        tx.inTransaction(() -> {
+            promijeniStatus(prijavaId, StatusPrijave.ODBIJEN, r);
+            prijavaDao.updateRazlogOdbijanja(prijavaId, r);
+        });
+    }
+
+    /**
+     * LISTA_CEKANJA -> PRIMLJEN uz oznaku primljen_naknadno. Zove ga samo ListaCekanjaService, u istoj
+     * transakciji sa zaduženjem sobe, da student ne ostane primljen bez sobe.
+     */
+    void primiSaListe(Long prijavaId, String napomena) {
+        tx.inTransaction(() -> {
+            Prijava p = getPrijava(prijavaId);
+            if (p.getStatus() != StatusPrijave.LISTA_CEKANJA) {
+                throw new PoslovnoPraviloException("Student nije na listi čekanja (status: "
+                        + p.getStatus().getOpis() + ").");
+            }
+            prijavaDao.oznaciPrimljenNaknadno(prijavaId);
+            promijeniStatus(prijavaId, StatusPrijave.PRIMLJEN, napomena);
+        });
+    }
+
+    /** Izmjena bodova sa liste čekanja; rang se preračuna pri sljedećem učitavanju liste. */
+    public void izmijeniBodove(Long prijavaId, BigDecimal bodovi) {
+        if (bodovi != null && (bodovi.signum() < 0 || bodovi.compareTo(MAX_BODOVI) > 0)) {
+            throw new ValidacijaException(Map.of("bodovi", "Bodovi moraju biti između 0 i 9999,99."));
+        }
+        tx.inTransaction(() -> {
+            getPrijava(prijavaId);
+            prijavaDao.updateBodovi(prijavaId, bodovi == null ? null : bodovi.setScale(2, RoundingMode.HALF_UP));
+        });
+    }
+
+    /** Bodovi kao na ekranu: dvije decimale, decimalni zarez (41,50). */
+    static String bodovi(BigDecimal b) {
+        return b.setScale(2, RoundingMode.HALF_UP).toPlainString().replace('.', ',');
     }
 
     public Prijava getPrijava(Long prijavaId) {

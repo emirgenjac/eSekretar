@@ -5,6 +5,7 @@ import ba.sczenica.esekretar.controller.AkademskeGodineController;
 import ba.sczenica.esekretar.controller.BackupController;
 import ba.sczenica.esekretar.controller.GlobalnaPretraga;
 import ba.sczenica.esekretar.controller.IzvjestajiController;
+import ba.sczenica.esekretar.controller.ListaCekanjaController;
 import ba.sczenica.esekretar.controller.PostavkeController;
 import ba.sczenica.esekretar.controller.SobaDetaljiController;
 import ba.sczenica.esekretar.controller.SobeController;
@@ -53,6 +54,8 @@ public class MainController {
     private TextField txtPretraga;
     @FXML
     private Button navStudenti;
+    @FXML
+    private Button navListaCekanja;
     @FXML
     private Button navGodine;
     @FXML
@@ -108,6 +111,11 @@ public class MainController {
     @FXML
     private void onStudenti() {
         prikaziStudente();
+    }
+
+    @FXML
+    private void onListaCekanja() {
+        prikaziListuCekanja();
     }
 
     @FXML
@@ -226,6 +234,16 @@ public class MainController {
         c.otvori(studentId);
     }
 
+    private void prikaziListuCekanja() {
+        ListaCekanjaController c = prikazi("/view/lista-cekanja.fxml", navListaCekanja);
+        c.setNaOtvoriStudenta(id -> {
+            // Kartica otvorena s liste čekanja vraća se na listu, ne na studente.
+            StudentFormaController k = prikazi("/view/student-forma.fxml", navListaCekanja);
+            k.setOnNazad("Lista čekanja", this::prikaziListuCekanja);
+            k.otvori(id);
+        });
+    }
+
     private <T> T prikazi(String fxml, Button nav) {
         FXMLLoader loader = new FXMLLoader(getClass().getResource(fxml));
         loader.setControllerFactory(appContext.controllerFactory());
@@ -236,8 +254,8 @@ public class MainController {
             throw new UncheckedIOException("Ne mogu učitati ekran " + fxml, e);
         }
         sadrzaj.getChildren().setAll(ekran);
-        for (Button stavka : List.of(navStudenti, navSobe, navUplate, navIzvjestaji, navGodine, navKorisnici, navBackup,
-                navPostavke)) {
+        for (Button stavka : List.of(navStudenti, navListaCekanja, navSobe, navUplate, navIzvjestaji, navGodine,
+                navKorisnici, navBackup, navPostavke)) {
             stavka.getStyleClass().remove("nav-aktivan");
         }
         nav.getStyleClass().add("nav-aktivan");

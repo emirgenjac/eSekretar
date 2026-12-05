@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ButtonType?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.DialogPane?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Primi sa liste čekanja (D05-05, FR-10 + FR-09): prijem i zaduženje sobe u jednoj transakciji -->
+<DialogPane fx:id="dialogPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ba.sczenica.esekretar.controller.PrimiDijalogController"
+            stylesheets="@../css/lista-cekanja.css" prefWidth="560">
+    <content>
+        <VBox spacing="10">
+            <GridPane hgap="12" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="140"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Soba *" GridPane.rowIndex="0"/>
+                <ComboBox fx:id="sobaPolje" maxWidth="Infinity" promptText="Izaberite sobu"
+                          GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label fx:id="sobeNapomena" wrapText="true" minHeight="-Infinity" styleClass="lc-sitno"
+                       GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Datum zaduženja *" GridPane.rowIndex="2"/>
+                <DatePicker fx:id="datumPolje" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label fx:id="periodLabel" styleClass="lc-sitno" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label text="Broj kartice" GridPane.rowIndex="4"/>
+                <TextField fx:id="karticaPolje" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                <Label text="Napomena" GridPane.rowIndex="5"/>
+                <TextField fx:id="napomenaPolje" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+            </GridPane>
+            <Label fx:id="infoLabel" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" styleClass="lc-info"/>
+            <Label fx:id="greskaLabel" wrapText="true" minHeight="-Infinity" styleClass="lc-greska"/>
+        </VBox>
+    </content>
+    <buttonTypes>
+        <ButtonType fx:id="primiTip" text="Primi i zaduži sobu" buttonData="OK_DONE"/>
+        <ButtonType text="Otkaži" buttonData="CANCEL_CLOSE"/>
+    </buttonTypes>
+</DialogPane>

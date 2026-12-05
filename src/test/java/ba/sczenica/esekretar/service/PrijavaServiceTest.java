@@ -149,4 +149,104 @@ class PrijavaServiceTest {
         verify(prijavaDao, never()).updateStatus(anyLong(), any());
         verify(historijaDao, never()).insert(any());
     }
+
+    // --- M-03 lista čekanja ---
+
+    private Prijava uBazi(long id, StatusPrijave status) {
+        Prijava p = prijava();
+        p.setId(id);
+        p.setStatus(status);
+        when(prijavaDao.findById(id)).thenReturn(Optional.of(p));
+        return p;
+    }
+
+    @Test
+    void staviNaListuUpisujeBodoveUHistoriju() {
+        uBazi(60L, StatusPrijave.PRIJAVLJEN).setBodovi(new BigDecimal("41.5"));
+
+        servis.staviNaListuCekanja(60L);
+
+        verify(prijavaDao).updateStatus(60L, StatusPrijave.LISTA_CEKANJA);
+        ArgumentCaptor<PrijavaStatusHistorija> h = ArgumentCaptor.forClass(PrijavaStatusHistorija.class);
+        verify(historijaDao).insert(h.capture());
+        assertEquals("bodovi 41,50", h.getValue().getNapomena());
+    }
+
+    @Test
+    void naListuMozeSamoPrijavljen() {
+        uBazi(61L, StatusPrijave.PRIMLJEN);
+
+        assertThrows(NedozvoljenPrelazStatusaException.class, () -> servis.staviNaListuCekanja(61L));
+        verify(prijavaDao, never()).updateStatus(anyLong(), any());
+    }
+
+    @Test
+    void odbijanjeTraziRazlog() {
+        ValidacijaException e = assertThrows(ValidacijaException.class, () -> servis.odbij(62L, "   "));
+
+        assertEquals("Razlog odbijanja je obavezan.", e.getGreske().get("razlog"));
+        verify(prijavaDao, never()).updateStatus(anyLong(), any());
+        verify(prijavaDao, never()).updateRazlogOdbijanja(anyLong(), any());
+    }
+
+    @Test
+    void predugRazlogSeOdbija() {
+        assertThrows(ValidacijaException.class, () -> servis.odbij(62L, "x".repeat(501)));
+    }
+
+    @Test
+    void odbijanjeSaListeSnimaRazlogIHistoriju() {
+        uBazi(63L, StatusPrijave.LISTA_CEKANJA);
+
+        servis.odbij(63L, "  nepotpuna dokumentacija ");
+
+        verify(prijavaDao).updateStatus(63L, StatusPrijave.ODBIJEN);
+        verify(prijavaDao).updateRazlogOdbijanja(63L, "nepotpuna dokumentacija");
+        ArgumentCaptor<PrijavaStatusHistorija> h = ArgumentCaptor.forClass(PrijavaStatusHistorija.class);
+        verify(historijaDao).insert(h.capture());
+        assertEquals(StatusPrijave.LISTA_CEKANJA, h.getValue().getStariStatus());
+        assertEquals("nepotpuna dokumentacija", h.getValue().getNapomena());
+    }
+
+    @Test
+    void primljenSeNeMozeOdbiti() {
+        uBazi(64L, StatusPrijave.PRIMLJEN);
+
+        assertThrows(NedozvoljenPrelazStatusaException.class, () -> servis.odbij(64L, "kasno"));
+        verify(prijavaDao, never()).updateRazlogOdbijanja(anyLong(), any());
+    }
+
+    @Test
+    void primiSaListePostavljaNaknadnoIPrimljen() {
+        uBazi(65L, StatusPrijave.LISTA_CEKANJA);
+
+        servis.primiSaListe(65L, "soba 20");
+
+        verify(prijavaDao).oznaciPrimljenNaknadno(65L);
+        verify(prijavaDao).updateStatus(65L, StatusPrijave.PRIMLJEN);
+    }
+
+    @Test
+    void primiSaListeSamoAkoJeNaListi() {
+        uBazi(66L, StatusPrijave.PRIJAVLJEN);
+
+        assertThrows(PoslovnoPraviloException.class, () -> servis.primiSaListe(66L, null));
+        verify(prijavaDao, never()).oznaciPrimljenNaknadno(anyLong());
+        verify(prijavaDao, never()).updateStatus(anyLong(), any());
+    }
+
+    @Test
+    void bodoviSeZaokruzujuNaDvijeDecimale() {
+        uBazi(67L, StatusPrijave.LISTA_CEKANJA);
+
+        servis.izmijeniBodove(67L, new BigDecimal("39.755"));
+
+        verify(prijavaDao).updateBodovi(67L, new BigDecimal("39.76"));
+    }
+
+    @Test
+    void negativniBodoviSeOdbijaju() {
+        assertThrows(ValidacijaException.class, () -> servis.izmijeniBodove(67L, new BigDecimal("-1")));
+        verify(prijavaDao, never()).updateBodovi(anyLong(), any());
+    }
 }

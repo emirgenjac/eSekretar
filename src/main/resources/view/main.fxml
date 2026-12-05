@@ -37,6 +37,7 @@
     <left>
         <VBox styleClass="nav">
             <Button fx:id="navStudenti" text="Studenti" onAction="#onStudenti"/>
+            <Button fx:id="navListaCekanja" text="Lista čekanja" onAction="#onListaCekanja"/>
             <Button fx:id="navSobe" text="Sobe" onAction="#onSobe"/>
             <Button fx:id="navUplate" text="Uplate" onAction="#onUplate"/>
             <Button fx:id="navIzvjestaji" text="Izvještaji" onAction="#onIzvjestaji"/>

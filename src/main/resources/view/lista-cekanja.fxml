@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- D05-04 Lista čekanja (M-03, FR-10). Primi = D05-05, Odbij = D05-06. -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ba.sczenica.esekretar.controller.ListaCekanjaController"
+      styleClass="stu-ekran" spacing="10" stylesheets="@../css/studenti.css, @../css/lista-cekanja.css">
+    <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+    <fx:define>
+        <ToggleGroup fx:id="tabGrupa"/>
+    </fx:define>
+
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label text="Lista čekanja" styleClass="naslov"/>
+        <Label fx:id="lblGodina" styleClass="stu-prigusen"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Osvježi" onAction="#onOsvjezi"/>
+    </HBox>
+
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <HBox styleClass="lc-tabovi">
+            <ToggleButton fx:id="tglNaListi" text="Na listi" toggleGroup="$tabGrupa" selected="true"/>
+            <ToggleButton fx:id="tglPrimljeni" text="Primljeni naknadno" toggleGroup="$tabGrupa"/>
+            <ToggleButton fx:id="tglOdbijeni" text="Odbijeni" toggleGroup="$tabGrupa"/>
+        </HBox>
+        <ComboBox fx:id="cbSpol" prefWidth="110"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="btnPdf" text="Izvezi PDF" onAction="#onIzveziPdf"/>
+        <Button fx:id="btnExcel" text="Izvezi Excel (.xlsx)" onAction="#onIzveziExcel"/>
+    </HBox>
+
+    <HBox spacing="24" alignment="CENTER_LEFT" styleClass="lc-sazetak">
+        <HBox spacing="6" alignment="BASELINE_LEFT">
+            <Label text="Na listi"/>
+            <Label fx:id="lblNaListi" styleClass="lc-sazetak-broj"/>
+            <Label fx:id="lblNaListiSpol" styleClass="lc-sitno"/>
+        </HBox>
+        <HBox spacing="6" alignment="BASELINE_LEFT">
+            <Label text="Slobodna mjesta"/>
+            <Label fx:id="lblSlobodno" styleClass="lc-sazetak-broj"/>
+            <Label fx:id="lblSlobodnoSpol" styleClass="lc-sitno"/>
+        </HBox>
+        <Label text="Rang: bodovi ↓, pa datum prijave ↑" styleClass="lc-sitno"/>
+    </HBox>
+
+    <TableView fx:id="tabela" VBox.vgrow="ALWAYS">
+        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+        <columns>
+            <TableColumn fx:id="colRang" text="Rang" prefWidth="55" styleClass="lc-broj"/>
+            <TableColumn fx:id="colStudent" text="Student" prefWidth="250"/>
+            <TableColumn fx:id="colFakultet" text="Fakultet" prefWidth="220"/>
+            <TableColumn fx:id="colGodina" text="God." prefWidth="55"/>
+            <TableColumn fx:id="colBodovi" text="Bodovi" prefWidth="75"/>
+            <TableColumn fx:id="colPrijava" text="Prijava" prefWidth="95"/>
+            <TableColumn fx:id="colSoba" text="Soba" prefWidth="60"/>
+            <TableColumn fx:id="colStatus" text="Status" prefWidth="90"/>
+            <TableColumn fx:id="colPromjena" text="Promjena statusa" prefWidth="115"/>
+            <TableColumn fx:id="colRazlog" text="Razlog" prefWidth="260"/>
+            <TableColumn fx:id="colAkcije" text="" prefWidth="140" sortable="false"/>
+        </columns>
+        <placeholder><Label fx:id="lblPrazno" text="Nema studenata na listi čekanja."/></placeholder>
+    </TableView>
+
+    <Label fx:id="lblNapomena" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" styleClass="lc-napomena"
+           text="Kod istih bodova ide ranije predata prijava. Dvoklik na bodove ih mijenja i rang se odmah preračuna. Dvoklik na red otvara karticu studenta, gdje je i historija statusa."/>
+</VBox>

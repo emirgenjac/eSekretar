@@ -657,13 +657,22 @@ Napomene uz M-02 (ESK-28):
 
 #### M-03 Lista cekanja (LC) - Due 17.12.
 
-**Zavisi od:** M-01, N-03.
+**Zavisi od:** M-01, N-03. **ESK-29.**
 
-- [ ] Rang (bodovi, pa datum)
-- [ ] Primi (PRIMLJEN, NAKNADNO) + zaduzenje sobe
-- [ ] Odbij s razlogom
-- [ ] Ekran liste; historija statusa u detaljima
-- [ ] Unit testovi servisa
+- [x] Rang (bodovi, pa datum)
+- [x] Primi (PRIMLJEN, NAKNADNO) + zaduzenje sobe
+- [x] Odbij s razlogom
+- [x] Ekran liste; historija statusa u detaljima
+- [x] Unit testovi servisa + ListaCekanjaIT
+
+Napomene uz M-03 (ESK-29):
+- Ekran "Lista čekanja" je u glavnom meniju odmah ispod Studenti (D05-04). Tabovi: na listi, primljeni naknadno, odbijeni; filter po spolu; iznad tabele broj na listi i slobodna mjesta M/Ž.
+- Rang: bodovi opadajuće, kod istih bodova ranije predata prijava; bez bodova ili bez datuma ide na kraj. Isti redoslijed koristi i izvještaj "Lista čekanja" (prije je gledao samo bodove). Dvoklik na bodove ih mijenja i lista se odmah preračuna.
+- "Primi" (D05-05) zove `ListaCekanjaService.primi()`: u jednoj transakciji `primljen_naknadno`, status PRIMLJEN i `SmjestajService.zaduzi(...)`. Ako zaduženje padne (puna soba, pogrešan tip, datum van AG), student ostaje na listi i u historiji nema traga. Nude se samo aktivne sobe sa slobodnim mjestom za spol studenta.
+- "Odbij" (D05-06) traži razlog (do 500 znakova). Razlog ide u `prijava.razlog_odbijanja` i u napomenu historije. Isti dijalog je i na kartici studenta.
+- Kartica studenta (D05-03) ima "Stavi na listu čekanja" (samo PRIJAVLJEN, u historiju ide "bodovi 41,50") i "Odbij" (PRIJAVLJEN ili LISTA_CEKANJA). Kartica otvorena s liste čekanja vraća se na listu.
+- Nova polja se ne upisuju kroz `PrijavaDao.update`, nego posebnim metodama (`oznaciPrimljenNaknadno`, `updateRazlogOdbijanja`, `updateBodovi`), da forma prijave ne pregazi status ili razlog. Migracija nije trebala.
+- Za M-05 (dashboard): broj na listi i slobodna mjesta daje `ListaCekanjaService.getLista(godinaId)` i `getSlobodnaMjesta()`; prvih 5 = `getLista(...).naListi()` do indeksa 5.
 
 #### M-04 Prenos (PRE) - Due 17.12.
 

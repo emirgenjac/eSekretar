@@ -1,0 +1,36 @@
+/* M-03 Lista čekanja (D05-04) i dijalozi Primi / Odbij (D05-05, D05-06). */
+.lc-tabovi .toggle-button { -fx-padding: 6 12 6 12; }
+.lc-tabovi .toggle-button:selected { -fx-background-color: #0f172a; -fx-text-fill: white; }
+
+.lc-sazetak {
+    -fx-background-color: white;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 10 14 10 14;
+}
+.lc-sazetak-broj { -fx-font-size: 16px; -fx-font-weight: bold; }
+.lc-sitno { -fx-text-fill: #64748b; -fx-font-size: 11px; }
+
+.lc-spol { -fx-padding: 0 6 0 6; -fx-background-radius: 999; -fx-border-radius: 999; -fx-font-size: 11px; }
+.lc-spol-m { -fx-background-color: #e0f2fe; -fx-border-color: #7dd3fc; -fx-text-fill: #075985; }
+.lc-spol-z { -fx-background-color: #fce7f3; -fx-border-color: #f9a8d4; -fx-text-fill: #9d174d; }
+
+.lc-broj { -fx-alignment: CENTER-RIGHT; }
+.lc-bodovi { -fx-alignment: CENTER-RIGHT; -fx-underline: true; -fx-cursor: hand; }
+.lc-akcije .button { -fx-padding: 2 10 2 10; }
+
+.lc-napomena {
+    -fx-background-color: #fffbeb;
+    -fx-border-color: #fcd34d;
+    -fx-text-fill: #92400e;
+    -fx-padding: 8 12 8 12;
+}
+.lc-info {
+    -fx-background-color: #eff6ff;
+    -fx-border-color: #93c5fd;
+    -fx-text-fill: #1e3a8a;
+    -fx-padding: 8 12 8 12;
+}
+.lc-greska { -fx-text-fill: #b91c1c; }
+.lc-polje-greska { -fx-border-color: #dc2626; -fx-border-width: 1.5; -fx-border-radius: 3; }
