@@ -10,9 +10,9 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Primi sa liste čekanja (D05-05, FR-10 + FR-09): prijem i zaduženje sobe u jednoj transakciji -->
+<!-- Zaduženje sobe za izabranog studenta: "Primi" s liste čekanja (D05-05) i "Zaduži sobu" s kartice studenta -->
 <DialogPane fx:id="dialogPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="ba.sczenica.esekretar.controller.PrimiDijalogController"
+            fx:controller="ba.sczenica.esekretar.controller.ZaduzenjeStudentaDijalogController"
             stylesheets="@../css/lista-cekanja.css" prefWidth="560">
     <content>
         <VBox spacing="10">
@@ -39,7 +39,7 @@
         </VBox>
     </content>
     <buttonTypes>
-        <ButtonType fx:id="primiTip" text="Primi i zaduži sobu" buttonData="OK_DONE"/>
+        <ButtonType fx:id="snimiTip" text="Zaduži sobu" buttonData="OK_DONE"/>
         <ButtonType text="Otkaži" buttonData="CANCEL_CLOSE"/>
     </buttonTypes>
 </DialogPane>

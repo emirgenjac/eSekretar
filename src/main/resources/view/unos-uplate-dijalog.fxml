@@ -38,14 +38,14 @@
                         <Label text="Br. priznanice" GridPane.rowIndex="5"/>
                         <TextField fx:id="priznanicaPolje" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
                     </GridPane>
-                    <Label fx:id="infoLabel" wrapText="true" styleClass="sazetak-sitno" maxWidth="380"/>
+                    <Label fx:id="infoLabel" wrapText="true" minHeight="-Infinity" styleClass="sazetak-sitno" maxWidth="380"/>
                 </VBox>
                 <VBox spacing="6" minWidth="260">
                     <Label text="KARTICA DUGOVANJA" styleClass="kartica-naslov"/>
                     <GridPane fx:id="karticaGrid" hgap="14" vgap="4"/>
                 </VBox>
             </HBox>
-            <Label fx:id="greskaLabel" wrapText="true" styleClass="greska"/>
+            <Label fx:id="greskaLabel" wrapText="true" minHeight="-Infinity" styleClass="greska"/>
         </VBox>
     </content>
     <buttonTypes>

@@ -24,19 +24,19 @@
                 <Label text="Nova soba *" GridPane.rowIndex="0"/>
                 <ComboBox fx:id="sobaPolje" maxWidth="Infinity" promptText="Izaberite sobu"
                           GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-                <Label fx:id="sobeNapomena" wrapText="true" styleClass="sazetak-sitno"
+                <Label fx:id="sobeNapomena" wrapText="true" minHeight="-Infinity" styleClass="sazetak-sitno"
                        GridPane.rowIndex="1" GridPane.columnIndex="1"/>
                 <Label text="Datum premještaja *" GridPane.rowIndex="2"/>
                 <DatePicker fx:id="datumPolje" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-                <Label fx:id="datumNapomena" wrapText="true" styleClass="sazetak-sitno"
+                <Label fx:id="datumNapomena" wrapText="true" minHeight="-Infinity" styleClass="sazetak-sitno"
                        GridPane.rowIndex="3" GridPane.columnIndex="1"/>
                 <Label text="Napomena" GridPane.rowIndex="4"/>
                 <TextArea fx:id="napomenaPolje" prefRowCount="2" wrapText="true"
                           GridPane.rowIndex="4" GridPane.columnIndex="1"/>
             </GridPane>
-            <Label wrapText="true" maxWidth="Infinity" styleClass="napomena-traka"
+            <Label wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="napomena-traka"
                    text="Stara soba se razduži s razlogom „premještaj“, a nova zaduži istog dana. Stari smještaj ostaje u historiji."/>
-            <Label fx:id="greskaLabel" wrapText="true" styleClass="greska"/>
+            <Label fx:id="greskaLabel" wrapText="true" minHeight="-Infinity" styleClass="greska"/>
         </VBox>
     </content>
     <buttonTypes>
