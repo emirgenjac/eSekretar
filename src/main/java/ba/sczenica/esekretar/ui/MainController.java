@@ -69,6 +69,8 @@ public class MainController {
     @FXML
     private Button navKorisnici;
     @FXML
+    private Button navHistorija;
+    @FXML
     private Button navPostavke;
     @FXML
     private Button btnOdjava;
@@ -165,6 +167,11 @@ public class MainController {
     }
 
     @FXML
+    private void onHistorija() {
+        prikazi("/view/historija-promjena.fxml", navHistorija);
+    }
+
+    @FXML
     private void onPostavke() {
         PostavkeController c = prikazi("/view/postavke.fxml", navPostavke);
         c.setOnSacuvano(this::osvjeziUstanovu);
@@ -255,7 +262,7 @@ public class MainController {
         }
         sadrzaj.getChildren().setAll(ekran);
         for (Button stavka : List.of(navStudenti, navListaCekanja, navSobe, navUplate, navIzvjestaji, navGodine,
-                navKorisnici, navBackup, navPostavke)) {
+                navKorisnici, navBackup, navHistorija, navPostavke)) {
             stavka.getStyleClass().remove("nav-aktivan");
         }
         nav.getStyleClass().add("nav-aktivan");

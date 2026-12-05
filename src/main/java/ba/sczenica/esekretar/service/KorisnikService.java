@@ -1,7 +1,9 @@
 package ba.sczenica.esekretar.service;
 
 import ba.sczenica.esekretar.dao.KorisnikDao;
+import ba.sczenica.esekretar.model.AkcijaAudita;
 import ba.sczenica.esekretar.model.Korisnik;
+import ba.sczenica.esekretar.model.PodrucjeAudita;
 import ba.sczenica.esekretar.util.PasswordUtil;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,11 +25,17 @@ public class KorisnikService {
     private final KorisnikDao korisnikDao;
     private final PasswordUtil lozinke;
     private final Session session;
+    private final Audit audit;
 
     public KorisnikService(KorisnikDao korisnikDao, PasswordUtil lozinke, Session session) {
+        this(korisnikDao, lozinke, session, Audit.NISTA);
+    }
+
+    public KorisnikService(KorisnikDao korisnikDao, PasswordUtil lozinke, Session session, Audit audit) {
         this.korisnikDao = Objects.requireNonNull(korisnikDao, "korisnikDao");
         this.lozinke = Objects.requireNonNull(lozinke, "lozinke");
         this.session = Objects.requireNonNull(session, "session");
+        this.audit = Objects.requireNonNull(audit, "audit");
     }
 
     public List<Korisnik> lista() {
@@ -88,10 +96,16 @@ public class KorisnikService {
             novi.setAktivan(aktivan);
             novi.setLozinkaHash(lozinke.hash(nova));
             novi.setMoraPromijenitiLozinku(true);
-            korisnikDao.insert(novi);
+            Long noviId = korisnikDao.insert(novi);
+            audit.zabiljezi(AkcijaAudita.DODAVANJE, PodrucjeAudita.KORISNIK, noviId,
+                    "Dodan korisnik " + adresa + " (" + ime + ")" + (aktivan ? "" : ", neaktivan"));
             return novi;
         }
 
+        Izmjene izmjene = new Izmjene()
+                .polje("e-mail", postojeci.getEmail(), adresa)
+                .polje("prikazno ime", postojeci.getPrikaznoIme(), ime)
+                .polje("aktivan", postojeci.isAktivan(), aktivan);
         postojeci.setEmail(adresa);
         postojeci.setPrikaznoIme(ime);
         postojeci.setAktivan(aktivan);
@@ -104,6 +118,11 @@ public class KorisnikService {
         }
         korisnikDao.updateNalog(postojeci);
         uskladiSesiju(postojeci);
+        if (!nova.isEmpty()) {
+            izmjene.dodaj("postavljena nova lozinka");
+        }
+        audit.zabiljezi(AkcijaAudita.IZMJENA, PodrucjeAudita.KORISNIK, postojeci.getId(),
+                izmjene.opis("Izmijenjen korisnik " + adresa));
         return postojeci;
     }
 
@@ -135,6 +154,8 @@ public class KorisnikService {
         cilj.setZakljucanDo(null);
         korisnikDao.updateNalog(cilj);
         uskladiSesiju(cilj);
+        audit.zabiljezi(AkcijaAudita.PROMJENA_LOZINKE, PodrucjeAudita.KORISNIK, cilj.getId(),
+                "Promijenjena lozinka " + cilj.getEmail());
     }
 
     private Korisnik nalogZaVlastituLozinku(String email, String trenutna) {

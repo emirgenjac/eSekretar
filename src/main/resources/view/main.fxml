@@ -44,6 +44,7 @@
             <Button fx:id="navGodine" text="Akad. godine / cijena" onAction="#onGodine"/>
             <Button fx:id="navKorisnici" text="Korisnici" onAction="#onKorisnici"/>
             <Button fx:id="navBackup" text="Backup" onAction="#onBackup"/>
+            <Button fx:id="navHistorija" text="Historija promjena" onAction="#onHistorija"/>
             <Button fx:id="navPostavke" text="Postavke" onAction="#onPostavke"/>
         </VBox>
     </left>
