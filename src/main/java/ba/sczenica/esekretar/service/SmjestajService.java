@@ -4,7 +4,9 @@ import ba.sczenica.esekretar.dao.AkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.SmjestajDao;
 import ba.sczenica.esekretar.dao.SobaDao;
 import ba.sczenica.esekretar.model.AkademskaGodina;
+import ba.sczenica.esekretar.model.AkcijaAudita;
 import ba.sczenica.esekretar.model.KandidatZaSmjestaj;
+import ba.sczenica.esekretar.model.PodrucjeAudita;
 import ba.sczenica.esekretar.model.Prijava;
 import ba.sczenica.esekretar.model.RazlogRazduzenja;
 import ba.sczenica.esekretar.model.Smjestaj;
@@ -47,15 +49,23 @@ public class SmjestajService {
     private final PrijavaService prijavaService;
     private final TransactionManager tx;
     private final Supplier<Long> trenutniKorisnik;
+    private final Audit audit;
 
     public SmjestajService(SmjestajDao smjestajDao, SobaDao sobaDao, AkademskaGodinaDao godinaDao,
                            PrijavaService prijavaService, TransactionManager tx, Supplier<Long> trenutniKorisnik) {
+        this(smjestajDao, sobaDao, godinaDao, prijavaService, tx, trenutniKorisnik, Audit.NISTA);
+    }
+
+    public SmjestajService(SmjestajDao smjestajDao, SobaDao sobaDao, AkademskaGodinaDao godinaDao,
+                           PrijavaService prijavaService, TransactionManager tx, Supplier<Long> trenutniKorisnik,
+                           Audit audit) {
         this.smjestajDao = Objects.requireNonNull(smjestajDao);
         this.sobaDao = Objects.requireNonNull(sobaDao);
         this.godinaDao = Objects.requireNonNull(godinaDao);
         this.prijavaService = Objects.requireNonNull(prijavaService);
         this.tx = Objects.requireNonNull(tx);
         this.trenutniKorisnik = Objects.requireNonNull(trenutniKorisnik);
+        this.audit = Objects.requireNonNull(audit);
     }
 
     /** Zaduženje po UML-u. */
@@ -96,6 +106,9 @@ public class SmjestajService {
                 prijavaService.promijeniStatus(prijavaId, StatusPrijave.PRIMLJEN,
                         "Zaduženje sobe " + soba.getBroj());
             }
+            audit.zabiljezi(AkcijaAudita.ZADUZENJE, PodrucjeAudita.SMJESTAJ, id,
+                    audit.studentPrijave(prijavaId) + ": soba " + soba.getBroj() + " od " + DATUM.format(datum)
+                            + (nap == null ? "" : " (" + nap + ")"));
             return id;
         });
     }
@@ -129,8 +142,12 @@ public class SmjestajService {
             Soba nova = s1.getId().equals(novaSobaId) ? s1 : s2;
             provjeriSobu(nova, prijavaId);
 
+            Soba staraSoba = s1.getId().equals(novaSobaId) ? s2 : s1;
             smjestajDao.razduzi(stari.getId(), datum, RazlogRazduzenja.PREMJESTAJ);
-            smjestajDao.insert(new Smjestaj(prijavaId, novaSobaId, datum, nap, trenutniKorisnik.get()));
+            Long noviId = smjestajDao.insert(new Smjestaj(prijavaId, novaSobaId, datum, nap, trenutniKorisnik.get()));
+            audit.zabiljezi(AkcijaAudita.PREMJESTAJ, PodrucjeAudita.SMJESTAJ, noviId,
+                    audit.studentPrijave(prijavaId) + ": soba " + staraSoba.getBroj() + " → " + nova.getBroj()
+                            + " od " + DATUM.format(datum) + (nap == null ? "" : " (" + nap + ")"));
         });
     }
 
@@ -158,6 +175,10 @@ public class SmjestajService {
             provjeriNijePrijeZaduzenja(datum, s, "razduženja");
             provjeriDatumUAg(datum, p, "razduženja");
             smjestajDao.razduzi(s.getId(), datum, razlog);
+            audit.zabiljezi(AkcijaAudita.RAZDUZENJE, PodrucjeAudita.SMJESTAJ, s.getId(),
+                    audit.studentPrijave(prijavaId) + ": soba " + brojSobe(s.getSobaId()) + ", "
+                            + DATUM.format(datum) + " (" + razlog.getNaziv() + ")"
+                            + (nap == null ? "" : ", " + nap));
             if (p.getStatus() == StatusPrijave.PRIMLJEN) {
                 String opis = "Razduženje (" + razlog.getNaziv() + ")";
                 prijavaService.promijeniStatus(prijavaId, StatusPrijave.ISELJEN,

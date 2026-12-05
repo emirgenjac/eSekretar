@@ -3,10 +3,12 @@ package ba.sczenica.esekretar.service;
 import ba.sczenica.esekretar.dao.AkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.UplataDao;
 import ba.sczenica.esekretar.model.AkademskaGodina;
+import ba.sczenica.esekretar.model.AkcijaAudita;
 import ba.sczenica.esekretar.model.Boravak;
 import ba.sczenica.esekretar.model.KarticaUplata;
 import ba.sczenica.esekretar.model.MjesecUplate;
 import ba.sczenica.esekretar.model.Mjeseci;
+import ba.sczenica.esekretar.model.PodrucjeAudita;
 import ba.sczenica.esekretar.model.SazetakDugovanja;
 import ba.sczenica.esekretar.model.StanjeMjeseca;
 import ba.sczenica.esekretar.model.Uplata;
@@ -56,10 +58,18 @@ public class UplataService {
     private final Supplier<Long> trenutniKorisnik;
     private final NotifikacijaObjava notifikacije;
     private final Clock sat;
+    private final Audit audit;
 
     public UplataService(UplataDao uplataDao, AkademskaGodinaDao godinaDao, CijenaService cijenaService,
                          PrijavaService prijavaService, TransactionManager tx, Supplier<Long> trenutniKorisnik,
                          NotifikacijaObjava notifikacije, Clock sat) {
+        this(uplataDao, godinaDao, cijenaService, prijavaService, tx, trenutniKorisnik, notifikacije, sat,
+                Audit.NISTA);
+    }
+
+    public UplataService(UplataDao uplataDao, AkademskaGodinaDao godinaDao, CijenaService cijenaService,
+                         PrijavaService prijavaService, TransactionManager tx, Supplier<Long> trenutniKorisnik,
+                         NotifikacijaObjava notifikacije, Clock sat, Audit audit) {
         this.uplataDao = Objects.requireNonNull(uplataDao);
         this.godinaDao = Objects.requireNonNull(godinaDao);
         this.cijenaService = Objects.requireNonNull(cijenaService);
@@ -68,6 +78,7 @@ public class UplataService {
         this.trenutniKorisnik = Objects.requireNonNull(trenutniKorisnik);
         this.notifikacije = Objects.requireNonNull(notifikacije);
         this.sat = Objects.requireNonNull(sat);
+        this.audit = Objects.requireNonNull(audit);
     }
 
     public LocalDate danas() {
@@ -180,7 +191,10 @@ public class UplataService {
                         + "izmijenite postojeću.");
             });
             u.setKorisnikId(trenutniKorisnik.get());
-            return uplataDao.insert(u);
+            Long novaId = uplataDao.insert(u);
+            audit.zabiljezi(AkcijaAudita.DODAVANJE, PodrucjeAudita.UPLATA, novaId,
+                    audit.studentPrijave(prijavaId) + ": " + opisUplate(u));
+            return novaId;
         });
         osvjeziObavijestTiho();
         return id;
@@ -202,6 +216,13 @@ public class UplataService {
             }
             izmjena.setKorisnikId(trenutniKorisnik.get());
             uplataDao.update(izmjena);
+            audit.zabiljezi(AkcijaAudita.IZMJENA, PodrucjeAudita.UPLATA, izmjena.getId(), new Izmjene()
+                    .polje("iznos", postojeca.getIznos(), izmjena.getIznos())
+                    .polje("datum", postojeca.getDatumUplate(), izmjena.getDatumUplate())
+                    .polje("priznanica", postojeca.getBrojPriznanice(), izmjena.getBrojPriznanice())
+                    .tekst("napomena", postojeca.getNapomena(), izmjena.getNapomena())
+                    .opis(audit.studentPrijave(postojeca.getPrijavaId()) + ": izmijenjena uplata za "
+                            + Mjeseci.rimski(postojeca.getMjesec())));
         });
         osvjeziObavijestTiho();
     }
@@ -209,11 +230,21 @@ public class UplataService {
     public void obrisi(Long uplataId) {
         Objects.requireNonNull(uplataId, "uplataId");
         tx.inTransaction(() -> {
-            uplataDao.findById(uplataId)
+            Uplata u = uplataDao.findById(uplataId)
                     .orElseThrow(() -> new PoslovnoPraviloException("Uplata više ne postoji u bazi."));
+            String student = audit.studentPrijave(u.getPrijavaId());
             uplataDao.delete(uplataId);
+            audit.zabiljezi(AkcijaAudita.BRISANJE, PodrucjeAudita.UPLATA, uplataId,
+                    student + ": obrisana " + opisUplate(u));
         });
         osvjeziObavijestTiho();
+    }
+
+    /** "uplata za XI, 165,00 KM, 05.11.2026., priznanica PR-1" za historiju promjena. */
+    private static String opisUplate(Uplata u) {
+        return "uplata za " + Mjeseci.rimski(u.getMjesec()) + ", " + Izmjene.prikaz(u.getIznos()) + " KM, "
+                + DATUM.format(u.getDatumUplate())
+                + (u.getBrojPriznanice() == null ? "" : ", priznanica " + u.getBrojPriznanice());
     }
 
     // --- FR-18 ---

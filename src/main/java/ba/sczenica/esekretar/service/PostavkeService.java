@@ -2,6 +2,8 @@ package ba.sczenica.esekretar.service;
 
 import ba.sczenica.esekretar.dao.KorisnikDao;
 import ba.sczenica.esekretar.dao.PostavkeDao;
+import ba.sczenica.esekretar.model.AkcijaAudita;
+import ba.sczenica.esekretar.model.PodrucjeAudita;
 import ba.sczenica.esekretar.model.Tema;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -28,11 +30,17 @@ public class PostavkeService implements BackupPostavke {
     private final PostavkeDao postavkeDao;
     private final KorisnikDao korisnikDao;
     private final Session session;
+    private final Audit audit;
 
     public PostavkeService(PostavkeDao postavkeDao, KorisnikDao korisnikDao, Session session) {
+        this(postavkeDao, korisnikDao, session, Audit.NISTA);
+    }
+
+    public PostavkeService(PostavkeDao postavkeDao, KorisnikDao korisnikDao, Session session, Audit audit) {
         this.postavkeDao = Objects.requireNonNull(postavkeDao, "postavkeDao");
         this.korisnikDao = Objects.requireNonNull(korisnikDao, "korisnikDao");
         this.session = Objects.requireNonNull(session, "session");
+        this.audit = Objects.requireNonNull(audit, "audit");
     }
 
     public String nazivUstanove() {
@@ -70,12 +78,23 @@ public class PostavkeService implements BackupPostavke {
         if (!greske.isEmpty()) {
             throw new ValidacijaException(greske);
         }
+        PostavkeEkran stare = ucitaj();
         upisi(USTANOVA_NAZIV, cistiNaziv);
         upisi(USTANOVA_ADRESA, cistaAdresa);
         upisi(MYSQLDUMP, cistiDump);
         upisi(FOLDER, cistiFolder);
         upisi(INTERVAL, Integer.toString(dani));
         upisi(UPOZORENJE, Integer.toString(upozorenjeDana));
+        Izmjene izmjene = new Izmjene()
+                .polje("naziv ustanove", stare.naziv(), cistiNaziv)
+                .polje("adresa", stare.adresa(), cistaAdresa)
+                .polje("mysqldump", stare.mysqldump(), cistiDump)
+                .polje("folder backupa", stare.folder(), cistiFolder)
+                .polje("interval backupa (dana)", stare.intervalDana(), dani)
+                .polje("upozorenje za backup (dana)", stare.upozorenjeDana(), upozorenjeDana);
+        if (!izmjene.prazno()) {
+            audit.zabiljezi(AkcijaAudita.IZMJENA, PodrucjeAudita.POSTAVKE, null, izmjene.opis("Izmijenjene postavke"));
+        }
     }
 
     /** Tema prijavljenog korisnika. Bez sesije ostaje svijetla. */

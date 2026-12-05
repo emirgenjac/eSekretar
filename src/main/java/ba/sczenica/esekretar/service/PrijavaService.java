@@ -2,6 +2,8 @@ package ba.sczenica.esekretar.service;
 
 import ba.sczenica.esekretar.dao.PrijavaDao;
 import ba.sczenica.esekretar.dao.PrijavaStatusHistorijaDao;
+import ba.sczenica.esekretar.model.AkcijaAudita;
+import ba.sczenica.esekretar.model.PodrucjeAudita;
 import ba.sczenica.esekretar.model.Prijava;
 import ba.sczenica.esekretar.model.PrijavaStatusHistorija;
 import ba.sczenica.esekretar.model.StatusPrijave;
@@ -29,17 +31,34 @@ public class PrijavaService {
     private final PrijavaStatusHistorijaDao historijaDao;
     private final TransactionManager tx;
     private final Supplier<Long> trenutniKorisnik;
+    private final Audit audit;
 
     public PrijavaService(PrijavaDao prijavaDao, PrijavaStatusHistorijaDao historijaDao, TransactionManager tx,
                           Supplier<Long> trenutniKorisnik) {
+        this(prijavaDao, historijaDao, tx, trenutniKorisnik, Audit.NISTA);
+    }
+
+    public PrijavaService(PrijavaDao prijavaDao, PrijavaStatusHistorijaDao historijaDao, TransactionManager tx,
+                          Supplier<Long> trenutniKorisnik, Audit audit) {
         this.prijavaDao = Objects.requireNonNull(prijavaDao);
         this.historijaDao = Objects.requireNonNull(historijaDao);
         this.tx = Objects.requireNonNull(tx);
         this.trenutniKorisnik = Objects.requireNonNull(trenutniKorisnik);
+        this.audit = Objects.requireNonNull(audit);
     }
 
     /** Nova prijava je uvijek PRIJAVLJEN; jedna prijava po studentu u AG; ugovor jedinstven u AG. */
     public Long kreiraj(Prijava p) {
+        return kreiraj(p, NAPOMENA_UNOS);
+    }
+
+    /** Prenos u novu AG (M-04): ista pravila kao unos, u historiji piše odakle je prijava prenesena. */
+    Long kreirajPrenosom(Prijava p, String napomenaHistorije) {
+        Objects.requireNonNull(p.getPrethodnaPrijavaId(), "prethodnaPrijavaId");
+        return kreiraj(p, napomenaHistorije);
+    }
+
+    private Long kreiraj(Prijava p, String napomenaHistorije) {
         Objects.requireNonNull(p.getStudentId(), "studentId");
         Objects.requireNonNull(p.getAkademskaGodinaId(), "akademskaGodinaId");
         pripremi(p);
@@ -50,8 +69,12 @@ public class PrijavaService {
             provjeriUgovor(p);
             p.setStatus(StatusPrijave.PRIJAVLJEN);
             Long id = prijavaDao.insert(p);
-            historijaDao.insert(new PrijavaStatusHistorija(id, null, StatusPrijave.PRIJAVLJEN, NAPOMENA_UNOS,
+            historijaDao.insert(new PrijavaStatusHistorija(id, null, StatusPrijave.PRIJAVLJEN, napomenaHistorije,
                     trenutniKorisnik.get()));
+            audit.zabiljezi(AkcijaAudita.DODAVANJE, PodrucjeAudita.PRIJAVA, id,
+                    (NAPOMENA_UNOS.equals(napomenaHistorije) ? "Nova prijava: " : napomenaHistorije + ": ")
+                            + audit.studentPrijave(id)
+                            + (p.getBrojUgovora() == null ? "" : ", ugovor " + p.getBrojUgovora()));
             return id;
         });
     }
@@ -65,6 +88,8 @@ public class PrijavaService {
             p.setAkademskaGodinaId(postojeca.getAkademskaGodinaId());
             provjeriUgovor(p);
             prijavaDao.update(p);
+            audit.zabiljezi(AkcijaAudita.IZMJENA, PodrucjeAudita.PRIJAVA, p.getId(),
+                    izmjene(postojeca, p).opis("Izmijenjena prijava: " + audit.studentPrijave(p.getId())));
         });
     }
 
@@ -81,8 +106,10 @@ public class PrijavaService {
                 throw new NedozvoljenPrelazStatusaException(stari, novi);
             }
             prijavaDao.updateStatus(prijavaId, novi);
-            historijaDao.insert(new PrijavaStatusHistorija(prijavaId, stari, novi,
-                    StudentService.prazanUNull(napomena), trenutniKorisnik.get()));
+            String nap = StudentService.prazanUNull(napomena);
+            historijaDao.insert(new PrijavaStatusHistorija(prijavaId, stari, novi, nap, trenutniKorisnik.get()));
+            audit.zabiljezi(AkcijaAudita.PROMJENA_STATUSA, PodrucjeAudita.PRIJAVA, prijavaId,
+                    audit.studentPrijave(prijavaId) + ": " + stari + " → " + novi + (nap == null ? "" : " (" + nap + ")"));
         });
     }
 
@@ -136,9 +163,28 @@ public class PrijavaService {
             throw new ValidacijaException(Map.of("bodovi", "Bodovi moraju biti između 0 i 9999,99."));
         }
         tx.inTransaction(() -> {
-            getPrijava(prijavaId);
-            prijavaDao.updateBodovi(prijavaId, bodovi == null ? null : bodovi.setScale(2, RoundingMode.HALF_UP));
+            Prijava p = getPrijava(prijavaId);
+            BigDecimal novi = bodovi == null ? null : bodovi.setScale(2, RoundingMode.HALF_UP);
+            prijavaDao.updateBodovi(prijavaId, novi);
+            audit.zabiljezi(AkcijaAudita.IZMJENA, PodrucjeAudita.PRIJAVA, prijavaId,
+                    new Izmjene().polje("bodovi", p.getBodovi(), novi)
+                            .opis("Izmijenjeni bodovi: " + audit.studentPrijave(prijavaId)));
         });
+    }
+
+    static Izmjene izmjene(Prijava stara, Prijava nova) {
+        return new Izmjene()
+                .polje("fakultet", stara.getFakultet(), nova.getFakultet())
+                .polje("godina/ciklus", stara.getGodinaStudijaCiklus(), nova.getGodinaStudijaCiklus())
+                .polje("trajanje studija", stara.getTrajanjeStudija(), nova.getTrajanjeStudija())
+                .polje("godina upisa", stara.getGodinaUpisa(), nova.getGodinaUpisa())
+                .polje("datum prijave", stara.getDatumPrijave(), nova.getDatumPrijave())
+                .polje("ugovor", stara.getBrojUgovora(), nova.getBrojUgovora())
+                .polje("kartica", stara.getBrojKartice(), nova.getBrojKartice())
+                .polje("ljekarsko uvjerenje", stara.isLjekarskoUvjerenje(), nova.isLjekarskoUvjerenje())
+                .polje("fakultetsko uvjerenje", stara.isFakultetskoUvjerenje(), nova.isFakultetskoUvjerenje())
+                .polje("bodovi", stara.getBodovi(), nova.getBodovi())
+                .tekst("napomena", stara.getNapomena(), nova.getNapomena());
     }
 
     /** Bodovi kao na ekranu: dvije decimale, decimalni zarez (41,50). */

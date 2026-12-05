@@ -37,6 +37,9 @@ class PostavkeServiceTest {
 
     @Test
     void cuvaPostavkeKojeBackupCita() {
+        // Z-03: sacuvaj prvo čita stare vrijednosti za historiju promjena.
+        org.mockito.Mockito.lenient().when(postavkeDao.vrijednost(org.mockito.ArgumentMatchers.anyString()))
+                .thenReturn(null);
         when(postavkeDao.sacuvaj(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any())).thenReturn(1);
         when(postavkeDao.vrijednost(PostavkeService.MYSQLDUMP)).thenReturn("C:/mysql/mysqldump.exe");
         when(postavkeDao.vrijednost(PostavkeService.INTERVAL)).thenReturn("14");

@@ -6,11 +6,13 @@ import ba.sczenica.esekretar.dao.SmjestajDao;
 import ba.sczenica.esekretar.dao.SobaDao;
 import ba.sczenica.esekretar.dao.impl.BackupZapisDaoImpl;
 import ba.sczenica.esekretar.dao.impl.JdbcAkademskaGodinaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcAuditDao;
 import ba.sczenica.esekretar.dao.impl.JdbcCijenaSmjestajaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcFotografijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcIzvjestajDao;
 import ba.sczenica.esekretar.dao.impl.JdbcKorisnikDao;
 import ba.sczenica.esekretar.dao.impl.JdbcListaCekanjaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcPrenosDao;
 import ba.sczenica.esekretar.dao.impl.JdbcNotifikacijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPostavkeDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPrijavaDao;
@@ -22,6 +24,7 @@ import ba.sczenica.esekretar.dao.impl.JdbcStudentDao;
 import ba.sczenica.esekretar.dao.impl.JdbcStudentPregledDao;
 import ba.sczenica.esekretar.dao.impl.JdbcUplataDao;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
+import ba.sczenica.esekretar.service.AuditService;
 import ba.sczenica.esekretar.service.AuthService;
 import ba.sczenica.esekretar.service.AutomatskiBackup;
 import ba.sczenica.esekretar.service.BackupNotifikacijaPravilo;
@@ -30,6 +33,7 @@ import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.IzvjestajService;
 import ba.sczenica.esekretar.service.KorisnikService;
 import ba.sczenica.esekretar.service.ListaCekanjaService;
+import ba.sczenica.esekretar.service.PrenosService;
 import ba.sczenica.esekretar.service.NotifikacijaService;
 import ba.sczenica.esekretar.service.PodaciKonekcije;
 import ba.sczenica.esekretar.service.PostavkeService;
@@ -75,6 +79,7 @@ public final class AppContext implements AutoCloseable {
     private SobaService sobaService;
     private SmjestajService smjestajService;
     private ListaCekanjaService listaCekanjaService;
+    private PrenosService prenosService;
     private UplataService uplataService;
     private BackupService backupService;
     private AutomatskiBackup automatskiBackup;
@@ -84,6 +89,7 @@ public final class AppContext implements AutoCloseable {
     private KorisnikService korisnikService;
     private PostavkeService postavkeService;
     private NotifikacijaService notifikacijaService;
+    private AuditService auditService;
 
     public AppContext(AppConfig config, Database database) {
         this.config = Objects.requireNonNull(config, "config");
@@ -113,7 +119,8 @@ public final class AppContext implements AutoCloseable {
 
     public synchronized CijenaService cijenaService() {
         if (cijenaService == null) {
-            cijenaService = new CijenaService(cijenaSmjestajaDao(), akademskaGodinaDao(), this::trenutniKorisnikId);
+            cijenaService = new CijenaService(cijenaSmjestajaDao(), akademskaGodinaDao(), this::trenutniKorisnikId,
+                    Clock.systemDefaultZone(), auditService());
         }
         return cijenaService;
     }
@@ -121,7 +128,8 @@ public final class AppContext implements AutoCloseable {
     public synchronized AkademskaGodinaService akademskaGodinaService() {
         if (akademskaGodinaService == null) {
             akademskaGodinaService = new AkademskaGodinaService(
-                    akademskaGodinaDao(), cijenaSmjestajaDao(), cijenaService(), transactionManager);
+                    akademskaGodinaDao(), cijenaSmjestajaDao(), cijenaService(), transactionManager,
+                    Clock.systemDefaultZone(), auditService());
         }
         return akademskaGodinaService;
     }
@@ -132,7 +140,7 @@ public final class AppContext implements AutoCloseable {
         if (studentService == null) {
             studentService = new StudentService(new JdbcStudentDao(transactionManager),
                     new JdbcStudentPregledDao(transactionManager), new JdbcFotografijaDao(transactionManager),
-                    new JdbcSifarnikDao(transactionManager), transactionManager);
+                    new JdbcSifarnikDao(transactionManager), transactionManager, auditService());
         }
         return studentService;
     }
@@ -141,7 +149,7 @@ public final class AppContext implements AutoCloseable {
         if (prijavaService == null) {
             prijavaService = new PrijavaService(new JdbcPrijavaDao(transactionManager),
                     new JdbcPrijavaStatusHistorijaDao(transactionManager), transactionManager,
-                    this::trenutniKorisnikId);
+                    this::trenutniKorisnikId, auditService());
         }
         return prijavaService;
     }
@@ -157,7 +165,7 @@ public final class AppContext implements AutoCloseable {
 
     public synchronized SobaService sobaService() {
         if (sobaService == null) {
-            sobaService = new SobaService(sobaDao(), transactionManager);
+            sobaService = new SobaService(sobaDao(), transactionManager, auditService());
         }
         return sobaService;
     }
@@ -168,7 +176,7 @@ public final class AppContext implements AutoCloseable {
         if (smjestajService == null) {
             SmjestajDao smjestajDao = new JdbcSmjestajDao(transactionManager);
             smjestajService = new SmjestajService(smjestajDao, sobaDao(), akademskaGodinaDao(), prijavaService(),
-                    transactionManager, this::trenutniKorisnikId);
+                    transactionManager, this::trenutniKorisnikId, auditService());
         }
         return smjestajService;
     }
@@ -183,13 +191,23 @@ public final class AppContext implements AutoCloseable {
         return listaCekanjaService;
     }
 
+    // --- M-04 prenos u novu AG ---
+
+    public synchronized PrenosService prenosService() {
+        if (prenosService == null) {
+            prenosService = new PrenosService(new JdbcPrenosDao(transactionManager), akademskaGodinaDao(),
+                    prijavaService(), uplataService(), transactionManager);
+        }
+        return prenosService;
+    }
+
     // --- N-04 uplate ---
 
     public synchronized UplataService uplataService() {
         if (uplataService == null) {
             uplataService = new UplataService(new JdbcUplataDao(transactionManager), akademskaGodinaDao(),
                     cijenaService(), prijavaService(), transactionManager, this::trenutniKorisnikId,
-                    notifikacijaService(), Clock.systemDefaultZone());
+                    notifikacijaService(), Clock.systemDefaultZone(), auditService());
         }
         return uplataService;
     }
@@ -211,7 +229,7 @@ public final class AppContext implements AutoCloseable {
             backupService = new BackupService(postavkeService(),
                     PodaciKonekcije.izJdbcUrl(config.dbUrl(), config.dbUser(), config.dbPassword()),
                     new SistemskiProcessRunner(), new BackupZapisDaoImpl(database.dataSource()),
-                    this::trenutniKorisnikId, Clock.systemDefaultZone());
+                    this::trenutniKorisnikId, Clock.systemDefaultZone(), auditService());
         }
         return backupService;
     }
@@ -234,7 +252,7 @@ public final class AppContext implements AutoCloseable {
     public synchronized PostavkeService postavkeService() {
         if (postavkeService == null) {
             postavkeService = new PostavkeService(new JdbcPostavkeDao(transactionManager),
-                    new JdbcKorisnikDao(transactionManager), session);
+                    new JdbcKorisnikDao(transactionManager), session, auditService());
         }
         return postavkeService;
     }
@@ -248,7 +266,8 @@ public final class AppContext implements AutoCloseable {
 
     public synchronized KorisnikService korisnikService() {
         if (korisnikService == null) {
-            korisnikService = new KorisnikService(new JdbcKorisnikDao(transactionManager), new PasswordUtil(), session);
+            korisnikService = new KorisnikService(new JdbcKorisnikDao(transactionManager), new PasswordUtil(), session,
+                    auditService());
         }
         return korisnikService;
     }
@@ -256,9 +275,18 @@ public final class AppContext implements AutoCloseable {
     public synchronized AuthService authService() {
         if (authService == null) {
             authService = new AuthService(new JdbcKorisnikDao(transactionManager), akademskaGodinaDao(),
-                    new PasswordUtil(), session);
+                    new PasswordUtil(), session, Clock.systemDefaultZone(), auditService());
         }
         return authService;
+    }
+
+    // --- Z-03 historija promjena (audit log) ---
+
+    public synchronized AuditService auditService() {
+        if (auditService == null) {
+            auditService = new AuditService(new JdbcAuditDao(transactionManager), this::trenutniKorisnikId);
+        }
+        return auditService;
     }
 
     /** Id prijavljenog korisnika. Dok je prijava isključena, sesija je prazna i ovo je null. */

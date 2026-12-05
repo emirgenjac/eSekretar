@@ -1,6 +1,8 @@
 package ba.sczenica.esekretar.service;
 
 import ba.sczenica.esekretar.dao.SobaDao;
+import ba.sczenica.esekretar.model.AkcijaAudita;
+import ba.sczenica.esekretar.model.PodrucjeAudita;
 import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.Soba;
 import ba.sczenica.esekretar.model.SobaFilter;
@@ -38,10 +40,16 @@ public class SobaService {
 
     private final SobaDao sobaDao;
     private final TransactionManager tx;
+    private final Audit audit;
 
     public SobaService(SobaDao sobaDao, TransactionManager tx) {
+        this(sobaDao, tx, Audit.NISTA);
+    }
+
+    public SobaService(SobaDao sobaDao, TransactionManager tx, Audit audit) {
         this.sobaDao = sobaDao;
         this.tx = tx;
+        this.audit = Objects.requireNonNull(audit);
     }
 
     public Long kreiraj(Soba s) {
@@ -49,7 +57,10 @@ public class SobaService {
         validiraj(nova);
         return tx.inTransaction(() -> {
             provjeriJedinstvenBroj(nova.getBroj(), null);
-            return sobaDao.insert(nova);
+            Long id = sobaDao.insert(nova);
+            audit.zabiljezi(AkcijaAudita.DODAVANJE, PodrucjeAudita.SOBA, id, "Dodana soba " + nova.getBroj()
+                    + " (" + nova.getTip() + ", " + nova.getKapacitet() + " mjesta, sprat " + nova.getSprat() + ")");
+            return id;
         });
     }
 
@@ -77,6 +88,14 @@ public class SobaService {
                 }
             }
             sobaDao.update(izmjena);
+            audit.zabiljezi(AkcijaAudita.IZMJENA, PodrucjeAudita.SOBA, izmjena.getId(), new Izmjene()
+                    .polje("broj", stara.getBroj(), izmjena.getBroj())
+                    .polje("sprat", stara.getSprat(), izmjena.getSprat())
+                    .polje("kapacitet", stara.getKapacitet(), izmjena.getKapacitet())
+                    .polje("tip", stara.getTip(), izmjena.getTip())
+                    .polje("status", stara.getStatus(), izmjena.getStatus())
+                    .tekst("napomena", stara.getNapomena(), izmjena.getNapomena())
+                    .opis("Izmijenjena soba " + izmjena.getBroj()));
         });
     }
 
@@ -92,6 +111,7 @@ public class SobaService {
                         + "obrisati. Umjesto toga postavite status \"van upotrebe\".");
             }
             sobaDao.delete(sobaId);
+            audit.zabiljezi(AkcijaAudita.BRISANJE, PodrucjeAudita.SOBA, sobaId, "Obrisana soba " + s.getBroj());
         });
     }
 

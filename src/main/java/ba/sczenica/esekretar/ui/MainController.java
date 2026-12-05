@@ -7,6 +7,7 @@ import ba.sczenica.esekretar.controller.GlobalnaPretraga;
 import ba.sczenica.esekretar.controller.IzvjestajiController;
 import ba.sczenica.esekretar.controller.ListaCekanjaController;
 import ba.sczenica.esekretar.controller.PostavkeController;
+import ba.sczenica.esekretar.controller.PrenosController;
 import ba.sczenica.esekretar.controller.SobaDetaljiController;
 import ba.sczenica.esekretar.controller.SobeController;
 import ba.sczenica.esekretar.controller.StudentFormaController;
@@ -63,11 +64,15 @@ public class MainController {
     @FXML
     private Button navUplate;
     @FXML
+    private Button navPrenos;
+    @FXML
     private Button navIzvjestaji;
     @FXML
     private Button navBackup;
     @FXML
     private Button navKorisnici;
+    @FXML
+    private Button navHistorija;
     @FXML
     private Button navPostavke;
     @FXML
@@ -141,6 +146,12 @@ public class MainController {
     }
 
     @FXML
+    private void onPrenos() {
+        PrenosController c = prikazi("/view/prenos.fxml", navPrenos);
+        c.setNaGodine(this::onGodine);
+    }
+
+    @FXML
     private void onIzvjestaji() {
         IzvjestajiController c = prikazi("/view/izvjestaji.fxml", navIzvjestaji);
         c.setNaOtvoriStudenta(this::prikaziStudenta);
@@ -162,6 +173,11 @@ public class MainController {
     @FXML
     private void onKorisnici() {
         prikazi("/view/korisnici.fxml", navKorisnici);
+    }
+
+    @FXML
+    private void onHistorija() {
+        prikazi("/view/historija-promjena.fxml", navHistorija);
     }
 
     @FXML
@@ -254,8 +270,8 @@ public class MainController {
             throw new UncheckedIOException("Ne mogu učitati ekran " + fxml, e);
         }
         sadrzaj.getChildren().setAll(ekran);
-        for (Button stavka : List.of(navStudenti, navListaCekanja, navSobe, navUplate, navIzvjestaji, navGodine,
-                navKorisnici, navBackup, navPostavke)) {
+        for (Button stavka : List.of(navStudenti, navListaCekanja, navSobe, navUplate, navPrenos, navIzvjestaji,
+                navGodine, navKorisnici, navBackup, navHistorija, navPostavke)) {
             stavka.getStyleClass().remove("nav-aktivan");
         }
         nav.getStyleClass().add("nav-aktivan");

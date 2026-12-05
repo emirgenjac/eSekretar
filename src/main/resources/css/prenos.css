@@ -1,0 +1,27 @@
+/* M-04 Prenos u novu AG (D05-07, D05-08). */
+.pr-koraci { -fx-spacing: 0; }
+.pr-korak {
+    -fx-padding: 6 16 6 16;
+    -fx-background-color: #f1f5f9;
+    -fx-text-fill: #64748b;
+    -fx-border-color: #e2e8f0;
+}
+.pr-korak-aktivan { -fx-background-color: #0f172a; -fx-text-fill: white; -fx-border-color: #0f172a; }
+.pr-korak-gotov { -fx-background-color: #dcfce7; -fx-text-fill: #166534; -fx-border-color: #86efac; }
+
+.pr-panel {
+    -fx-background-color: white;
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 18;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.12), 14, 0, 0, 3);
+}
+.pr-vazno { -fx-font-weight: bold; }
+.pr-veliko { -fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #166534; }
+
+.pr-oznake { -fx-spacing: 6; -fx-alignment: CENTER-LEFT; }
+.pr-oznaka-zavrsna { -fx-background-color: #fffbeb; -fx-text-fill: #92400e; -fx-border-color: #fcd34d; }
+.pr-oznaka-dug { -fx-background-color: #fef2f2; -fx-text-fill: #991b1b; -fx-border-color: #fca5a5; }
+.pr-oznaka-ima { -fx-background-color: #f1f5f9; -fx-text-fill: #475569; -fx-border-color: #cbd5e1; }
+.pr-onemogucen .label { -fx-text-fill: #94a3b8; }
