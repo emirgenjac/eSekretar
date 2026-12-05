@@ -815,9 +815,21 @@ Napomene uz N-05 (ESK-36):
 - [ ] Forsirana promjena lozinke nakon prijave s privremenom
 - [ ] Unit/smoke test gdje je moguce (mock mail)
 
-#### Z-03 Could Audit (Emir)
+#### Z-03 Could Audit (Adnan)
 
-- [ ] AuditService + ekran historije (ADMIN)
+**ESK-40.**
+
+- [x] Migracija `V5__audit_log.sql` (tabela `audit_log`, redovi se samo dodaju)
+- [x] AuditService + ekran "Historija promjena" (meni; nema uloga, vidi ga svaki prijavljeni korisnik po SRS §2.2)
+- [x] Bilježenje u servisima + AuditIT
+
+Napomene uz Z-03 (ESK-40):
+- Servis dobija `Audit` kroz konstruktor (AppContext daje `auditService()`) i poslije promjene zove `audit.zabiljezi(akcija, podrucje, id, opis)` u istoj transakciji, pa poništena promjena ne ostavlja trag. Stari konstruktori koriste `Audit.NISTA`, pa postojeći testovi rade bez izmjena.
+- Bilježi se: studenti (i fotografija), prijave (status, bodovi, izmjene), smještaj (zaduženje, premještaj, razduženje), uplate, sobe, akademske godine i cijena, korisnici i lozinke, prijava/odjava i neuspjele prijave, postavke, ručni backup i vraćanje backupa. Automatski backup i promjena teme se ne bilježe.
+- Izmjena upisuje samo polja koja su se promijenila ("telefon: (prazno) → 061 123 456"), napomene samo kao "napomena izmijenjena". Lozinke se nikad ne upisuju.
+- Greška pri upisu u historiju ne ruši posao (Could), samo ide u log aplikacije.
+- Ekran: filter od/do, područje, korisnik, tekst u opisu; najnovije prvo, najviše 1000 redova.
+- Vraćanje backupa vraća i historiju iz tog backupa; poslije toga se upiše red "Baza vraćena iz ...". Nova funkcija = novi `PodrucjeAudita`/`AkcijaAudita` po potrebi i poziv `audit.zabiljezi(...)` u servisu.
 
 #### Z-04 Could PDF kartica (Emin)
 

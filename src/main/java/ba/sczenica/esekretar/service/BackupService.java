@@ -1,7 +1,9 @@
 package ba.sczenica.esekretar.service;
 
 import ba.sczenica.esekretar.dao.BackupZapisDao;
+import ba.sczenica.esekretar.model.AkcijaAudita;
 import ba.sczenica.esekretar.model.BackupFajl;
+import ba.sczenica.esekretar.model.PodrucjeAudita;
 import ba.sczenica.esekretar.model.TipBackupZapisa;
 import ba.sczenica.esekretar.model.VrstaBackupa;
 import ba.sczenica.esekretar.util.MysqlOpcijeFajl;
@@ -57,12 +59,19 @@ public class BackupService {
     private final BackupZapisDao zapisi;
     private final Supplier<Long> trenutniKorisnik;
     private final ReentrantLock zakljucavanje = new ReentrantLock();
+    private final Audit audit;
 
     /**
      * @param trenutniKorisnik id prijavljenog korisnika iz sesije (E-03), ili {@code null} kad niko nije prijavljen
      */
     public BackupService(BackupPostavke postavke, PodaciKonekcije konekcija, ProcessRunner procesi,
                          BackupZapisDao zapisi, Supplier<Long> trenutniKorisnik, Clock sat) {
+        this(postavke, konekcija, procesi, zapisi, trenutniKorisnik, sat, Audit.NISTA);
+    }
+
+    public BackupService(BackupPostavke postavke, PodaciKonekcije konekcija, ProcessRunner procesi,
+                         BackupZapisDao zapisi, Supplier<Long> trenutniKorisnik, Clock sat, Audit audit) {
+        this.audit = Objects.requireNonNull(audit, "audit");
         this.postavke = Objects.requireNonNull(postavke, "postavke");
         this.konekcija = Objects.requireNonNull(konekcija, "konekcija");
         this.procesi = Objects.requireNonNull(procesi, "procesi");
@@ -78,6 +87,11 @@ public class BackupService {
         try {
             BackupFajl b = napraviBackupBezZakljucavanja(vrsta);
             zabiljezi(TipBackupZapisa.za(vrsta), b.putanja(), b.velicina(), true, vrsta.opis(), vrsta);
+            if (vrsta != VrstaBackupa.AUTOMATSKI) {
+                // Automatski backup se ne bilježi u historiju promjena; vidi se u listi backupa.
+                audit.zabiljezi(AkcijaAudita.BACKUP, PodrucjeAudita.BACKUP, null,
+                        "Napravljen backup " + b.imeFajla() + " (" + vrsta.opis() + ")");
+            }
             return b;
         } catch (BackupException e) {
             zabiljezi(TipBackupZapisa.za(vrsta), postavke.backupFolder(), null, false, e.getMessage(), vrsta);
@@ -123,6 +137,10 @@ public class BackupService {
             // Upis ide poslije vraćanja, inače bi ga restore obrisao.
             zabiljezi(TipBackupZapisa.RESTORE, backup.putanja(), backup.velicina(), true,
                     "Sigurnosni backup prije vraćanja: " + sigurnosni.imeFajla(), null);
+            // Historija promjena je sada ona iz backupa; ovaj red kaže odakle je vraćena.
+            audit.zabiljezi(AkcijaAudita.RESTORE, PodrucjeAudita.BACKUP, null,
+                    "Baza vraćena iz " + backup.imeFajla() + "; sigurnosni backup prije vraćanja: "
+                            + sigurnosni.imeFajla());
             LOG.log(System.Logger.Level.INFO, "Baza vraćena iz {0}", backup.imeFajla());
             return sigurnosni;
         } finally {

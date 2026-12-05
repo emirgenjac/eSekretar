@@ -216,7 +216,7 @@ erDiagram
 | `upit_sablon` | Sačuvani custom upiti (JSON) | FR-16 |
 | `backup_zapis` | Historija backup/restore; datum posljednjeg backupa | FR-19, FR-18 |
 
-Audit log (FR-22, Could) nije u V1; dodaje se novom migracijom ako Z-03 krene.
+Audit log (FR-22, Could) nije u V1; dodan je migracijom `V5__audit_log.sql` (Z-03, ESK-40): `audit_log` (vrijeme, `korisnik_id` FK `ON DELETE SET NULL`, akcija, područje, `entitet_id`, opis).
 
 ---
 

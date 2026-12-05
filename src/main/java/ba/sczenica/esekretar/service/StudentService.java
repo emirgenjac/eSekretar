@@ -5,9 +5,11 @@ import ba.sczenica.esekretar.dao.SifarnikDao;
 import ba.sczenica.esekretar.dao.StudentDao;
 import ba.sczenica.esekretar.dao.StudentFilter;
 import ba.sczenica.esekretar.dao.StudentPregledDao;
+import ba.sczenica.esekretar.model.AkcijaAudita;
 import ba.sczenica.esekretar.model.Fakultet;
 import ba.sczenica.esekretar.model.Fotografija;
 import ba.sczenica.esekretar.model.Kanton;
+import ba.sczenica.esekretar.model.PodrucjeAudita;
 import ba.sczenica.esekretar.model.Student;
 import ba.sczenica.esekretar.model.StudentPregledRed;
 import ba.sczenica.esekretar.model.TelefonRoditelja;
@@ -22,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 /**
@@ -45,14 +48,21 @@ public class StudentService {
     private final FotografijaDao fotografijaDao;
     private final SifarnikDao sifarnikDao;
     private final TransactionManager tx;
+    private final Audit audit;
 
     public StudentService(StudentDao studentDao, StudentPregledDao pregledDao, FotografijaDao fotografijaDao,
                           SifarnikDao sifarnikDao, TransactionManager tx) {
+        this(studentDao, pregledDao, fotografijaDao, sifarnikDao, tx, Audit.NISTA);
+    }
+
+    public StudentService(StudentDao studentDao, StudentPregledDao pregledDao, FotografijaDao fotografijaDao,
+                          SifarnikDao sifarnikDao, TransactionManager tx, Audit audit) {
         this.studentDao = Objects.requireNonNull(studentDao);
         this.pregledDao = Objects.requireNonNull(pregledDao);
         this.fotografijaDao = Objects.requireNonNull(fotografijaDao);
         this.sifarnikDao = Objects.requireNonNull(sifarnikDao);
         this.tx = Objects.requireNonNull(tx);
+        this.audit = Objects.requireNonNull(audit);
     }
 
     // --- unos i izmjena ---
@@ -63,6 +73,8 @@ public class StudentService {
         return tx.inTransaction(() -> {
             Long id = studentDao.insert(s);
             studentDao.snimiTelefoneRoditelja(id, s.getTelefoniRoditelja());
+            audit.zabiljezi(AkcijaAudita.DODAVANJE, PodrucjeAudita.STUDENT, id,
+                    "Dodan student " + imeZaHistoriju(s) + identifikacija(s));
             return id;
         });
     }
@@ -72,8 +84,11 @@ public class StudentService {
         pripremi(s);
         provjeriJedinstvenost(s);
         tx.inTransaction(() -> {
+            Student stari = studentDao.findById(s.getId()).orElse(null);
             studentDao.update(s);
             studentDao.snimiTelefoneRoditelja(s.getId(), s.getTelefoniRoditelja());
+            audit.zabiljezi(AkcijaAudita.IZMJENA, PodrucjeAudita.STUDENT, s.getId(),
+                    izmjene(stari, s, this::nazivKantona).opis("Izmijenjen student " + imeZaHistoriju(s)));
         });
     }
 
@@ -87,7 +102,9 @@ public class StudentService {
                 throw new PoslovnoPraviloException("Student ima smještaj ili uplate, pa se ne može obrisati. "
                         + "Prijava ostaje u evidenciji (npr. kao iseljen).");
             }
+            String ime = audit.student(studentId);
             studentDao.delete(studentId);
+            audit.zabiljezi(AkcijaAudita.BRISANJE, PodrucjeAudita.STUDENT, studentId, "Obrisan student " + ime);
         });
     }
 
@@ -165,11 +182,65 @@ public class StudentService {
         f.setStudentId(studentId);
         f.setSlika(smanjena);
         f.setMimeTip(SlikaUtil.MIME_JPEG);
-        fotografijaDao.save(f);
+        tx.inTransaction(() -> {
+            fotografijaDao.save(f);
+            audit.zabiljezi(AkcijaAudita.IZMJENA, PodrucjeAudita.STUDENT, studentId,
+                    "Snimljena fotografija studenta " + audit.student(studentId));
+        });
     }
 
     public void obrisiFotografiju(Long studentId) {
-        fotografijaDao.delete(studentId);
+        tx.inTransaction(() -> {
+            fotografijaDao.delete(studentId);
+            audit.zabiljezi(AkcijaAudita.IZMJENA, PodrucjeAudita.STUDENT, studentId,
+                    "Obrisana fotografija studenta " + audit.student(studentId));
+        });
+    }
+
+    // --- historija promjena (Z-03) ---
+
+    private String nazivKantona(Long kantonId) {
+        if (kantonId == null) {
+            return null;
+        }
+        return sifarnikDao.findKantoni().stream().filter(k -> kantonId.equals(k.getId()))
+                .map(Kanton::getNaziv).findFirst().orElse(String.valueOf(kantonId));
+    }
+
+    private static String imeZaHistoriju(Student s) {
+        return s.getPrezime() + " " + s.getIme();
+    }
+
+    private static String identifikacija(Student s) {
+        if (s.getJmbg() != null) {
+            return " (JMBG " + s.getJmbg() + ")";
+        }
+        return s.getBrojPasosa() == null ? "" : " (pasoš " + s.getBrojPasosa() + ")";
+    }
+
+    static Izmjene izmjene(Student stari, Student novi, Function<Long, String> kantoni) {
+        Izmjene i = new Izmjene();
+        if (stari == null) {
+            return i;
+        }
+        return i.polje("ime", stari.getIme(), novi.getIme())
+                .polje("prezime", stari.getPrezime(), novi.getPrezime())
+                .polje("ime roditelja", stari.getImeRoditelja(), novi.getImeRoditelja())
+                .polje("JMBG", stari.getJmbg(), novi.getJmbg())
+                .polje("broj lične", stari.getBrojLicne(), novi.getBrojLicne())
+                .polje("spol", stari.getSpol(), novi.getSpol())
+                .polje("adresa", stari.getAdresa(), novi.getAdresa())
+                .polje("općina", stari.getOpcina(), novi.getOpcina())
+                .polje("kanton", stari.getKantonId(), novi.getKantonId(), kantoni)
+                .polje("telefon", stari.getTelefon(), novi.getTelefon())
+                .polje("e-mail", stari.getEmail(), novi.getEmail())
+                .polje("strani", stari.isStrani(), novi.isStrani())
+                .polje("država", stari.getDrzava(), novi.getDrzava())
+                .polje("pasoš", stari.getBrojPasosa(), novi.getBrojPasosa())
+                .polje("program razmjene", stari.getProgramRazmjene(), novi.getProgramRazmjene())
+                .polje("boravak od", stari.getBoravakOd(), novi.getBoravakOd())
+                .polje("boravak do", stari.getBoravakDo(), novi.getBoravakDo())
+                .tekst("napomena", stari.getNapomena(), novi.getNapomena());
     }
 
     // --- validacija ---

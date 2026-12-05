@@ -3,7 +3,9 @@ package ba.sczenica.esekretar.service;
 import ba.sczenica.esekretar.dao.AkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.CijenaSmjestajaDao;
 import ba.sczenica.esekretar.model.AkademskaGodina;
+import ba.sczenica.esekretar.model.AkcijaAudita;
 import ba.sczenica.esekretar.model.CijenaSmjestaja;
+import ba.sczenica.esekretar.model.PodrucjeAudita;
 import ba.sczenica.esekretar.model.StatusAkademskeGodine;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -12,6 +14,7 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -31,16 +34,23 @@ public class CijenaService {
     private final AkademskaGodinaDao godinaDao;
     private final Supplier<Long> trenutniKorisnikId;
     private final Clock clock;
+    private final Audit audit;
 
     /**
      * @param trenutniKorisnikId id prijavljenog korisnika (iz Session), upisuje se u korisnik_id
      */
     public CijenaService(CijenaSmjestajaDao cijenaDao, AkademskaGodinaDao godinaDao,
-                         Supplier<Long> trenutniKorisnikId, Clock clock) {
+                         Supplier<Long> trenutniKorisnikId, Clock clock, Audit audit) {
         this.cijenaDao = cijenaDao;
         this.godinaDao = godinaDao;
         this.trenutniKorisnikId = trenutniKorisnikId;
         this.clock = clock;
+        this.audit = Objects.requireNonNull(audit);
+    }
+
+    public CijenaService(CijenaSmjestajaDao cijenaDao, AkademskaGodinaDao godinaDao,
+                         Supplier<Long> trenutniKorisnikId, Clock clock) {
+        this(cijenaDao, godinaDao, trenutniKorisnikId, clock, Audit.NISTA);
     }
 
     public CijenaService(CijenaSmjestajaDao cijenaDao, AkademskaGodinaDao godinaDao,
@@ -67,6 +77,7 @@ public class CijenaService {
         AkademskaGodina godina = godinaDao.findById(godinaId)
                 .orElseThrow(() -> new PoslovnoPraviloException("Akademska godina ne postoji."));
         CijenaSmjestaja cijena = cijenaDao.findByGodina(godinaId).orElse(null);
+        BigDecimal stariIznos = cijena == null ? null : cijena.getIznos();
         if (cijena != null) {
             StatusAkademskeGodine status = StatusAkademskeGodine.odredi(
                     godina, godinaDao.findAktivna().orElse(null), LocalDate.now(clock));
@@ -84,6 +95,15 @@ public class CijenaService {
         cijena.setBrojOdluke(prazanUNull(brojOdluke));
         cijena.setKorisnikId(trenutniKorisnikId.get());
         cijenaDao.save(cijena);
+        String opis = stariIznos == null
+                ? "Unesena cijena za AG " + godina.getNaziv() + ": " + Izmjene.prikaz(cijena.getIznos()) + " KM"
+                : "Izmijenjena cijena za AG " + godina.getNaziv() + ": " + Izmjene.prikaz(stariIznos) + " → "
+                        + Izmjene.prikaz(cijena.getIznos()) + " KM";
+        if (cijena.getBrojOdluke() != null) {
+            opis += ", odluka " + cijena.getBrojOdluke();
+        }
+        audit.zabiljezi(stariIznos == null ? AkcijaAudita.DODAVANJE : AkcijaAudita.IZMJENA,
+                PodrucjeAudita.CIJENA, godinaId, opis);
     }
 
     /** Provjera unosa bez pristupa bazi; ključevi su imena polja (iznos, datumOdluke, brojOdluke). */

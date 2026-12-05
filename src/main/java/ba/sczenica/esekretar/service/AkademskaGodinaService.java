@@ -4,7 +4,9 @@ import ba.sczenica.esekretar.dao.AkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.CijenaSmjestajaDao;
 import ba.sczenica.esekretar.model.AkademskaGodina;
 import ba.sczenica.esekretar.model.AkademskaGodinaPregled;
+import ba.sczenica.esekretar.model.AkcijaAudita;
 import ba.sczenica.esekretar.model.CijenaSmjestaja;
+import ba.sczenica.esekretar.model.PodrucjeAudita;
 import ba.sczenica.esekretar.model.StatusAkademskeGodine;
 import ba.sczenica.esekretar.util.TransactionManager;
 import java.math.BigDecimal;
@@ -15,6 +17,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -26,14 +29,21 @@ public class AkademskaGodinaService {
     private final CijenaService cijenaService;
     private final TransactionManager tx;
     private final Clock clock;
+    private final Audit audit;
 
     public AkademskaGodinaService(AkademskaGodinaDao godinaDao, CijenaSmjestajaDao cijenaDao,
-                                  CijenaService cijenaService, TransactionManager tx, Clock clock) {
+                                  CijenaService cijenaService, TransactionManager tx, Clock clock, Audit audit) {
         this.godinaDao = godinaDao;
         this.cijenaDao = cijenaDao;
         this.cijenaService = cijenaService;
         this.tx = tx;
         this.clock = clock;
+        this.audit = Objects.requireNonNull(audit);
+    }
+
+    public AkademskaGodinaService(AkademskaGodinaDao godinaDao, CijenaSmjestajaDao cijenaDao,
+                                  CijenaService cijenaService, TransactionManager tx, Clock clock) {
+        this(godinaDao, cijenaDao, cijenaService, tx, clock, Audit.NISTA);
     }
 
     public AkademskaGodinaService(AkademskaGodinaDao godinaDao, CijenaSmjestajaDao cijenaDao,
@@ -122,7 +132,11 @@ public class AkademskaGodinaService {
             throw new PoslovnoPraviloException("Prije aktiviranja unesite cijenu smještaja za AG "
                     + g.getNaziv() + ".");
         }
-        tx.inTransaction(() -> godinaDao.postaviAktivnu(godinaId));
+        tx.inTransaction(() -> {
+            godinaDao.postaviAktivnu(godinaId);
+            audit.zabiljezi(AkcijaAudita.IZMJENA, PodrucjeAudita.AKADEMSKA_GODINA, godinaId,
+                    "Aktivna akademska godina postavljena na " + g.getNaziv());
+        });
     }
 
     /**
@@ -142,6 +156,8 @@ public class AkademskaGodinaService {
         tx.inTransaction(() -> {
             cijenaDao.deleteByGodina(godinaId);
             godinaDao.delete(godinaId);
+            audit.zabiljezi(AkcijaAudita.BRISANJE, PodrucjeAudita.AKADEMSKA_GODINA, godinaId,
+                    "Obrisana akademska godina " + g.getNaziv());
         });
     }
 
@@ -194,6 +210,10 @@ public class AkademskaGodinaService {
                 throw new PoslovnoPraviloException("Period se preklapa s AG " + postojeca.getNaziv() + ".");
             }
         }
-        return godinaDao.insert(g);
+        Long id = godinaDao.insert(g);
+        audit.zabiljezi(AkcijaAudita.DODAVANJE, PodrucjeAudita.AKADEMSKA_GODINA, id,
+                "Dodana akademska godina " + g.getNaziv() + " (" + Izmjene.prikaz(g.getDatumOd()) + " - "
+                        + Izmjene.prikaz(g.getDatumDo()) + ")");
+        return id;
     }
 }
