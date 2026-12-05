@@ -15,9 +15,10 @@ if (-not $javaHome) {
     }
     $javaHome = Split-Path (Split-Path $jpackageCmd.Source)
 }
-$jmods = Join-Path $javaHome "jmods"
-if (-not (Test-Path $jmods)) {
-    throw "JDK nema folder jmods ($jmods). jpackage ne moze ugraditi Javu. Instaliraj puni Temurin JDK (ne JRE). Na GitHub Actions setup-java ga donosi."
+# Od JDK 24 Temurin nema folder jmods: jlink/jpackage grade runtime iz samog JDK-a (JEP 493).
+# Zato se jmods ne provjerava; na kraju se provjeri da je JVM stvarno ugradjen.
+if (-not (Test-Path (Join-Path $javaHome "jmods"))) {
+    Write-Host "JDK bez jmods ($javaHome), jpackage koristi linkable runtime."
 }
 $version = if ($env:APP_VERSION) { $env:APP_VERSION } else { "0.1.0" }
 if ($version -notmatch '^\d+(\.\d+){0,2}$') {
@@ -48,13 +49,23 @@ Get-ChildItem -Path "target/libs/*.jar" | ForEach-Object {
     }
 }
 
+# Sa --add-modules jlink ugradi samo navedene module, a biblioteke su na classpathu i ne traze ih same.
+# Bez java.sql/java.naming aplikacija pada na prvom spajanju na bazu (HikariCP, MySQL driver),
+# jdk.charsets treba MySQL driveru, jdk.localedata bs formatima datuma i brojeva.
+$moduli = @(
+    "javafx.controls", "javafx.fxml",
+    "java.sql", "java.naming", "java.management", "java.logging", "java.net.http",
+    "java.security.jgss", "java.xml.crypto", "java.scripting",
+    "jdk.charsets", "jdk.localedata", "jdk.zipfs", "jdk.unsupported", "jdk.crypto.cryptoki"
+) -join ","
+
 & jpackage `
     --type app-image `
     --name eSekretar `
     --dest $dest `
     --input $appIn `
     --module-path $javafx `
-    --add-modules javafx.controls,javafx.fxml `
+    --add-modules $moduli `
     --main-jar $mainJar.Name `
     --main-class ba.sczenica.esekretar.Launcher `
     --app-version $version
@@ -63,9 +74,10 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $image = Join-Path $dest "eSekretar"
-$javaExe = Join-Path $image "runtime\bin\java.exe"
-if (-not (Test-Path $javaExe)) {
-    throw "jpackage nije ugradio Javu ($javaExe)."
+# jpackage po defaultu izbaci java.exe iz runtime-a (--strip-native-commands), pa se gleda jvm.dll.
+$jvm = Join-Path $image "runtime\bin\server\jvm.dll"
+if (-not (Test-Path $jvm) -or -not (Test-Path (Join-Path $image "eSekretar.exe"))) {
+    throw "jpackage nije ugradio Javu ili launcher ($jvm)."
 }
 
 $winZip = Join-Path $root "target/esekretar-windows.zip"
