@@ -561,7 +561,7 @@ Napomena (01.12.): `TransactionManager`, `JdbcBaseDao`, `CrudDao`, `ValidacijaEx
 - [x] `.github/workflows/ci.yml` (ubuntu, Temurin 25, Maven, unit testovi)
 - [x] Integracijski testovi *IT + MySQL service (Flyway smoke; ostali IT uz feature)
 - [x] Badge u README + check na pull requestu
-- [x] Zastita `main`: obavezan check `build` (grana mora biti azurna) i 1 odobrenje na PR; vazi i za admina. Direktni push i force-push su zabranjeni (05.12.2026, CI na `9ae4907` zelen)
+- [x] Zastita `main`: obavezan check `build` (grana mora biti azurna); vazi i za admina. Autor PR-a moze sam spojiti. Direktni push i force-push su zabranjeni (05.12.2026, CI na `9ae4907` zelen)
 - [x] Pakovanje JAR + libs; jpackage Windows zip (`scripts/package-windows.ps1`, artefakti u `release.yml`)
 - [x] `release.yml` za tag `v*`
 - [x] Tag `v0.1.0` na `9ae4907` (CI na `main` zelen). Tag pokrece Release (Windows zip + JAR)
