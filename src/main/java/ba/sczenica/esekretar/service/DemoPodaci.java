@@ -4,7 +4,6 @@ import ba.sczenica.esekretar.model.AkademskaGodina;
 import ba.sczenica.esekretar.model.Kanton;
 import ba.sczenica.esekretar.model.Prijava;
 import ba.sczenica.esekretar.model.Spol;
-import ba.sczenica.esekretar.model.StatusPrijave;
 import ba.sczenica.esekretar.model.Student;
 import ba.sczenica.esekretar.model.TelefonRoditelja;
 import java.math.BigDecimal;
@@ -133,7 +132,7 @@ public class DemoPodaci {
             }
             Long prijavaId = prijavaService.kreiraj(p);
             if (r.bodovi() != null) {
-                prijavaService.promijeniStatus(prijavaId, StatusPrijave.LISTA_CEKANJA, "Bodovi " + r.bodovi());
+                prijavaService.staviNaListuCekanja(prijavaId);
             }
         }
         for (int i = 0; i < STRANI.size(); i++) {

@@ -10,6 +10,7 @@ import ba.sczenica.esekretar.dao.impl.JdbcCijenaSmjestajaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcFotografijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcIzvjestajDao;
 import ba.sczenica.esekretar.dao.impl.JdbcKorisnikDao;
+import ba.sczenica.esekretar.dao.impl.JdbcListaCekanjaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcNotifikacijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPostavkeDao;
 import ba.sczenica.esekretar.dao.impl.JdbcPrijavaDao;
@@ -26,6 +27,7 @@ import ba.sczenica.esekretar.service.BackupService;
 import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.IzvjestajService;
 import ba.sczenica.esekretar.service.KorisnikService;
+import ba.sczenica.esekretar.service.ListaCekanjaService;
 import ba.sczenica.esekretar.service.NotifikacijaService;
 import ba.sczenica.esekretar.service.PodaciKonekcije;
 import ba.sczenica.esekretar.service.PostavkeService;
@@ -70,6 +72,7 @@ public final class AppContext implements AutoCloseable {
     private SobaDao sobaDao;
     private SobaService sobaService;
     private SmjestajService smjestajService;
+    private ListaCekanjaService listaCekanjaService;
     private UplataService uplataService;
     private BackupService backupService;
     private IzvjestajService izvjestajService;
@@ -165,6 +168,16 @@ public final class AppContext implements AutoCloseable {
                     transactionManager, this::trenutniKorisnikId);
         }
         return smjestajService;
+    }
+
+    // --- M-03 lista čekanja ---
+
+    public synchronized ListaCekanjaService listaCekanjaService() {
+        if (listaCekanjaService == null) {
+            listaCekanjaService = new ListaCekanjaService(new JdbcListaCekanjaDao(transactionManager),
+                    prijavaService(), smjestajService(), sobaService(), transactionManager);
+        }
+        return listaCekanjaService;
     }
 
     // --- N-04 uplate ---

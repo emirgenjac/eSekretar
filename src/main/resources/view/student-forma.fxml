@@ -28,7 +28,7 @@
     <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
 
     <HBox spacing="8" alignment="CENTER_LEFT">
-        <Button text="← Studenti" onAction="#onNazad"/>
+        <Button fx:id="btnNazad" text="← Studenti" onAction="#onNazad"/>
         <Label fx:id="lblNaslov" text="Novi student" styleClass="naslov"/>
         <Label fx:id="lblStatus" visible="false" managed="false"/>
         <Region HBox.hgrow="ALWAYS"/>
@@ -177,9 +177,13 @@
                             <TextField fx:id="txtNapomenaPrijave" GridPane.rowIndex="4" GridPane.columnIndex="3"/>
                         </GridPane>
                         <HBox spacing="8" alignment="CENTER_RIGHT">
-                            <Label text="Status se mijenja na listi čekanja i pri zaduženju sobe, ne ovdje."
-                                   styleClass="stu-prigusen"/>
+                            <Label text="Status se mijenja samo dugmadima, na listi čekanja i pri zaduženju sobe. Svaka promjena ide u historiju."
+                                   styleClass="stu-prigusen" wrapText="true" HBox.hgrow="ALWAYS"/>
                             <Region HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="btnStaviNaListu" text="Stavi na listu čekanja" onAction="#onStaviNaListu"
+                                    visible="false" managed="false"/>
+                            <Button fx:id="btnOdbij" text="Odbij" onAction="#onOdbij" styleClass="danger"
+                                    visible="false" managed="false"/>
                             <Button fx:id="btnSnimiPrijavu" text="Snimi prijavu" onAction="#onSnimiPrijavu" styleClass="accent"/>
                         </HBox>
                     </VBox>

@@ -233,7 +233,7 @@ public class IzvjestajService {
         return b.ukupno("Ukupno studenata: " + redovi.size()).build();
     }
 
-    /** Lista čekanja po bodovima (najviše prvi); isti bodovi ostaju po prezimenu iz baze. */
+    /** Lista čekanja po rangu kao na ekranu (FR-10): bodovi opadajuće, kod istih bodova ranija prijava. */
     private TableData listaCekanja(AkademskaGodina ag) {
         TableData.Builder b = osnova(VrstaIzvjestaja.LISTA_CEKANJA, ag, null, "LISTA ČEKANJA")
                 .kolona(Kolona.broj("Rang", 6))
@@ -247,7 +247,9 @@ public class IzvjestajService {
                 .kolona(Kolona.iznos("Bodovi", 9));
         List<IzvjestajRed> redovi = new ArrayList<>(
                 redovi(ag.getId(), r -> r.status() == StatusPrijave.LISTA_CEKANJA));
-        redovi.sort(Comparator.comparing(IzvjestajRed::bodovi, Comparator.nullsLast(Comparator.reverseOrder())));
+        redovi.sort(Comparator
+                .comparing(IzvjestajRed::bodovi, Comparator.nullsLast(Comparator.<BigDecimal>reverseOrder()))
+                .thenComparing(IzvjestajRed::datumPrijave, Comparator.nullsLast(Comparator.<LocalDate>naturalOrder())));
         int rbr = 1;
         for (IzvjestajRed r : redovi) {
             b.red(rbr++, r.punoIme(), r.spol() == null ? null : r.spol().getOznaka(), r.fakultet(),
