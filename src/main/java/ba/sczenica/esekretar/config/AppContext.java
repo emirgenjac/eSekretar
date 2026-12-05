@@ -23,6 +23,8 @@ import ba.sczenica.esekretar.dao.impl.JdbcStudentPregledDao;
 import ba.sczenica.esekretar.dao.impl.JdbcUplataDao;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
 import ba.sczenica.esekretar.service.AuthService;
+import ba.sczenica.esekretar.service.AutomatskiBackup;
+import ba.sczenica.esekretar.service.BackupNotifikacijaPravilo;
 import ba.sczenica.esekretar.service.BackupService;
 import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.IzvjestajService;
@@ -75,6 +77,7 @@ public final class AppContext implements AutoCloseable {
     private ListaCekanjaService listaCekanjaService;
     private UplataService uplataService;
     private BackupService backupService;
+    private AutomatskiBackup automatskiBackup;
     private IzvjestajService izvjestajService;
     private final Session session = new Session();
     private AuthService authService;
@@ -213,6 +216,17 @@ public final class AppContext implements AutoCloseable {
         return backupService;
     }
 
+    /** Provjera starosti backupa i automatski backup po intervalu iz Postavki (FR-19). Pokreće ga Main. */
+    public synchronized AutomatskiBackup automatskiBackup() {
+        if (automatskiBackup == null) {
+            Clock sat = Clock.systemDefaultZone();
+            automatskiBackup = new AutomatskiBackup(backupService(), postavkeService(),
+                    new BackupNotifikacijaPravilo(backupService(), postavkeService(), notifikacijaService(), sat),
+                    notifikacijaService(), sat);
+        }
+        return automatskiBackup;
+    }
+
     public Session session() {
         return session;
     }
@@ -296,6 +310,11 @@ public final class AppContext implements AutoCloseable {
 
     @Override
     public void close() {
+        synchronized (this) {
+            if (automatskiBackup != null) {
+                automatskiBackup.zaustavi();
+            }
+        }
         try {
             database.close();
         } catch (Exception ex) {

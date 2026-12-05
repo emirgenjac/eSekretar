@@ -27,7 +27,7 @@
                            GridPane.rowIndex="0" GridPane.columnIndex="1"/>
                 <ComboBox fx:id="studentPolje" maxWidth="Infinity" promptText="Izaberite studenta"
                           GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-                <Label fx:id="kandidatiNapomena" wrapText="true" styleClass="sazetak-sitno"
+                <Label fx:id="kandidatiNapomena" wrapText="true" minHeight="-Infinity" styleClass="sazetak-sitno"
                        GridPane.rowIndex="2" GridPane.columnIndex="1"/>
                 <Label text="Datum zaduženja *" GridPane.rowIndex="3"/>
                 <DatePicker fx:id="datumPolje" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
@@ -38,8 +38,8 @@
                 <TextArea fx:id="napomenaPolje" prefRowCount="2" wrapText="true"
                           GridPane.rowIndex="6" GridPane.columnIndex="1"/>
             </GridPane>
-            <Label fx:id="obavezaLabel" wrapText="true" maxWidth="Infinity" styleClass="napomena-traka"/>
-            <Label fx:id="greskaLabel" wrapText="true" styleClass="greska"/>
+            <Label fx:id="obavezaLabel" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="napomena-traka"/>
+            <Label fx:id="greskaLabel" wrapText="true" minHeight="-Infinity" styleClass="greska"/>
         </VBox>
     </content>
     <buttonTypes>

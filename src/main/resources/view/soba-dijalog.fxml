@@ -36,8 +36,8 @@
                 <TextArea fx:id="napomenaPolje" prefRowCount="3" wrapText="true"
                           GridPane.rowIndex="5" GridPane.columnIndex="1"/>
             </GridPane>
-            <Label fx:id="greskaLabel" wrapText="true" styleClass="greska"/>
-            <Label wrapText="true" styleClass="sazetak-sitno"
+            <Label fx:id="greskaLabel" wrapText="true" minHeight="-Infinity" styleClass="greska"/>
+            <Label wrapText="true" minHeight="-Infinity" styleClass="sazetak-sitno"
                    text="Sprat 0 = prizemlje. Zauzeta soba ne može promijeniti tip, ići van upotrebe ni dobiti manji kapacitet od broja stanara."/>
         </VBox>
     </content>

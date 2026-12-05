@@ -37,6 +37,7 @@ public class Main extends Application {
                 new DemoPodaci(appContext.studentService(), appContext.prijavaService(),
                         appContext.akademskaGodinaService()).upisiAkoJePrazno();
             }
+            appContext.automatskiBackup().pokreni();
             SceneNavigator navigator = new SceneNavigator(stage, appContext);
             appContext.setNavigator(navigator);
 

@@ -186,6 +186,11 @@ public class SmjestajService {
         return tip == TipSobe.MUSKA ? Spol.M : Spol.Z;
     }
 
+    /** Tip sobe u koju se smije zadužiti student datog spola. */
+    public static TipSobe tipZa(Spol spol) {
+        return spol == Spol.M ? TipSobe.MUSKA : TipSobe.ZENSKA;
+    }
+
     private void provjeriDaSeMozeZaduziti(Prijava p) {
         switch (p.getStatus()) {
             case PRIJAVLJEN, PRIMLJEN -> { }

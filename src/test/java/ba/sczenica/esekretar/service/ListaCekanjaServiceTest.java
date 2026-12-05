@@ -189,7 +189,7 @@ class ListaCekanjaServiceTest {
 
         assertEquals(zenske, servis.getSlobodneSobe(Spol.Z));
         verify(sobaService, never()).getPopunjenost(any(SobaFilter.class));
-        assertEquals(TipSobe.MUSKA, ListaCekanjaService.tipZa(Spol.M));
+        assertEquals(TipSobe.MUSKA, SmjestajService.tipZa(Spol.M));
     }
 
     static Soba soba(Long id, String broj) {
