@@ -49,6 +49,16 @@ public class PrijavaService {
 
     /** Nova prijava je uvijek PRIJAVLJEN; jedna prijava po studentu u AG; ugovor jedinstven u AG. */
     public Long kreiraj(Prijava p) {
+        return kreiraj(p, NAPOMENA_UNOS);
+    }
+
+    /** Prenos u novu AG (M-04): ista pravila kao unos, u historiji piše odakle je prijava prenesena. */
+    Long kreirajPrenosom(Prijava p, String napomenaHistorije) {
+        Objects.requireNonNull(p.getPrethodnaPrijavaId(), "prethodnaPrijavaId");
+        return kreiraj(p, napomenaHistorije);
+    }
+
+    private Long kreiraj(Prijava p, String napomenaHistorije) {
         Objects.requireNonNull(p.getStudentId(), "studentId");
         Objects.requireNonNull(p.getAkademskaGodinaId(), "akademskaGodinaId");
         pripremi(p);
@@ -59,10 +69,11 @@ public class PrijavaService {
             provjeriUgovor(p);
             p.setStatus(StatusPrijave.PRIJAVLJEN);
             Long id = prijavaDao.insert(p);
-            historijaDao.insert(new PrijavaStatusHistorija(id, null, StatusPrijave.PRIJAVLJEN, NAPOMENA_UNOS,
+            historijaDao.insert(new PrijavaStatusHistorija(id, null, StatusPrijave.PRIJAVLJEN, napomenaHistorije,
                     trenutniKorisnik.get()));
             audit.zabiljezi(AkcijaAudita.DODAVANJE, PodrucjeAudita.PRIJAVA, id,
-                    "Nova prijava: " + audit.studentPrijave(id)
+                    (NAPOMENA_UNOS.equals(napomenaHistorije) ? "Nova prijava: " : napomenaHistorije + ": ")
+                            + audit.studentPrijave(id)
                             + (p.getBrojUgovora() == null ? "" : ", ugovor " + p.getBrojUgovora()));
             return id;
         });

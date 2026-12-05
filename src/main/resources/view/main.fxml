@@ -40,6 +40,7 @@
             <Button fx:id="navListaCekanja" text="Lista čekanja" onAction="#onListaCekanja"/>
             <Button fx:id="navSobe" text="Sobe" onAction="#onSobe"/>
             <Button fx:id="navUplate" text="Uplate" onAction="#onUplate"/>
+            <Button fx:id="navPrenos" text="Prenos" onAction="#onPrenos"/>
             <Button fx:id="navIzvjestaji" text="Izvještaji" onAction="#onIzvjestaji"/>
             <Button fx:id="navGodine" text="Akad. godine / cijena" onAction="#onGodine"/>
             <Button fx:id="navKorisnici" text="Korisnici" onAction="#onKorisnici"/>
