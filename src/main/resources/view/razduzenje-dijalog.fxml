@@ -28,7 +28,7 @@
                 </columnConstraints>
                 <Label text="Datum razduženja *" GridPane.rowIndex="0"/>
                 <DatePicker fx:id="datumPolje" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-                <Label fx:id="datumNapomena" wrapText="true" styleClass="sazetak-sitno"
+                <Label fx:id="datumNapomena" wrapText="true" minHeight="-Infinity" styleClass="sazetak-sitno"
                        GridPane.rowIndex="1" GridPane.columnIndex="1"/>
                 <Label text="Razlog *" GridPane.rowIndex="2"/>
                 <HBox spacing="14" GridPane.rowIndex="2" GridPane.columnIndex="1">
@@ -40,10 +40,10 @@
                 <TextArea fx:id="napomenaPolje" prefRowCount="2" wrapText="true"
                           GridPane.rowIndex="3" GridPane.columnIndex="1"/>
             </GridPane>
-            <Label fx:id="dugLabel" wrapText="true" maxWidth="Infinity" styleClass="upozorenje-traka"/>
-            <Label wrapText="true" maxWidth="Infinity" styleClass="napomena-traka"
+            <Label fx:id="dugLabel" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="upozorenje-traka"/>
+            <Label wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="napomena-traka"
                    text="Razduženi student prelazi u historiju sobe i u pregled „razduženi“, a status prijave postaje „iseljen“. Za drugu sobu koristite „Premjesti“."/>
-            <Label fx:id="greskaLabel" wrapText="true" styleClass="greska"/>
+            <Label fx:id="greskaLabel" wrapText="true" minHeight="-Infinity" styleClass="greska"/>
         </VBox>
     </content>
     <buttonTypes>

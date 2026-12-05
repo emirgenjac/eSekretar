@@ -8,7 +8,6 @@ import ba.sczenica.esekretar.model.Soba;
 import ba.sczenica.esekretar.model.SobeSazetak;
 import ba.sczenica.esekretar.model.Spol;
 import ba.sczenica.esekretar.model.StatusPrijave;
-import ba.sczenica.esekretar.model.TipSobe;
 import ba.sczenica.esekretar.util.TransactionManager;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -109,15 +108,11 @@ public class ListaCekanjaService {
 
     /** Aktivne sobe sa slobodnim mjestom za spol studenta (izbor u dijalogu "Primi"). */
     public List<PopunjenostSobe> getSlobodneSobe(Spol spol) {
-        return sobaService.getSlobodneSobe(tipZa(Objects.requireNonNull(spol, "spol")));
+        return sobaService.getSlobodneSobe(SmjestajService.tipZa(Objects.requireNonNull(spol, "spol")));
     }
 
     /** Slobodna mjesta ukupno i po tipu sobe (sažetak iznad liste). */
     public SobeSazetak getSlobodnaMjesta() {
         return sobaService.getSazetak(sobaService.getPopunjenost());
-    }
-
-    static TipSobe tipZa(Spol spol) {
-        return spol == Spol.M ? TipSobe.MUSKA : TipSobe.ZENSKA;
     }
 }

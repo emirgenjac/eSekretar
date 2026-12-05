@@ -8,13 +8,19 @@ import ba.sczenica.esekretar.model.MjesecUplate;
 import ba.sczenica.esekretar.model.Mjeseci;
 import ba.sczenica.esekretar.model.Prijava;
 import ba.sczenica.esekretar.model.PrijavaStatusHistorija;
+import ba.sczenica.esekretar.model.Smjestaj;
+import ba.sczenica.esekretar.model.Soba;
+import ba.sczenica.esekretar.model.StanarSobe;
 import ba.sczenica.esekretar.model.Spol;
 import ba.sczenica.esekretar.model.StatusPrijave;
 import ba.sczenica.esekretar.model.Student;
 import ba.sczenica.esekretar.model.TelefonRoditelja;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
+import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import ba.sczenica.esekretar.service.PrijavaService;
+import ba.sczenica.esekretar.service.SmjestajService;
+import ba.sczenica.esekretar.service.SobaService;
 import ba.sczenica.esekretar.service.StudentService;
 import ba.sczenica.esekretar.service.UplataService;
 import ba.sczenica.esekretar.service.ValidacijaException;
@@ -81,6 +87,11 @@ public class StudentFormaController {
     private final AkademskaGodinaService godinaService;
     /** Uplate (N-04); {@code null} sakrije tab Uplate. */
     private final UplataService uplataService;
+    /** Smještaj na kartici (N-03, spojeno u Z-01); {@code null} sakrije tab Smještaj. */
+    private SmjestajService smjestajService;
+    private SobaService sobaService;
+    private CijenaService cijenaService;
+    private Smjestaj aktivniSmjestaj;
 
     private Runnable onNazad = () -> { };
     /** Student kako je učitan; čuva i polja kojih nema na ovoj formi (strani student, M-02). */
@@ -114,6 +125,30 @@ public class StudentFormaController {
     private Tab tabPrijava;
     @FXML
     private Tab tabUplate;
+    @FXML
+    private Tab tabSmjestaj;
+    @FXML
+    private Label lblSmjestajNaslov;
+    @FXML
+    private Label lblSmjestajNapomena;
+    @FXML
+    private Button btnZaduzi;
+    @FXML
+    private Button btnPremjesti;
+    @FXML
+    private Button btnRazduzi;
+    @FXML
+    private TableView<RedSmjestaja> tblSmjestaj;
+    @FXML
+    private TableColumn<RedSmjestaja, String> colSmjSoba;
+    @FXML
+    private TableColumn<RedSmjestaja, String> colSmjOd;
+    @FXML
+    private TableColumn<RedSmjestaja, String> colSmjDo;
+    @FXML
+    private TableColumn<RedSmjestaja, String> colSmjRazlog;
+    @FXML
+    private TableColumn<RedSmjestaja, String> colSmjNapomena;
     @FXML
     private Label lblUplateNaslov;
     @FXML
@@ -245,6 +280,9 @@ public class StudentFormaController {
     public StudentFormaController(AppContext appContext) {
         this(appContext.studentService(), appContext.prijavaService(), appContext.akademskaGodinaService(),
                 appContext.uplataService());
+        this.smjestajService = appContext.smjestajService();
+        this.sobaService = appContext.sobaService();
+        this.cijenaService = appContext.cijenaService();
     }
 
     public StudentFormaController(StudentService studentService, PrijavaService prijavaService,
@@ -278,6 +316,11 @@ public class StudentFormaController {
         dpBoravakDo.setConverter(UnosFormat.datumConverter());
         gridStrani.disableProperty().bind(chkStrani.selectedProperty().not());
         pripremiUplate();
+        colSmjSoba.setCellValueFactory(c -> tekst(c.getValue().soba()));
+        colSmjOd.setCellValueFactory(c -> tekst(UnosFormat.datum(c.getValue().od())));
+        colSmjDo.setCellValueFactory(c -> tekst(UnosFormat.datum(c.getValue().doDatuma())));
+        colSmjRazlog.setCellValueFactory(c -> tekst(c.getValue().razlog()));
+        colSmjNapomena.setCellValueFactory(c -> tekst(c.getValue().napomena()));
 
         colHistDatum.setCellValueFactory(c -> tekst(c.getValue().getKreirano() == null ? ""
                 : VRIJEME.format(c.getValue().getKreirano())));
@@ -675,6 +718,7 @@ public class StudentFormaController {
         tblHistorija.setItems(FXCollections.observableArrayList(
                 prijava == null ? List.of() : prijavaService.getHistorija(prijava.getId())));
         ucitajUplate();
+        ucitajSmjestaj();
         StatusPrijave status = prijava == null ? null : prijava.getStatus();
         prikaziDugme(btnStaviNaListu, status == StatusPrijave.PRIJAVLJEN);
         prikaziDugme(btnOdbij, status != null && status.mozePreciU(StatusPrijave.ODBIJEN));
@@ -740,6 +784,111 @@ public class StudentFormaController {
             ucitajPrijavu();
             poruka("Prijava je odbijena.", "stu-uspjeh");
         }
+    }
+
+    // --- smještaj (N-03 akcije na kartici studenta) ---
+
+    /** Red tabele "Historija smještaja"; samo za prikaz. */
+    record RedSmjestaja(String soba, LocalDate od, LocalDate doDatuma, String razlog, String napomena) {
+    }
+
+    private void ucitajSmjestaj() {
+        aktivniSmjestaj = null;
+        boolean ima = smjestajService != null && prijava != null;
+        tabSmjestaj.setDisable(!ima);
+        prikaziDugme(btnZaduzi, false);
+        prikaziDugme(btnPremjesti, false);
+        prikaziDugme(btnRazduzi, false);
+        if (!ima) {
+            tblSmjestaj.getItems().clear();
+            return;
+        }
+        List<Smjestaj> historija = smjestajService.getHistorija(prijava.getId());
+        tblSmjestaj.setItems(FXCollections.observableArrayList(historija.stream()
+                .map(sm -> new RedSmjestaja(opisSobe(sm.getSobaId()), sm.getDatumZaduzenja(),
+                        sm.getDatumRazduzenja(), sm.getRazlogRazduzenja() == null ? ""
+                                : sm.getRazlogRazduzenja().getNaziv(), sm.getNapomena()))
+                .toList()));
+        aktivniSmjestaj = historija.stream().filter(Smjestaj::isAktivan).findFirst().orElse(null);
+
+        StatusPrijave status = prijava.getStatus();
+        if (aktivniSmjestaj != null) {
+            lblSmjestajNaslov.setText("Soba " + opisSobe(aktivniSmjestaj.getSobaId()) + " · od "
+                    + UnosFormat.datum(aktivniSmjestaj.getDatumZaduzenja()));
+            lblSmjestajNapomena.setText("Premještaj zatvara staru sobu i otvara novu istog dana.");
+            prikaziDugme(btnPremjesti, true);
+            prikaziDugme(btnRazduzi, true);
+            return;
+        }
+        lblSmjestajNaslov.setText("Student nema sobu u AG " + godina.getNaziv() + ".");
+        switch (status) {
+            case PRIJAVLJEN, PRIMLJEN -> {
+                lblSmjestajNapomena.setText("Zaduženjem prijava prelazi u „primljen“.");
+                prikaziDugme(btnZaduzi, true);
+            }
+            case LISTA_CEKANJA -> lblSmjestajNapomena.setText(
+                    "Student je na listi čekanja. Soba se dodjeljuje preko „Primi“ na ekranu Lista čekanja.");
+            case ODBIJEN -> lblSmjestajNapomena.setText("Prijava je odbijena, soba se ne može zadužiti.");
+            case ISELJEN -> lblSmjestajNapomena.setText("Student je iseljen u ovoj akademskoj godini.");
+        }
+    }
+
+    /** "20 · 2. sprat, ženska"; ako soba u međuvremenu nestane, samo id. */
+    private String opisSobe(Long sobaId) {
+        return sobaService.getSoba(sobaId)
+                .map(so -> so.getBroj() + " · " + Soba.nazivSprata(so.getSprat()) + ", " + so.getTip().getNaziv())
+                .orElse("#" + sobaId);
+    }
+
+    @FXML
+    private void onZaduzi() {
+        if (prijava == null || godina == null) {
+            return;
+        }
+        BigDecimal cijena;
+        try {
+            cijena = cijenaService.getCijena(godina.getId());
+        } catch (PoslovnoPraviloException e) {
+            cijena = null;
+        }
+        if (ZaduzenjeStudentaDijalogController.zaduzi(btnZaduzi.getScene().getWindow(), smjestajService,
+                sobaService, prijava.getId(), student.getPunoIme(), student.getSpol(), prijava.getStatus(),
+                prijava.getBrojKartice(), godina, cijena)) {
+            ucitajPrijavu();
+            poruka("Student je zadužen.", "stu-uspjeh");
+        }
+    }
+
+    @FXML
+    private void onPremjesti() {
+        Soba trenutna = aktivniSmjestaj == null ? null : sobaService.getSoba(aktivniSmjestaj.getSobaId()).orElse(null);
+        if (trenutna == null) {
+            return;
+        }
+        if (PremjestajDijalogController.prikazi(btnPremjesti.getScene().getWindow(), smjestajService, sobaService,
+                stanar(), trenutna)) {
+            ucitajPrijavu();
+            poruka("Student je premješten.", "stu-uspjeh");
+        }
+    }
+
+    @FXML
+    private void onRazduzi() {
+        if (aktivniSmjestaj == null || uplataService == null) {
+            return;
+        }
+        String broj = sobaService.getSoba(aktivniSmjestaj.getSobaId()).map(Soba::getBroj).orElse("?");
+        if (RazduzenjeDijalogController.prikazi(btnRazduzi.getScene().getWindow(), smjestajService, uplataService,
+                stanar(), broj)) {
+            ucitajPrijavu();
+            poruka("Student je razdužen.", "stu-uspjeh");
+        }
+    }
+
+    /** Aktivni smještaj u obliku koji traže dijalozi premještaja i razduženja (pravljeni za ekran sobe). */
+    private StanarSobe stanar() {
+        return new StanarSobe(aktivniSmjestaj.getId(), prijava.getId(), student.getIme(), student.getPrezime(),
+                student.getImeRoditelja(), aktivniSmjestaj.getDatumZaduzenja(), null, null, null);
     }
 
     private static void prikaziDugme(Button b, boolean vidljivo) {

@@ -318,7 +318,8 @@ public class ListaCekanjaController {
         } catch (PoslovnoPraviloException e) {
             cijena = null;
         }
-        if (PrimiDijalogController.prikazi(tabela.getScene().getWindow(), listaService, r, godina, cijena)) {
+        if (ZaduzenjeStudentaDijalogController.primiSaListe(tabela.getScene().getWindow(), listaService, r, godina,
+                cijena)) {
             ucitaj();
         }
     }

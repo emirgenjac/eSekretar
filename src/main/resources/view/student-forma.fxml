@@ -217,6 +217,37 @@
                 </VBox>
             </ScrollPane>
         </Tab>
+        <Tab fx:id="tabSmjestaj" text="Smještaj">
+            <VBox spacing="10">
+                <padding><Insets top="12" right="4" bottom="4" left="4"/></padding>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <VBox spacing="2" HBox.hgrow="ALWAYS">
+                        <Label fx:id="lblSmjestajNaslov" styleClass="podnaslov" wrapText="true"/>
+                        <Label fx:id="lblSmjestajNapomena" styleClass="stu-prigusen" wrapText="true"/>
+                    </VBox>
+                    <Button fx:id="btnZaduzi" text="Zaduži sobu" onAction="#onZaduzi" styleClass="accent"
+                            visible="false" managed="false"/>
+                    <Button fx:id="btnPremjesti" text="Premjesti" onAction="#onPremjesti"
+                            visible="false" managed="false"/>
+                    <Button fx:id="btnRazduzi" text="Razduži" onAction="#onRazduzi" styleClass="danger"
+                            visible="false" managed="false"/>
+                </HBox>
+                <Label text="Historija smještaja u ovoj AG" styleClass="podnaslov"/>
+                <TableView fx:id="tblSmjestaj" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colSmjSoba" text="Soba" prefWidth="160" sortable="false"/>
+                        <TableColumn fx:id="colSmjOd" text="Zadužen" prefWidth="100" sortable="false"/>
+                        <TableColumn fx:id="colSmjDo" text="Razdužen" prefWidth="100" sortable="false"/>
+                        <TableColumn fx:id="colSmjRazlog" text="Razlog" prefWidth="140" sortable="false"/>
+                        <TableColumn fx:id="colSmjNapomena" text="Napomena" prefWidth="220" sortable="false"/>
+                    </columns>
+                    <placeholder><Label text="Student nije bio zadužen u ovoj akademskoj godini."/></placeholder>
+                </TableView>
+                <Label wrapText="true" styleClass="stu-prigusen"
+                       text="FR-09: ista pravila kao na ekranu Sobe (tip sobe = spol, kapacitet, datum u periodu AG). Razduženje prebacuje prijavu u „iseljen“."/>
+            </VBox>
+        </Tab>
         <Tab fx:id="tabUplate" text="Uplate">
             <VBox spacing="10">
                 <padding><Insets top="12" right="4" bottom="4" left="4"/></padding>
