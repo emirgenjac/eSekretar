@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.prefs.Preferences;
 import javafx.animation.PauseTransition;
@@ -28,7 +29,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Zajednički izvoz izvještaja s bilo kojeg ekrana (D-07 §9): FileChooser s predloženim nazivom u
+ * Zajednički izvoz izvještaja (i PDF kartice) s bilo kojeg ekrana (D-07 §9): FileChooser s predloženim nazivom u
  * posljednjem folderu izvoza, ekstenzija se doda sama, snimanje u pozadini (NFR-04) uz neaktivna dugmad,
  * pa obavijest "Izvještaj je snimljen" s dugmetom "Otvori folder".
  */
@@ -56,9 +57,21 @@ public final class IzvozFajla {
         if (t == null) {
             return;
         }
+        snimi(vlasnik, format, t.nazivFajla(), fajl -> servis.izvezi(t, format, fajl), "Izvještaj je snimljen",
+                dugmad);
+    }
+
+    /**
+     * Isti tok za bilo koji fajl (npr. PDF kartica studenta): FileChooser, posao u pozadini, obavijest.
+     *
+     * @param posao     pravi i snima fajl; poziva se na pozadinskoj niti
+     * @param poruka    tekst obavijesti prije naziva fajla, npr. "Kartica je snimljena"
+     */
+    public static void snimi(Window vlasnik, FormatIzvoza format, String predlozeniNaziv, Consumer<Path> posao,
+                             String poruka, List<Button> dugmad) {
         FileChooser fc = new FileChooser();
         fc.setTitle("Izvezi " + format.naziv());
-        fc.setInitialFileName(format.saEkstenzijom(t.nazivFajla()));
+        fc.setInitialFileName(format.saEkstenzijom(predlozeniNaziv));
         fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(format.naziv(), "*." + format.ekstenzija()));
         posljednjiFolder().ifPresent(fc::setInitialDirectory);
         File izabran = fc.showSaveDialog(vlasnik);
@@ -70,7 +83,7 @@ public final class IzvozFajla {
         Task<Void> zadatak = new Task<>() {
             @Override
             protected Void call() {
-                servis.izvezi(t, format, fajl);
+                posao.accept(fajl);
                 return null;
             }
         };
@@ -78,7 +91,7 @@ public final class IzvozFajla {
         zadatak.setOnSucceeded(e -> {
             dugmad.forEach(b -> b.setDisable(false));
             zapamtiFolder(fajl.getParent());
-            obavijest(vlasnik, fajl);
+            obavijest(vlasnik, poruka, fajl);
         });
         zadatak.setOnFailed(e -> {
             dugmad.forEach(b -> b.setDisable(false));
@@ -112,8 +125,8 @@ public final class IzvozFajla {
     }
 
     /** Toast u donjem desnom uglu prozora, nestaje sam poslije 6 sekundi. */
-    private static void obavijest(Window vlasnik, Path fajl) {
-        Label tekst = new Label("Izvještaj je snimljen: " + fajl.getFileName());
+    private static void obavijest(Window vlasnik, String poruka, Path fajl) {
+        Label tekst = new Label(poruka + ": " + fajl.getFileName());
         Button otvori = new Button("Otvori folder");
         HBox box = new HBox(12, tekst, otvori);
         box.setAlignment(Pos.CENTER_LEFT);

@@ -15,8 +15,10 @@ import ba.sczenica.esekretar.model.Spol;
 import ba.sczenica.esekretar.model.StatusPrijave;
 import ba.sczenica.esekretar.model.Student;
 import ba.sczenica.esekretar.model.TelefonRoditelja;
+import ba.sczenica.esekretar.report.FormatIzvoza;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
 import ba.sczenica.esekretar.service.CijenaService;
+import ba.sczenica.esekretar.service.KarticaStudentaService;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import ba.sczenica.esekretar.service.PrijavaService;
 import ba.sczenica.esekretar.service.SmjestajService;
@@ -91,6 +93,7 @@ public class StudentFormaController {
     private SmjestajService smjestajService;
     private SobaService sobaService;
     private CijenaService cijenaService;
+    private KarticaStudentaService karticaStudentaService;
     private Smjestaj aktivniSmjestaj;
 
     private Runnable onNazad = () -> { };
@@ -113,6 +116,8 @@ public class StudentFormaController {
     private Label lblPoruka;
     @FXML
     private Button btnObrisi;
+    @FXML
+    private Button btnPdfKartica;
     @FXML
     private Button btnSnimi;
     @FXML
@@ -283,6 +288,7 @@ public class StudentFormaController {
         this.smjestajService = appContext.smjestajService();
         this.sobaService = appContext.sobaService();
         this.cijenaService = appContext.cijenaService();
+        this.karticaStudentaService = appContext.karticaStudentaService();
     }
 
     public StudentFormaController(StudentService studentService, PrijavaService prijavaService,
@@ -378,6 +384,9 @@ public class StudentFormaController {
         lblNaslov.setText(nov ? "Novi student" : student.getPunoIme());
         btnObrisi.setVisible(!nov);
         btnObrisi.setManaged(!nov);
+        boolean pdf = !nov && karticaStudentaService != null;
+        btnPdfKartica.setVisible(pdf);
+        btnPdfKartica.setManaged(pdf);
         btnSnimiIPrijava.setVisible(nov);
         btnSnimiIPrijava.setManaged(nov);
         tabPrijava.setDisable(nov);
@@ -469,6 +478,19 @@ public class StudentFormaController {
         red.setAlignment(Pos.CENTER_LEFT);
         ukloni.setOnAction(e -> boxTelefoni.getChildren().remove(red));
         boxTelefoni.getChildren().add(red);
+    }
+
+    /** Z-04 (FR-23): PDF kartica s podacima kako su snimljeni u bazi. */
+    @FXML
+    private void onPdfKartica() {
+        if (karticaStudentaService == null || student == null || student.getId() == null) {
+            return;
+        }
+        Long id = student.getId();
+        IzvozFajla.snimi(btnPdfKartica.getScene().getWindow(), FormatIzvoza.PDF,
+                KarticaStudentaService.nazivFajla(student, LocalDate.now()),
+                fajl -> karticaStudentaService.izvezi(karticaStudentaService.pripremi(id), fajl),
+                "Kartica je snimljena", List.of(btnPdfKartica));
     }
 
     @FXML
