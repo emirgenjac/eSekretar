@@ -21,7 +21,7 @@ public class JdbcStudentPregledDao extends JdbcBaseDao<StudentPregledRed> implem
 
     private static final String SELECT = "SELECT st.id AS student_id, st.ime, st.prezime, st.ime_roditelja, st.kanton_id, "
             + "k.sifra AS kanton_sifra, st.opcina, st.adresa, st.spol, st.email, st.telefon, st.jmbg, st.broj_licne, "
-            + "st.strani, st.broj_pasosa, st.drzava, "
+            + "st.strani, st.broj_pasosa, st.drzava, st.boravak_do, "
             + "(SELECT GROUP_CONCAT(t.broj ORDER BY t.redoslijed, t.id SEPARATOR ', ') "
             + "   FROM student_telefon_roditelja t WHERE t.student_id = st.id) AS telefoni_roditelja, "
             + "EXISTS (SELECT 1 FROM student_fotografija f WHERE f.student_id = st.id) AS ima_fotografiju, "
@@ -73,6 +73,7 @@ public class JdbcStudentPregledDao extends JdbcBaseDao<StudentPregledRed> implem
                 rs.getBoolean("strani"),
                 rs.getString("broj_pasosa"),
                 rs.getString("drzava"),
+                rs.getObject("boravak_do", LocalDate.class),
                 rs.getBoolean("ima_fotografiju"),
                 status == null ? null : StatusPrijave.valueOf(status),
                 stanje == null ? null : StanjeSmjestaja.valueOf(stanje),

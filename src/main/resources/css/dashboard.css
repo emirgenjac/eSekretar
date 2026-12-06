@@ -1,0 +1,70 @@
+/*
+ * M-05 Dashboard (D05-09). Kartice koriste boje AtlantaFX teme (-color-*), pa tamna tema radi sama.
+ * Serije grafikona: 1 = plava, 2 = narandžasta, uvijek tim redom (provjereno za daltonizam);
+ * u tamnoj temi su iste nijanse pomjerene za tamnu podlogu.
+ */
+.dsh-skrol, .dsh-skrol > .viewport { -fx-background-color: transparent; }
+
+.dsh-kartica {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 12 14 12 14;
+}
+.dsh-kpi { -fx-spacing: 4; -fx-min-width: 150; }
+.dsh-kpi-naslov { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -color-fg-muted; }
+.dsh-kpi-broj { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: -color-fg-default; }
+.dsh-kpi-broj.dsh-dobro { -fx-text-fill: -color-success-fg; }
+.dsh-kpi-broj.dsh-lose { -fx-text-fill: -color-danger-fg; }
+.dsh-sitno { -fx-font-size: 11px; -fx-text-fill: -color-fg-muted; }
+.dsh-upozorenje { -fx-text-fill: -color-warning-fg; -fx-font-weight: bold; }
+.dsh-traka { -fx-pref-height: 8; }
+.dsh-traka > .bar { -fx-background-color: -color-fg-default; -fx-background-radius: 4; }
+
+.dsh-poruka {
+    -fx-background-color: -color-warning-subtle;
+    -fx-border-color: -color-warning-muted;
+    -fx-text-fill: -color-fg-default;
+    -fx-padding: 10 14 10 14;
+}
+
+/* grafikoni */
+.dsh-graf { -fx-padding: 0; }
+.dsh-graf .chart-plot-background { -fx-background-color: transparent; }
+.dsh-graf .chart-vertical-grid-lines { -fx-stroke: transparent; }
+.dsh-graf .chart-horizontal-grid-lines { -fx-stroke: -color-border-muted; }
+.dsh-graf .chart-legend { -fx-background-color: transparent; -fx-padding: 4 0 0 0; }
+.dsh-graf .axis { -fx-tick-label-font-size: 11px; }
+
+.dsh-graf .default-color0.chart-bar { -fx-bar-fill: #257de0; -fx-background-radius: 3 3 0 0; }
+.dsh-graf .default-color1.chart-bar { -fx-bar-fill: #f47230; -fx-background-radius: 3 3 0 0; }
+.dsh-graf .default-color0.chart-series-line { -fx-stroke: #257de0; -fx-stroke-width: 2px; }
+.dsh-graf .default-color0.chart-line-symbol { -fx-background-color: #257de0, -color-bg-default; -fx-background-radius: 5; -fx-padding: 4; }
+
+/* vodoravne trake: zaobljen kraj desno */
+.dsh-graf.dsh-vodoravno .chart-bar { -fx-background-radius: 0 3 3 0; }
+
+.tamna .dsh-graf .default-color0.chart-bar { -fx-bar-fill: #338ced; }
+.tamna .dsh-graf .default-color1.chart-bar { -fx-bar-fill: #e76624; }
+.tamna .dsh-graf .default-color0.chart-series-line { -fx-stroke: #338ced; }
+.tamna .dsh-graf .default-color0.chart-line-symbol { -fx-background-color: #338ced, -color-bg-default; }
+
+/* lista čekanja i obavijesti */
+.dsh-lista .label { -fx-font-size: 12px; }
+.dsh-lista-zaglavlje { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -color-fg-muted; }
+.dsh-ime { -fx-cursor: hand; }
+.dsh-ime:hover { -fx-underline: true; }
+.dsh-badge {
+    -fx-padding: 0 8 0 8;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-font-size: 11px;
+    -fx-background-color: -color-neutral-subtle;
+    -fx-border-color: -color-border-default;
+    -fx-text-fill: -color-fg-default;
+}
+/* osnovni .dsh-badge je neutralan (foto, uvjerenja); ostali po težini, a tekst badgea uvijek kaže o čemu je riječ */
+.dsh-badge.dsh-badge-greska { -fx-background-color: -color-danger-subtle; -fx-border-color: -color-danger-muted; }
+.dsh-badge.dsh-badge-upozorenje { -fx-background-color: -color-warning-subtle; -fx-border-color: -color-warning-muted; }
+.dsh-badge.dsh-badge-info { -fx-background-color: -color-accent-subtle; -fx-border-color: -color-accent-muted; }

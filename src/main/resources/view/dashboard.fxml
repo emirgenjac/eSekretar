@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.StackedBarChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- D05-09 Dashboard (M-05, FR-17, FR-18): kartice, 4 grafikona, prvih 5 s liste čekanja, obavijesti. -->
+<ScrollPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="ba.sczenica.esekretar.controller.DashboardController"
+            fitToWidth="true" styleClass="dsh-skrol" stylesheets="@../css/studenti.css, @../css/lista-cekanja.css, @../css/dashboard.css">
+    <VBox styleClass="stu-ekran, dsh-ekran" spacing="12">
+        <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+
+        <HBox spacing="8" alignment="BASELINE_LEFT">
+            <Label text="Dashboard" styleClass="naslov"/>
+            <Label fx:id="lblStanje" styleClass="stu-prigusen"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="btnOsvjezi" text="Osvježi" onAction="#onOsvjezi"/>
+        </HBox>
+
+        <Label fx:id="lblPoruka" styleClass="dsh-poruka" wrapText="true" maxWidth="Infinity"
+               visible="false" managed="false"/>
+
+        <VBox fx:id="sadrzaj" spacing="12">
+            <!-- kartice -->
+            <HBox spacing="12">
+                <VBox styleClass="dsh-kartica, dsh-kpi" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label text="POPUNJENOST" styleClass="dsh-kpi-naslov"/>
+                    <Label fx:id="lblPopunjenost" styleClass="dsh-kpi-broj"/>
+                    <ProgressBar fx:id="pbPopunjenost" maxWidth="Infinity" styleClass="dsh-traka"/>
+                    <Label fx:id="lblPopunjenostDetalj" styleClass="dsh-sitno"/>
+                </VBox>
+                <VBox styleClass="dsh-kartica, dsh-kpi" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label text="SLOBODNA MJESTA" styleClass="dsh-kpi-naslov"/>
+                    <Label fx:id="lblSlobodno" styleClass="dsh-kpi-broj, dsh-dobro"/>
+                    <Label fx:id="lblSlobodnoDetalj" styleClass="dsh-sitno"/>
+                </VBox>
+                <VBox styleClass="dsh-kartica, dsh-kpi" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label text="LISTA ČEKANJA" styleClass="dsh-kpi-naslov"/>
+                    <Label fx:id="lblNaListi" styleClass="dsh-kpi-broj"/>
+                    <Label fx:id="lblNaListiDetalj" styleClass="dsh-sitno"/>
+                </VBox>
+                <VBox styleClass="dsh-kartica, dsh-kpi" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label text="STRANI STUDENTI" styleClass="dsh-kpi-naslov"/>
+                    <Label fx:id="lblStrani" styleClass="dsh-kpi-broj"/>
+                    <Label fx:id="lblStraniDetalj" styleClass="dsh-sitno"/>
+                </VBox>
+                <VBox styleClass="dsh-kartica, dsh-kpi" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label text="DOSPJELI DUG" styleClass="dsh-kpi-naslov"/>
+                    <Label fx:id="lblDug" styleClass="dsh-kpi-broj"/>
+                    <Label fx:id="lblDugDetalj" styleClass="dsh-sitno" wrapText="true"/>
+                </VBox>
+            </HBox>
+
+            <GridPane hgap="12" vgap="12">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="34"/>
+                    <ColumnConstraints percentWidth="38"/>
+                    <ColumnConstraints percentWidth="28"/>
+                </columnConstraints>
+
+                <!-- red 1 -->
+                <VBox styleClass="dsh-kartica" spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="POPUNJENOST PO SPRATU" styleClass="dsh-kpi-naslov"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Hyperlink text="Sobe →" onAction="#onSobe"/>
+                    </HBox>
+                    <StackedBarChart fx:id="grafSpratovi" animated="false" prefHeight="230" minHeight="200"
+                                     categoryGap="14" styleClass="dsh-graf">
+                        <xAxis><NumberAxis side="BOTTOM" minorTickVisible="false" forceZeroInRange="true"/></xAxis>
+                        <yAxis><CategoryAxis side="LEFT"/></yAxis>
+                    </StackedBarChart>
+                </VBox>
+
+                <VBox styleClass="dsh-kartica" spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="UPLATE PO MJESECIMA" styleClass="dsh-kpi-naslov"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Hyperlink text="Uplate →" onAction="#onUplate"/>
+                    </HBox>
+                    <BarChart fx:id="grafUplate" animated="false" prefHeight="200" minHeight="180"
+                              barGap="2" categoryGap="8" styleClass="dsh-graf">
+                        <xAxis><CategoryAxis side="BOTTOM"/></xAxis>
+                        <yAxis><NumberAxis side="LEFT" minorTickVisible="false" forceZeroInRange="true"/></yAxis>
+                    </BarChart>
+                    <VBox fx:id="boxUplateMjeseci" spacing="2"/>
+                </VBox>
+
+                <VBox styleClass="dsh-kartica" spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0"
+                      GridPane.rowSpan="1">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="LISTA ČEKANJA" styleClass="dsh-kpi-naslov"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Hyperlink text="Otvori →" onAction="#onListaCekanja"/>
+                    </HBox>
+                    <GridPane fx:id="gridLista" hgap="8" vgap="6" styleClass="dsh-lista"/>
+                    <Label fx:id="lblListaJos" styleClass="dsh-sitno"/>
+                </VBox>
+
+                <!-- red 2 -->
+                <VBox styleClass="dsh-kartica" spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                    <Label fx:id="lblStatusiNaslov" text="PRIJAVE PO STATUSU" styleClass="dsh-kpi-naslov"/>
+                    <BarChart fx:id="grafStatusi" animated="false" prefHeight="220" minHeight="190"
+                              legendVisible="false" categoryGap="10" styleClass="dsh-graf">
+                        <xAxis><NumberAxis side="BOTTOM" minorTickVisible="false" forceZeroInRange="true"/></xAxis>
+                        <yAxis><CategoryAxis side="LEFT"/></yAxis>
+                    </BarChart>
+                </VBox>
+
+                <VBox styleClass="dsh-kartica" spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                    <Label text="DUG KROZ GODINU (KM)" styleClass="dsh-kpi-naslov"/>
+                    <LineChart fx:id="grafDug" animated="false" prefHeight="220" minHeight="190"
+                               legendVisible="false" createSymbols="true" styleClass="dsh-graf">
+                        <xAxis><CategoryAxis side="BOTTOM"/></xAxis>
+                        <yAxis><NumberAxis side="LEFT" minorTickVisible="false" forceZeroInRange="true"/></yAxis>
+                    </LineChart>
+                    <Label text="Obaveza minus uplaćeno, zbirno od početka AG do kraja svakog mjeseca."
+                           styleClass="dsh-sitno" wrapText="true"/>
+                </VBox>
+
+                <VBox styleClass="dsh-kartica" spacing="8" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                    <Label text="OBAVIJESTI" styleClass="dsh-kpi-naslov"/>
+                    <VBox fx:id="boxObavijesti" spacing="8"/>
+                </VBox>
+            </GridPane>
+        </VBox>
+    </VBox>
+</ScrollPane>

@@ -30,10 +30,12 @@ import ba.sczenica.esekretar.service.AutomatskiBackup;
 import ba.sczenica.esekretar.service.BackupNotifikacijaPravilo;
 import ba.sczenica.esekretar.service.BackupService;
 import ba.sczenica.esekretar.service.CijenaService;
+import ba.sczenica.esekretar.service.DashboardService;
 import ba.sczenica.esekretar.service.IzvjestajService;
 import ba.sczenica.esekretar.service.KorisnikService;
 import ba.sczenica.esekretar.service.ListaCekanjaService;
 import ba.sczenica.esekretar.service.PrenosService;
+import ba.sczenica.esekretar.service.NotifikacijaPravilaStudenata;
 import ba.sczenica.esekretar.service.NotifikacijaService;
 import ba.sczenica.esekretar.service.PodaciKonekcije;
 import ba.sczenica.esekretar.service.PostavkeService;
@@ -80,6 +82,8 @@ public final class AppContext implements AutoCloseable {
     private SmjestajService smjestajService;
     private ListaCekanjaService listaCekanjaService;
     private PrenosService prenosService;
+    private DashboardService dashboardService;
+    private NotifikacijaPravilaStudenata notifikacijaPravilaStudenata;
     private UplataService uplataService;
     private BackupService backupService;
     private AutomatskiBackup automatskiBackup;
@@ -199,6 +203,25 @@ public final class AppContext implements AutoCloseable {
                     prijavaService(), uplataService(), transactionManager);
         }
         return prenosService;
+    }
+
+    // --- M-05 dashboard i NOT pravila za studente ---
+
+    public synchronized DashboardService dashboardService() {
+        if (dashboardService == null) {
+            dashboardService = new DashboardService(akademskaGodinaDao(), sobaService(), listaCekanjaService(),
+                    uplataService(), studentService(), Clock.systemDefaultZone());
+        }
+        return dashboardService;
+    }
+
+    /** Lista čekanja + slobodna mjesta, istek boravka, bez fotografije i uvjerenja (FR-18). */
+    public synchronized NotifikacijaPravilaStudenata notifikacijaPravilaStudenata() {
+        if (notifikacijaPravilaStudenata == null) {
+            notifikacijaPravilaStudenata = new NotifikacijaPravilaStudenata(akademskaGodinaDao(),
+                    listaCekanjaService(), studentService(), notifikacijaService(), Clock.systemDefaultZone());
+        }
+        return notifikacijaPravilaStudenata;
     }
 
     // --- N-04 uplate ---
