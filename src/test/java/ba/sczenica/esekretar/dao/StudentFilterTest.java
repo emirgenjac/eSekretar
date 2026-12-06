@@ -20,7 +20,7 @@ public class StudentFilterTest {
     public static StudentPregledRed red(long id, String ime, String prezime, Long prijavaId, StatusPrijave status) {
         return new StudentPregledRed(id, prijavaId, ime, prezime, "Edin", "061 552 019", 4L, "ZDK", "Kakanj",
                 "Alije Izetbegovića 33", Spol.M, ime.toLowerCase() + "@gmail.com", "062 774 093", "090900317004" + id, "11K774012",
-                false, null, null, true, status, prijavaId == null ? null : StanjeSmjestaja.BEZ_SMJESTAJA,
+                false, null, null, null, true, status, prijavaId == null ? null : StanjeSmjestaja.BEZ_SMJESTAJA,
                 prijavaId == null ? null : "09-130-820-31" + id + "/26",
                 prijavaId == null ? null : "Politehnički fakultet", "III", 4, 2024, LocalDate.of(2026, 9, 9),
                 "2691", true, prijavaId != null && id % 2 == 0, null, null, BigDecimal.ZERO);
@@ -87,7 +87,7 @@ public class StudentFilterTest {
 
     public static StudentPregledRed strani(long id, String ime, String prezime, String pasos, String drzava) {
         return new StudentPregledRed(id, 100L + id, ime, prezime, null, null, null, null, null, null, Spol.Z,
-                null, null, null, null, true, pasos, drzava, false, StatusPrijave.PRIJAVLJEN,
+                null, null, null, null, true, pasos, drzava, null, false, StatusPrijave.PRIJAVLJEN,
                 StanjeSmjestaja.BEZ_SMJESTAJA, null, "Filozofski fakultet", "II", null, null, null, null, true,
                 false, null, null, BigDecimal.ZERO);
     }

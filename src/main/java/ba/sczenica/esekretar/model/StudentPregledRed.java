@@ -6,7 +6,7 @@ import java.time.LocalDate;
 /**
  * Jedan red liste studenata (D05-01): student i, ako postoji, njegova prijava u izabranoj AG.
  * Kolone i redoslijed prate Excel sekretarice (SRS §8.2). Fotografija se ne učitava, samo da li postoji.
- * Prijava polja su null kad student nema prijavu u toj AG.
+ * Prijava polja su null kad student nema prijavu u toj AG. {@code boravakDo} ima samo strani student.
  */
 public record StudentPregledRed(
         Long studentId,
@@ -27,6 +27,7 @@ public record StudentPregledRed(
         boolean strani,
         String brojPasosa,
         String drzava,
+        LocalDate boravakDo,
         boolean imaFotografiju,
         StatusPrijave status,
         StanjeSmjestaja stanjeSmjestaja,

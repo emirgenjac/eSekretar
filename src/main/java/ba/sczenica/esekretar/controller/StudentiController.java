@@ -100,6 +100,39 @@ public class StudentiController {
         this.onOtvori = Objects.requireNonNull(onOtvori);
     }
 
+    /** Filteri koje otvara obavijest s dashboarda (M-05). */
+    public enum BrziFilter {
+        /** Strani studenti s prijavom u AG (istek boravka). */
+        STRANI,
+        /** Primljeni bez fotografije. */
+        BEZ_FOTOGRAFIJE,
+        /** Primljeni kojima fali uvjerenje. */
+        NEDOSTAJU_UVJERENJA
+    }
+
+    /** Postavi filtere tako da lista pokaže iste studente kao obavijest (pravila u NotifikacijaPravilaStudenata). */
+    public void primijeniBrziFilter(BrziFilter filter) {
+        onOcisti();
+        switch (Objects.requireNonNull(filter)) {
+            case STRANI -> chkStrani.setSelected(true);
+            case BEZ_FOTOGRAFIJE -> {
+                izaberiStatus(StatusPrijave.PRIMLJEN);
+                chkBezFoto.setSelected(true);
+            }
+            case NEDOSTAJU_UVJERENJA -> {
+                izaberiStatus(StatusPrijave.PRIMLJEN);
+                chkUvjerenja.setSelected(true);
+            }
+        }
+    }
+
+    private void izaberiStatus(StatusPrijave status) {
+        cbPrikaz.getItems().stream()
+                .filter(o -> o.vrijednost() != null && o.vrijednost().status() == status)
+                .findFirst()
+                .ifPresent(cbPrikaz::setValue);
+    }
+
     @FXML
     private void initialize() {
         napraviKolone();

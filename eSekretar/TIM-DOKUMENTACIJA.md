@@ -694,12 +694,26 @@ Napomene (ESK-30):
 
 #### M-05 Dashboard + NOT pravila (DSH) - Due 17.12.
 
-**Zavisi od:** M-01 (bolje N-02, N-04).
+**Zavisi od:** M-01 (bolje N-02, N-04). **ESK-31.**
 
-- [ ] Agregati: smjesteni, slobodna mjesta, lista cekanja, strani, dug
-- [ ] Pie/Bar/Line chartovi
-- [ ] Osvjezavanje pri promjeni godine/podataka
-- [ ] NOT pravila: lista cekanja+slobodna mjesta; istek boravka; bez foto/uvjerenja
+- [x] Agregati: smjesteni, slobodna mjesta, lista cekanja, strani, dug
+- [x] Bar/Line chartovi (pie izbačen, vidi napomene)
+- [x] Osvjezavanje pri promjeni godine/podataka
+- [x] NOT pravila: lista cekanja+slobodna mjesta; istek boravka; bez foto/uvjerenja
+- [x] `DashboardServiceTest` (7), `NotifikacijaPravilaStudenataTest` (16), `DashboardIT`
+
+Napomene (ESK-31):
+- Dashboard je prva stavka menija i početni ekran (D05-09). Pet kartica: popunjenost, slobodna mjesta M/Ž, lista čekanja M/Ž, strani studenti (kome boravak ističe) i dospjeli dug. Četiri grafikona: popunjenost po spratu, uplate po mjesecima (obaveza i uplaćeno), prijave po statusu i dug kroz godinu. Desno je prvih 5 s liste čekanja (klik na ime otvara karticu) i nepročitane obavijesti s linkom na ekran koji ih rješava.
+- Pie za statuse sam izbacio. Pet statusa s 61 primljenim i po 2-8 u ostalima se na torti ne mogu porediti, pa su statusi vodoravne trake, kao u mockupu. Line je "dug kroz godinu".
+- `DashboardService` ne računa ništa svoje. Sobe daje `SobaService.getSazetak` (isti broj kao ekran Sobe), lista `ListaCekanjaService.getLista`, uplate i dug `UplataService.getMatrica`, a statuse i strane `StudentService.getPregled`. "Dospjeli dug" je zbir pozitivnog `dugDospjeli` po kartici, tj. samo završeni mjeseci, kao `dug_dospjeli` u pogledu.
+- "Dug kroz godinu": za svaki mjesec koji je počeo, obaveza minus uplate za taj i sve ranije mjesece. Zadnja tačka je dug do danas. Mjeseci koji nisu počeli nemaju tačku, ali stoje na osi.
+- AG bez cijene ne ruši ekran. Kartica duga pokaže "—", a iznad je poruka da se cijena unese na "Akad. godine / cijena".
+- Osvježavanje: ekran se učitava iznova pri svakom otvaranju i na "Osvježi", u pozadini (NFR-04). Header još nema izbor AG (izuzetak iz Z-01), pa nova aktivna AG dođe kad se dashboard ponovo otvori.
+- `StudentPregledRed` je dobio `boravakDo` (kolona `student.boravak_do` već postoji u ER-u, migracija nije trebala).
+- NOT pravila su u `NotifikacijaPravilaStudenata`, po jedna obavijest po ključu: `LISTA_CEKANJA_SLOBODNO` (neko čeka, a ima slobodnih mjesta za njegov spol), `BORAVAK_ISTICE` (strani s prijavom u toku, boravak ističe za 30 dana ili je istekao), `BEZ_FOTOGRAFIJE` i `NEDOSTAJU_UVJERENJA` (samo PRIMLJEN). Poruka ima do 5 imena i "i još N".
+- Pravila se provjeravaju kad se otvori dashboard i, u pozadini, poslije svake promjene ekrana u glavnom prozoru. Servis pamti posljednju objavljenu poruku, pa ista poruka ne pravi novi toast niti vraća obavijest koju je sekretarica već pročitala. Kad se broj promijeni, objavi se nova. Kad uslov prestane, obavijest se ukloni.
+- Link iz obavijesti na Studente postavi filter: strani za boravak, "Status: primljen" + bez fotografije ili + nedostaju uvjerenja za druga dva pravila (`StudentiController.primijeniBrziFilter`).
+- Boje grafikona: plava pa narandžasta (#257de0, #f47230; u tamnoj temi #338ced, #e76624), provjerene za daltonizam. Kartice koriste boje AtlantaFX teme, pa tamna tema radi bez posebnog CSS-a.
 
 ---
 
@@ -830,7 +844,7 @@ Stanje Must zahtjeva (FR-01…FR-21) na dan 05.12.2026:
 | N-01…N-06 | FR-04, FR-07…09, FR-12, FR-15, FR-18, FR-19 | Done (PR #13, #14, #19, #20, #23, #24) |
 | M-01, M-02, M-03 | FR-05, FR-06, FR-10, FR-11, FR-14 | Done (PR #16, #17, #26) |
 | M-04 Prenos | FR-13 | Done (ESK-30) |
-| M-05 Dashboard + NOT pravila | FR-17, FR-18 | dogovoren izuzetak, Due 17.12. |
+| M-05 Dashboard + NOT pravila | FR-17, FR-18 | Done (ESK-31) |
 | E-05 Custom upiti | FR-16 | dogovoren izuzetak, Due 17.12. |
 | E-06 Uvoz Excel + Pregled kao Excel | FR-21, FR-15 | dogovoren izuzetak, Due 17.12. (čeka ga i `ExcelBackupIzvoz` u N-06) |
 | N-01 izbor AG u headeru | FR-04 | dogovoren izuzetak: header zasad samo prikazuje aktivnu AG, mijenja se na ekranu godina |

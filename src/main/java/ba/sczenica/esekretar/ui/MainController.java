@@ -3,6 +3,7 @@ package ba.sczenica.esekretar.ui;
 import ba.sczenica.esekretar.config.AppContext;
 import ba.sczenica.esekretar.controller.AkademskeGodineController;
 import ba.sczenica.esekretar.controller.BackupController;
+import ba.sczenica.esekretar.controller.DashboardController;
 import ba.sczenica.esekretar.controller.GlobalnaPretraga;
 import ba.sczenica.esekretar.controller.IzvjestajiController;
 import ba.sczenica.esekretar.controller.ListaCekanjaController;
@@ -12,6 +13,7 @@ import ba.sczenica.esekretar.controller.SobaDetaljiController;
 import ba.sczenica.esekretar.controller.SobeController;
 import ba.sczenica.esekretar.controller.StudentFormaController;
 import ba.sczenica.esekretar.controller.StudentiController;
+import ba.sczenica.esekretar.controller.StudentiController.BrziFilter;
 import ba.sczenica.esekretar.model.Notifikacija;
 import ba.sczenica.esekretar.service.NotifikacijaService;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
@@ -35,12 +37,17 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Popup;
 import javafx.util.Duration;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Glavni prozor: navigacija i jedan ekran u sredini. Ekrani ne znaju jedan za drugog;
  * ovdje se spajaju preko callbackova (npr. lista studenata -> kartica studenta).
  */
 public class MainController {
+
+    private static final Logger log = LoggerFactory.getLogger(MainController.class);
+    private static final String DASHBOARD = "/view/dashboard.fxml";
 
     private final AppContext appContext;
     private Long aktivnaGodinaId;
@@ -53,6 +60,8 @@ public class MainController {
     private Label lblGodina;
     @FXML
     private TextField txtPretraga;
+    @FXML
+    private Button navDashboard;
     @FXML
     private Button navStudenti;
     @FXML
@@ -110,7 +119,13 @@ public class MainController {
         osvjeziGodinu();
         new GlobalnaPretraga(txtPretraga, appContext.studentService(), () -> aktivnaGodinaId,
                 this::prikaziStudenta);
-        prikaziStudente();
+        // Dashboard je početni ekran (D05-09); on pri otvaranju provjeri i NOT pravila za studente.
+        prikaziDashboard();
+    }
+
+    @FXML
+    private void onDashboard() {
+        prikaziDashboard();
     }
 
     @FXML
@@ -240,8 +255,47 @@ public class MainController {
     }
 
     private void prikaziStudente() {
+        prikaziStudente(null);
+    }
+
+    /** Lista studenata, po želji s filterom iz obavijesti na dashboardu. */
+    private void prikaziStudente(BrziFilter filter) {
         StudentiController c = prikazi("/view/studenti.fxml", navStudenti);
         c.setOnOtvori(this::prikaziStudenta);
+        if (filter != null) {
+            c.primijeniBrziFilter(filter);
+        }
+    }
+
+    private void prikaziDashboard() {
+        DashboardController c = prikazi(DASHBOARD, navDashboard);
+        c.setNaSobe(this::prikaziSobe);
+        c.setNaUplate(this::onUplate);
+        c.setNaListuCekanja(this::prikaziListuCekanja);
+        c.setNaBackup(this::onBackup);
+        c.setNaStudente(this::prikaziStudente);
+        c.setNaOtvoriStudenta(id -> {
+            // Kartica otvorena s dashboarda vraća se na dashboard.
+            StudentFormaController k = prikazi("/view/student-forma.fxml", navDashboard);
+            k.setOnNazad("Dashboard", this::prikaziDashboard);
+            k.otvori(id);
+        });
+    }
+
+    /**
+     * FR-18: NOT pravila za studente (lista čekanja, boravak, foto, uvjerenja) poslije svake promjene ekrana,
+     * u pozadini. Pravilo objavi samo novu poruku, pa ovo ne pravi toast na svaki klik.
+     */
+    private void provjeriPravilaStudenata() {
+        Thread nit = new Thread(() -> {
+            try {
+                appContext.notifikacijaPravilaStudenata().provjeri();
+            } catch (RuntimeException e) {
+                log.warn("Provjera NOT pravila za studente nije uspjela", e);
+            }
+        }, "not-pravila-studenti");
+        nit.setDaemon(true);
+        nit.start();
     }
 
     private void prikaziStudenta(Long studentId) {
@@ -270,7 +324,10 @@ public class MainController {
             throw new UncheckedIOException("Ne mogu učitati ekran " + fxml, e);
         }
         sadrzaj.getChildren().setAll(ekran);
-        for (Button stavka : List.of(navStudenti, navListaCekanja, navSobe, navUplate, navPrenos, navIzvjestaji,
+        if (!DASHBOARD.equals(fxml)) {
+            provjeriPravilaStudenata();
+        }
+        for (Button stavka : List.of(navDashboard, navStudenti, navListaCekanja, navSobe, navUplate, navPrenos, navIzvjestaji,
                 navGodine, navKorisnici, navBackup, navHistorija, navPostavke)) {
             stavka.getStyleClass().remove("nav-aktivan");
         }
