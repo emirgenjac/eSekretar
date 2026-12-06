@@ -887,7 +887,17 @@ Napomene uz Z-03 (ESK-40):
 
 #### Z-04 Could PDF kartica (Emin)
 
-- [ ] PDF s fotografijom + dugme u detaljima
+**ESK-41.**
+
+- [x] PDF s fotografijom + dugme u detaljima
+
+Napomene uz Z-04 (ESK-41):
+- Dugme "PDF kartica" je u zaglavlju kartice studenta, pored "Obriši studenta". Novi student ga nema dok se ne snimi. PDF uzima podatke iz baze, pa izmjena koja nije snimljena ne ide na karticu.
+- Sadržaj (FR-23, UC-24): zaglavlje ustanove iz Postavki i datum, fotografija 35 × 47 mm gore desno (ili okvir "bez fotografije"), lični podaci, za stranog studenta državu, pasoš, program razmjene i boravak, pa za aktivnu AG prijavu, smještaj (sve sobe, i prije premještaja), uplate po mjesecima s dugom na danas i historiju statusa. Sekcija bez podataka ima jednu rečenicu umjesto prazne tabele.
+- A4 uspravno, isti font (Liberation Sans) i sive tabele kao izvještaji (D-07). Obična kartica stane na jednu stranu; duža ide dalje, zaglavlje tabele se ponavlja, a u podnožju svake strane je ime studenta i "Strana X od Y".
+- Kolona "Uplaćeno" piše isto što i tab Uplate ("0,00 (neplaćeno)", "nije dospjelo"). Ako AG nema cijenu, kartica se ipak napravi, samo bez uplata.
+- Snimanje ide istim putem kao izvoz izvještaja: `IzvozFajla.snimi(...)` (FileChooser s nazivom `Kartica_Prezime_Ime_datum.pdf`, posljednji folder, rad u pozadini, obavijest "Kartica je snimljena") i `SnimanjeFajla` (privremeni fajl pa zamjena, poruka kad je fajl otvoren u drugom programu). Oba sam izdvojio iz `IzvozFajla`/`IzvjestajService`, pa izvještaji rade kao i prije.
+- Kod: `KarticaStudentaService.pripremi(studentId)` skuplja `KarticaStudenta` iz postojećih servisa (bez novih tabela i upita), `KarticaStudentaPdf` crta PDF. Testovi: `KarticaStudentaServiceTest` (10, čita tekst iz PDF-a) i `KarticaStudentaIT`.
 
 ---
 

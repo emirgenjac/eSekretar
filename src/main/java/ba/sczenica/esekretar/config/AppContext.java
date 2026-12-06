@@ -31,6 +31,7 @@ import ba.sczenica.esekretar.service.BackupNotifikacijaPravilo;
 import ba.sczenica.esekretar.service.BackupService;
 import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.DashboardService;
+import ba.sczenica.esekretar.service.KarticaStudentaService;
 import ba.sczenica.esekretar.service.IzvjestajService;
 import ba.sczenica.esekretar.service.KorisnikService;
 import ba.sczenica.esekretar.service.ListaCekanjaService;
@@ -83,6 +84,7 @@ public final class AppContext implements AutoCloseable {
     private ListaCekanjaService listaCekanjaService;
     private PrenosService prenosService;
     private DashboardService dashboardService;
+    private KarticaStudentaService karticaStudentaService;
     private NotifikacijaPravilaStudenata notifikacijaPravilaStudenata;
     private UplataService uplataService;
     private BackupService backupService;
@@ -213,6 +215,15 @@ public final class AppContext implements AutoCloseable {
                     uplataService(), studentService(), Clock.systemDefaultZone());
         }
         return dashboardService;
+    }
+
+    public synchronized KarticaStudentaService karticaStudentaService() {
+        if (karticaStudentaService == null) {
+            karticaStudentaService = new KarticaStudentaService(studentService(), prijavaService(), smjestajService(),
+                    sobaService(), uplataService(), akademskaGodinaDao(), postavkeService(),
+                    Clock.systemDefaultZone());
+        }
+        return karticaStudentaService;
     }
 
     /** Lista čekanja + slobodna mjesta, istek boravka, bez fotografije i uvjerenja (FR-18). */

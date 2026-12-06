@@ -21,20 +21,13 @@ import ba.sczenica.esekretar.report.ExcelExporter;
 import ba.sczenica.esekretar.report.Exporter;
 import ba.sczenica.esekretar.report.FormatIzvoza;
 import ba.sczenica.esekretar.report.Formatiranje;
-import ba.sczenica.esekretar.report.IzvozException;
 import ba.sczenica.esekretar.report.Kolona;
 import ba.sczenica.esekretar.report.PdfExporter;
+import ba.sczenica.esekretar.report.SnimanjeFajla;
 import ba.sczenica.esekretar.report.TableData;
-import java.io.IOException;
-import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.file.AccessDeniedException;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.FileSystemException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -472,48 +465,12 @@ public class IzvjestajService {
 
     // --- izvoz ---
 
-    /**
-     * Snima izvještaj u fajl. Piše se u privremeni fajl u istom folderu pa se zamijeni, tako da prekinut izvoz
-     * ne ostavi pola fajla. Ako je fajl otvoren u drugom programu, poruka je iz D-07 §9 (TC-FR15-11).
-     */
+    /** Snima izvještaj u fajl preko privremenog fajla (vidi {@link SnimanjeFajla}). */
     public void izvezi(TableData podaci, FormatIzvoza format, Path fajl) {
         Objects.requireNonNull(podaci, "podaci");
         Objects.requireNonNull(format, "format");
-        Path cilj = fajl.toAbsolutePath();
-        Path folder = cilj.getParent();
         Exporter exporter = format == FormatIzvoza.PDF ? pdf : excel;
-        Path privremeni = null;
-        try {
-            privremeni = Files.createTempFile(folder, ".esekretar-izvoz-", "." + format.ekstenzija());
-            try (OutputStream out = Files.newOutputStream(privremeni)) {
-                exporter.izvezi(podaci, out);
-            }
-            try {
-                Files.move(privremeni, cilj, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(privremeni, cilj, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } catch (FileSystemException e) {
-            if (Files.exists(cilj) && (e instanceof AccessDeniedException || zauzet(e))) {
-                throw new IzvozException(IzvozException.FAJL_OTVOREN, e);
-            }
-            throw new IzvozException("Fajl se ne može snimiti u izabrani folder: " + e.getMessage(), e);
-        } catch (IOException e) {
-            throw new IzvozException("Izvoz nije uspio: " + e.getMessage(), e);
-        } finally {
-            if (privremeni != null) {
-                try {
-                    Files.deleteIfExists(privremeni);
-                } catch (IOException ignorisano) {
-                    // privremeni fajl je već premješten ili ga nije moguće obrisati
-                }
-            }
-        }
-    }
-
-    private static boolean zauzet(FileSystemException e) {
-        String poruka = String.valueOf(e.getMessage()) + " " + String.valueOf(e.getReason());
-        return poruka.contains("another process") || poruka.contains("being used");
+        SnimanjeFajla.snimi(fajl, format.ekstenzija(), out -> exporter.izvezi(podaci, out));
     }
 
     // --- pomoćno ---

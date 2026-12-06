@@ -282,19 +282,19 @@ public class PdfExporter implements Exporter {
         };
     }
 
-    private static PdfFont font(byte[] bajtovi) throws IOException {
+    static PdfFont font(byte[] bajtovi) throws IOException {
         return PdfFontFactory.createFont(bajtovi, PdfEncodings.IDENTITY_H,
                 PdfFontFactory.EmbeddingStrategy.FORCE_EMBEDDED);
     }
 
-    private static synchronized byte[] regular() {
+    static synchronized byte[] regular() {
         if (fontRegular == null) {
             fontRegular = ucitaj(FONT);
         }
         return fontRegular;
     }
 
-    private static synchronized byte[] boldBajtovi() {
+    static synchronized byte[] boldBajtovi() {
         if (fontBold == null) {
             fontBold = ucitaj(FONT_BOLD);
         }
