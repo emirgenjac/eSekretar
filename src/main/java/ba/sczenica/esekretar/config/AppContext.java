@@ -8,6 +8,7 @@ import ba.sczenica.esekretar.dao.impl.BackupZapisDaoImpl;
 import ba.sczenica.esekretar.dao.impl.JdbcAkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcAuditDao;
 import ba.sczenica.esekretar.dao.impl.JdbcCijenaSmjestajaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcExcelPregledDao;
 import ba.sczenica.esekretar.dao.impl.JdbcCustomUpitDao;
 import ba.sczenica.esekretar.dao.impl.JdbcUpitSablonDao;
 import ba.sczenica.esekretar.dao.impl.JdbcFotografijaDao;
@@ -34,6 +35,7 @@ import ba.sczenica.esekretar.service.BackupService;
 import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.CustomUpitService;
 import ba.sczenica.esekretar.service.DashboardService;
+import ba.sczenica.esekretar.service.ExcelUvozService;
 import ba.sczenica.esekretar.service.KarticaStudentaService;
 import ba.sczenica.esekretar.service.IzvjestajService;
 import ba.sczenica.esekretar.service.KorisnikService;
@@ -94,6 +96,7 @@ public final class AppContext implements AutoCloseable {
     private AutomatskiBackup automatskiBackup;
     private IzvjestajService izvjestajService;
     private CustomUpitService customUpitService;
+    private ExcelUvozService excelUvozService;
     private final Session session = new Session();
     private AuthService authService;
     private KorisnikService korisnikService;
@@ -269,6 +272,17 @@ public final class AppContext implements AutoCloseable {
                     auditService());
         }
         return customUpitService;
+    }
+
+    // --- E-06 uvoz Excela i Pregled kao Excel ---
+
+    public synchronized ExcelUvozService excelUvozService() {
+        if (excelUvozService == null) {
+            excelUvozService = new ExcelUvozService(studentService(), prijavaService(), smjestajService(),
+                    uplataService(), sobaDao(), new JdbcExcelPregledDao(transactionManager),
+                    akademskaGodinaService(), transactionManager);
+        }
+        return excelUvozService;
     }
 
     // --- N-06 backup (ekran u glavnom meniju) ---

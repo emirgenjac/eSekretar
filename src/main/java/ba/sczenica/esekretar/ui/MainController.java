@@ -67,6 +67,8 @@ public class MainController {
     @FXML
     private Button navCustomUpiti;
     @FXML
+    private Button navUvozExcel;
+    @FXML
     private Button navListaCekanja;
     @FXML
     private Button navGodine;
@@ -141,6 +143,11 @@ public class MainController {
     }
 
     @FXML
+    private void onUvozExcel() {
+        prikazi("/view/uvoz-excel.fxml", navUvozExcel);
+    }
+
+    @FXML
     private void onListaCekanja() {
         prikaziListuCekanja();
     }
@@ -182,7 +189,7 @@ public class MainController {
     @FXML
     private void onBackup() {
         BackupController c = prikazi("/view/backup.fxml", navBackup);
-        c.postavi(appContext.backupService(), null, () -> {
+        c.postavi(appContext.backupService(), appContext.excelUvozService(), () -> {
             if (appContext.config().prijavaUkljucena()) {
                 appContext.authService().odjavi();
                 appContext.navigator().showLogin();
@@ -334,7 +341,7 @@ public class MainController {
         if (!DASHBOARD.equals(fxml)) {
             provjeriPravilaStudenata();
         }
-        for (Button stavka : List.of(navDashboard, navStudenti, navCustomUpiti, navListaCekanja, navSobe, navUplate, navPrenos, navIzvjestaji,
+        for (Button stavka : List.of(navDashboard, navStudenti, navCustomUpiti, navUvozExcel, navListaCekanja, navSobe, navUplate, navPrenos, navIzvjestaji,
                 navGodine, navKorisnici, navBackup, navHistorija, navPostavke)) {
             stavka.getStyleClass().remove("nav-aktivan");
         }
