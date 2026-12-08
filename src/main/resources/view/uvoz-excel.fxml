@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- ESK-26 Uvoz Excel (FR-21, mockup 04). Kolone fajla su primjer iz SRS §8.2. -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ba.sczenica.esekretar.controller.UvozExcelController"
+      styleClass="stu-ekran" spacing="10" stylesheets="@../css/studenti.css">
+    <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+
+    <Label text="Uvoz Excel" styleClass="naslov"/>
+
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label text="Akademska godina"/>
+        <ComboBox fx:id="cbGodina" prefWidth="180"/>
+        <Button text="Odaberi fajl" onAction="#onOdaberi"/>
+        <Label fx:id="lblFajl" text="Fajl nije odabran"/>
+        <Button text="Učitaj i pregledaj" onAction="#onUcitaj" defaultButton="true"/>
+    </HBox>
+
+    <TableView fx:id="tabela" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colRed" text="#" prefWidth="50"/>
+            <TableColumn fx:id="colPrezime" text="Prezime" prefWidth="140"/>
+            <TableColumn fx:id="colIme" text="Ime" prefWidth="120"/>
+            <TableColumn fx:id="colJmbg" text="JMBG" prefWidth="130"/>
+            <TableColumn fx:id="colFakultet" text="Fakultet" prefWidth="180"/>
+            <TableColumn fx:id="colSoba" text="Soba" prefWidth="70"/>
+            <TableColumn fx:id="colStatus" text="Status" prefWidth="280"/>
+        </columns>
+    </TableView>
+
+    <Label fx:id="lblSazetak" text="Redova: 0"/>
+
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Button fx:id="btnUvezi" text="Uvezi ispravne" onAction="#onUvezi" disable="true"/>
+        <Button fx:id="btnGreske" text="Izvještaj grešaka" onAction="#onGreske" disable="true"/>
+        <Button text="Pregled kao Excel" onAction="#onPregled"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Otkaži" onAction="#onOtkazi" cancelButton="true"/>
+    </HBox>
+</VBox>

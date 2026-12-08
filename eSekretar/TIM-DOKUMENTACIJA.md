@@ -608,12 +608,12 @@ Napomena: feature testove dodavati uz feature. `v0.1.0` je na trenutnom `main`, 
 
 **Zavisi od:** M-01, N-03, N-04, N-01/AKG-06; N-05 ExcelExporter.
 
-- [ ] Citanje .xlsx (POI), pregled prije uvoza
-- [ ] Mapiranje kolona (ime/prezime, kanton, fakultet, mjeseci, soba)
-- [ ] Validacija + izvjestaj gresaka
-- [ ] Uvoz u transakciji za izabranu godinu (ADMIN ekran)
-- [ ] Izvjestaj "Pregled kao Excel" (sve kolone + mjeseci)
-- [ ] Dugme **Izvezi .xlsx** -> snimi fajl kompatibilan sa starim Excelom (rezerva)
+- [x] Citanje .xlsx (POI), pregled prije uvoza
+- [x] Mapiranje kolona (ime/prezime, kanton, fakultet, mjeseci, soba) — tačno SRS §8.2, bez dodatnih kolona
+- [x] Validacija + izvjestaj gresaka
+- [x] Uvoz u transakciji za izabranu godinu (meni „Uvoz Excel“)
+- [x] Izvjestaj "Pregled kao Excel" (sve kolone + mjeseci, sheetovi aktivni/razduzeni)
+- [x] Dugme **Izvezi .xlsx** na backup ekranu (`ExcelBackupIzvoz`) i „Pregled kao Excel“ — fajl se može ponovo učitati
 
 ---
 
@@ -816,7 +816,7 @@ Napomene uz N-05 (ESK-36):
 - [x] Unit test BackupService (+ `BackupRestoreIT` nad pravom bazom)
 - [x] NOT: backup stariji od `notifikacija.backup_dana` (`BACKUP_ZASTARIO`)
 - [x] NOT: neplacen prošli mjesec (`NEPLACEN_MJESEC`, uradjeno u N-04: `UplataService.provjeriNeplacenPrethodniMjesec`, pri otvaranju glavnog prozora i poslije svake izmjene uplata)
-- Spojeno s E-03 i E-04: `PostavkeService` je `BackupPostavke`, `NotifikacijaService` je `NotifikacijaObjava`, odjava iz backupa ide preko `OdjavaKorisnika`. `ExcelBackupIzvoz` i dalje ceka E-06 (u `MainController` se salje `null`).
+- Spojeno s E-03 i E-04: `PostavkeService` je `BackupPostavke`, `NotifikacijaService` je `NotifikacijaObjava`, odjava iz backupa ide preko `OdjavaKorisnika`. `ExcelBackupIzvoz` je `ExcelUvozService` (E-06): backup ekran više ne dobija `null`.
 
 ---
 
@@ -847,7 +847,7 @@ Stanje Must zahtjeva (FR-01…FR-21) na dan 05.12.2026:
 | M-04 Prenos | FR-13 | Done (ESK-30) |
 | M-05 Dashboard + NOT pravila | FR-17, FR-18 | Done (ESK-31) |
 | E-05 Custom upiti | FR-16 | Done (ESK-25) |
-| E-06 Uvoz Excel + Pregled kao Excel | FR-21, FR-15 | dogovoren izuzetak, Due 17.12. (čeka ga i `ExcelBackupIzvoz` u N-06) |
+| E-06 Uvoz Excel + Pregled kao Excel | FR-21, FR-15 | implementirano na `feature/ESK-26-Excel-Import` (dogovoren izuzetak, Due 17.12.) |
 | N-01 izbor AG u headeru | FR-04 | dogovoren izuzetak: header zasad samo prikazuje aktivnu AG, mijenja se na ekranu godina |
 
 Pravila freeze-a (od taga `v0.9.0`):
