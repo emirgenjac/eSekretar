@@ -65,6 +65,8 @@ public class MainController {
     @FXML
     private Button navStudenti;
     @FXML
+    private Button navCustomUpiti;
+    @FXML
     private Button navListaCekanja;
     @FXML
     private Button navGodine;
@@ -131,6 +133,11 @@ public class MainController {
     @FXML
     private void onStudenti() {
         prikaziStudente();
+    }
+
+    @FXML
+    private void onCustomUpiti() {
+        prikazi("/view/custom-upit.fxml", navCustomUpiti);
     }
 
     @FXML
@@ -327,7 +334,7 @@ public class MainController {
         if (!DASHBOARD.equals(fxml)) {
             provjeriPravilaStudenata();
         }
-        for (Button stavka : List.of(navDashboard, navStudenti, navListaCekanja, navSobe, navUplate, navPrenos, navIzvjestaji,
+        for (Button stavka : List.of(navDashboard, navStudenti, navCustomUpiti, navListaCekanja, navSobe, navUplate, navPrenos, navIzvjestaji,
                 navGodine, navKorisnici, navBackup, navHistorija, navPostavke)) {
             stavka.getStyleClass().remove("nav-aktivan");
         }

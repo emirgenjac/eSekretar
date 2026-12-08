@@ -8,6 +8,8 @@ import ba.sczenica.esekretar.dao.impl.BackupZapisDaoImpl;
 import ba.sczenica.esekretar.dao.impl.JdbcAkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcAuditDao;
 import ba.sczenica.esekretar.dao.impl.JdbcCijenaSmjestajaDao;
+import ba.sczenica.esekretar.dao.impl.JdbcCustomUpitDao;
+import ba.sczenica.esekretar.dao.impl.JdbcUpitSablonDao;
 import ba.sczenica.esekretar.dao.impl.JdbcFotografijaDao;
 import ba.sczenica.esekretar.dao.impl.JdbcIzvjestajDao;
 import ba.sczenica.esekretar.dao.impl.JdbcKorisnikDao;
@@ -30,6 +32,7 @@ import ba.sczenica.esekretar.service.AutomatskiBackup;
 import ba.sczenica.esekretar.service.BackupNotifikacijaPravilo;
 import ba.sczenica.esekretar.service.BackupService;
 import ba.sczenica.esekretar.service.CijenaService;
+import ba.sczenica.esekretar.service.CustomUpitService;
 import ba.sczenica.esekretar.service.DashboardService;
 import ba.sczenica.esekretar.service.KarticaStudentaService;
 import ba.sczenica.esekretar.service.IzvjestajService;
@@ -90,6 +93,7 @@ public final class AppContext implements AutoCloseable {
     private BackupService backupService;
     private AutomatskiBackup automatskiBackup;
     private IzvjestajService izvjestajService;
+    private CustomUpitService customUpitService;
     private final Session session = new Session();
     private AuthService authService;
     private KorisnikService korisnikService;
@@ -254,6 +258,17 @@ public final class AppContext implements AutoCloseable {
                     sobaService(), uplataService(), postavkeService(), Clock.systemDefaultZone());
         }
         return izvjestajService;
+    }
+
+    // --- E-05 custom upiti ---
+
+    public synchronized CustomUpitService customUpitService() {
+        if (customUpitService == null) {
+            customUpitService = new CustomUpitService(new JdbcCustomUpitDao(transactionManager),
+                    new JdbcUpitSablonDao(transactionManager), transactionManager, this::trenutniKorisnikId,
+                    auditService());
+        }
+        return customUpitService;
     }
 
     // --- N-06 backup (ekran u glavnom meniju) ---

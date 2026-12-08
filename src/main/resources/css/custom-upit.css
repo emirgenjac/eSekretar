@@ -1,0 +1,9 @@
+.toggle-button.kolona-cvor {
+    -fx-background-radius: 12;
+    -fx-padding: 4 10 4 10;
+}
+
+.toggle-button.kolona-cvor:selected {
+    -fx-background-color: #257de0;
+    -fx-text-fill: white;
+}
