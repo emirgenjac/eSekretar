@@ -34,7 +34,6 @@ public class SobaDijalogController {
     @FXML private TextField brojPolje;
     @FXML private Spinner<Integer> spratPolje;
     @FXML private Spinner<Integer> kapacitetPolje;
-    @FXML private ComboBox<TipSobe> tipPolje;
     @FXML private ComboBox<StatusSobe> statusPolje;
     @FXML private TextArea napomenaPolje;
     @FXML private Label greskaLabel;
@@ -77,7 +76,6 @@ public class SobaDijalogController {
                 SobaService.MIN_KAPACITET, SobaService.MAX_KAPACITET, 2));
         spratPolje.setEditable(true);
         kapacitetPolje.setEditable(true);
-        tipPolje.getItems().setAll(TipSobe.values());
         statusPolje.getItems().setAll(StatusSobe.values());
         greskaLabel.setManaged(false);
         greskaLabel.setVisible(false);
@@ -97,7 +95,6 @@ public class SobaDijalogController {
         brojPolje.setText(s.getBroj());
         spratPolje.getValueFactory().setValue(s.getSprat());
         kapacitetPolje.getValueFactory().setValue(Math.max(SobaService.MIN_KAPACITET, s.getKapacitet()));
-        tipPolje.setValue(s.getTip());
         statusPolje.setValue(s.getStatus() == null ? StatusSobe.AKTIVNA : s.getStatus());
         napomenaPolje.setText(s.getNapomena());
     }
@@ -112,7 +109,9 @@ public class SobaDijalogController {
             prikaziGresku(e.getMessage());
             return false;
         }
-        s.setTip(tipPolje.getValue());
+        if (s.getTip() == null) {
+            s.setTip(TipSobe.MUSKA);
+        }
         s.setStatus(statusPolje.getValue());
         s.setNapomena(napomenaPolje.getText());
         try {

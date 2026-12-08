@@ -1,6 +1,7 @@
 package ba.sczenica.esekretar.controller;
 
 import ba.sczenica.esekretar.config.AppContext;
+import ba.sczenica.esekretar.excel.ExcelKolone;
 import ba.sczenica.esekretar.excel.ExcelRed;
 import ba.sczenica.esekretar.model.AkademskaGodina;
 import ba.sczenica.esekretar.report.FormatIzvoza;
@@ -9,8 +10,13 @@ import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import ba.sczenica.esekretar.service.ValidacijaException;
 import ba.sczenica.esekretar.ui.AlertUtil;
 import java.io.File;
+import java.math.BigDecimal;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -23,6 +29,8 @@ import javafx.stage.FileChooser;
 
 /** Uvoz Excela i izvoz „Pregled kao Excel“ (FR-21, mockup 04). */
 public class UvozExcelController {
+
+    private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("d.M.uuuu.");
 
     private final ExcelUvozService uvoz;
     private final AppContext app;
@@ -38,20 +46,6 @@ public class UvozExcelController {
     @FXML
     private TableView<ExcelRed> tabela;
     @FXML
-    private TableColumn<ExcelRed, String> colRed;
-    @FXML
-    private TableColumn<ExcelRed, String> colPrezime;
-    @FXML
-    private TableColumn<ExcelRed, String> colIme;
-    @FXML
-    private TableColumn<ExcelRed, String> colJmbg;
-    @FXML
-    private TableColumn<ExcelRed, String> colFakultet;
-    @FXML
-    private TableColumn<ExcelRed, String> colSoba;
-    @FXML
-    private TableColumn<ExcelRed, String> colStatus;
-    @FXML
     private Button btnUvezi;
     @FXML
     private Button btnGreske;
@@ -65,14 +59,45 @@ public class UvozExcelController {
     private void initialize() {
         cbGodina.setItems(FXCollections.observableArrayList(app.akademskaGodinaService().getSve()));
         cbGodina.getSelectionModel().select(app.akademskaGodinaService().getAktivna());
-        colRed.setCellValueFactory(c -> new SimpleStringProperty(Integer.toString(c.getValue().brojReda())));
-        colPrezime.setCellValueFactory(c -> tekst(c.getValue().prezime()));
-        colIme.setCellValueFactory(c -> tekst(c.getValue().ime()));
-        colJmbg.setCellValueFactory(c -> tekst(c.getValue().jmbg()));
-        colFakultet.setCellValueFactory(c -> tekst(c.getValue().fakultet()));
-        colSoba.setCellValueFactory(c -> tekst(c.getValue().soba()));
-        colStatus.setCellValueFactory(c -> tekst(c.getValue().status()));
+        tabela.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+        List<TableColumn<ExcelRed, String>> kolone = new ArrayList<>();
+        kolone.add(kolona("#", 50, r -> Integer.toString(r.brojReda())));
+        kolone.add(kolona("Prezime", 130, ExcelRed::prezime));
+        kolone.add(kolona("Ime roditelja", 120, ExcelRed::imeRoditelja));
+        kolone.add(kolona("Ime", 110, ExcelRed::ime));
+        kolone.add(kolona("Telefoni roditelja", 160, r -> String.join(", ", r.telefoniRoditelja())));
+        kolone.add(kolona("Kanton", 70, ExcelRed::kanton));
+        kolone.add(kolona("Općina", 110, ExcelRed::opcina));
+        kolone.add(kolona("Adresa", 160, ExcelRed::adresa));
+        kolone.add(kolona("Spol", 50, ExcelRed::spol));
+        kolone.add(kolona("E-mail", 180, ExcelRed::email));
+        kolone.add(kolona("Telefon", 110, ExcelRed::telefon));
+        kolone.add(kolona("Broj ugovora", 160, ExcelRed::brojUgovora));
+        kolone.add(kolona("Fakultet", 180, ExcelRed::fakultet));
+        kolone.add(kolona("Godina studija", 110, ExcelRed::godinaStudija));
+        kolone.add(kolona("Trajanje studija", 110, r -> broj(r.trajanjeStudija())));
+        kolone.add(kolona("Godina upisa", 100, r -> broj(r.godinaUpisa())));
+        kolone.add(kolona("JMBG", 130, ExcelRed::jmbg));
+        kolone.add(kolona("Broj lične", 110, ExcelRed::brojLicne));
+        kolone.add(kolona("Datum prijave", 110, r -> datum(r.datumPrijave())));
+        kolone.add(kolona("Soba", 60, ExcelRed::soba));
+        kolone.add(kolona("Datum zaduženja", 120, r -> datum(r.datumZaduzenja())));
+        kolone.add(kolona("Broj kartice", 90, ExcelRed::brojKartice));
+        kolone.add(kolona("Ljekarsko uvjerenje", 80, r -> da(r.ljekarsko())));
+        kolone.add(kolona("Fakultetsko uvjerenje", 80, r -> da(r.fakultetsko())));
+        for (int mjesec : ExcelKolone.MJESECI) {
+            kolone.add(kolona(Integer.toString(mjesec), 70, r -> iznos(r, mjesec)));
+        }
+        kolone.add(kolona("Status", 280, ExcelRed::status));
+        tabela.getColumns().setAll(kolone);
         osvjeziSazetak();
+    }
+
+    private static TableColumn<ExcelRed, String> kolona(String naslov, double sirina, Function<ExcelRed, String> vrijednost) {
+        TableColumn<ExcelRed, String> kolona = new TableColumn<>(naslov);
+        kolona.setPrefWidth(sirina);
+        kolona.setCellValueFactory(c -> tekst(vrijednost.apply(c.getValue())));
+        return kolona;
     }
 
     @FXML
@@ -172,5 +197,22 @@ public class UvozExcelController {
 
     private static SimpleStringProperty tekst(String vrijednost) {
         return new SimpleStringProperty(vrijednost == null ? "" : vrijednost);
+    }
+
+    private static String broj(Integer vrijednost) {
+        return vrijednost == null ? "" : vrijednost.toString();
+    }
+
+    private static String datum(LocalDate vrijednost) {
+        return vrijednost == null ? "" : DATUM.format(vrijednost);
+    }
+
+    private static String da(boolean vrijednost) {
+        return vrijednost ? "DA" : "";
+    }
+
+    private static String iznos(ExcelRed red, int mjesec) {
+        BigDecimal iznos = red.uplate().get(mjesec);
+        return iznos == null ? "" : iznos.toPlainString().replace('.', ',');
     }
 }

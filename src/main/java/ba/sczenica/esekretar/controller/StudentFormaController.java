@@ -858,7 +858,7 @@ public class StudentFormaController {
     /** "20 · 2. sprat, ženska"; ako soba u međuvremenu nestane, samo id. */
     private String opisSobe(Long sobaId) {
         return sobaService.getSoba(sobaId)
-                .map(so -> so.getBroj() + " · " + Soba.nazivSprata(so.getSprat()) + ", " + so.getTip().getNaziv())
+                .map(so -> so.getBroj() + " · " + Soba.nazivSprata(so.getSprat()))
                 .orElse("#" + sobaId);
     }
 

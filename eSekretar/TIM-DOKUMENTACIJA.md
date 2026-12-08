@@ -669,7 +669,7 @@ Napomene uz M-02 (ESK-28):
 Napomene uz M-03 (ESK-29):
 - Ekran "Lista čekanja" je u glavnom meniju odmah ispod Studenti (D05-04). Tabovi: na listi, primljeni naknadno, odbijeni; filter po spolu; iznad tabele broj na listi i slobodna mjesta M/Ž.
 - Rang: bodovi opadajuće, kod istih bodova ranije predata prijava; bez bodova ili bez datuma ide na kraj. Isti redoslijed koristi i izvještaj "Lista čekanja" (prije je gledao samo bodove). Dvoklik na bodove ih mijenja i lista se odmah preračuna.
-- "Primi" (D05-05) zove `ListaCekanjaService.primi()`: u jednoj transakciji `primljen_naknadno`, status PRIMLJEN i `SmjestajService.zaduzi(...)`. Ako zaduženje padne (puna soba, pogrešan tip, datum van AG), student ostaje na listi i u historiji nema traga. Nude se samo aktivne sobe sa slobodnim mjestom za spol studenta.
+- "Primi" (D05-05) zove `ListaCekanjaService.primi()`: u jednoj transakciji `primljen_naknadno`, status PRIMLJEN i `SmjestajService.zaduzi(...)`. Ako zaduženje padne (puna soba, u sobi je drugi spol, datum van AG), student ostaje na listi i u historiji nema traga. Nude se aktivne sobe sa slobodnim mjestom koje su prazne ili u njima već stanuje isti spol.
 - "Odbij" (D05-06) traži razlog (do 500 znakova). Razlog ide u `prijava.razlog_odbijanja` i u napomenu historije. Isti dijalog je i na kartici studenta.
 - Kartica studenta (D05-03) ima "Stavi na listu čekanja" (samo PRIJAVLJEN, u historiju ide "bodovi 41,50") i "Odbij" (PRIJAVLJEN ili LISTA_CEKANJA). Kartica otvorena s liste čekanja vraća se na listu.
 - Nova polja se ne upisuju kroz `PrijavaDao.update`, nego posebnim metodama (`oznaciPrimljenNaknadno`, `updateRazlogOdbijanja`, `updateBodovi`), da forma prijave ne pregazi status ili razlog. Migracija nije trebala.
@@ -759,7 +759,7 @@ Napomene (ESK-31):
 Napomene uz N-03 (ESK-34):
 - Zaduziti se moze prijava PRIJAVLJEN (prelazi u PRIMLJEN) ili PRIMLJEN bez aktivnog smjestaja. LISTA_CEKANJA, ODBIJEN i ISELJEN se odbijaju.
 - Za M-03 "Primi": postaviti `primljen_naknadno`, `PrijavaService.promijeniStatus(PRIMLJEN)`, pa `SmjestajService.zaduzi(...)`, sve u jednoj `tx.inTransaction`.
-- Soba mora biti aktivna, tip sobe = spol studenta, mora imati slobodno mjesto. Soba se zakljucava (`SobaDao.zakljucajZaIzmjenu`) prije provjere kapaciteta.
+- Soba mora biti aktivna i imati slobodno mjesto. Prazna soba prima oba spola; ako u njoj već stanuje muškarac, žena ne može ući, i obrnuto. Soba se zakljucava (`SobaDao.zakljucajZaIzmjenu`) prije provjere. Kolona `soba.tip` ostaje u bazi, ali se ne koristi za ovo pravilo.
 - Datum zaduzenja, premjestaja i razduzenja je u periodu AG prijave; razduzenje i premjestaj ne mogu biti prije zaduzenja.
 - Premjestaj: stari red dobije datum i razlog PREMJESTAJ, novi se otvori istog dana; status ostaje PRIMLJEN.
 - Razduzenje (iseljenje, kraj AG, ostalo) prebacuje prijavu u ISELJEN; napomena ide u historiju statusa. Upozorenje o dugu iz D06-04 dodano u N-04.
@@ -833,7 +833,7 @@ Napomene uz N-05 (ESK-36):
 Integracija (ESK-38):
 - Kartica studenta ima tab "Smještaj": trenutna soba, historija smještaja u AG i dugmad Zaduži sobu / Premjesti / Razduži. Premjesti i Razduži otvaraju iste dijaloge kao ekran Sobe (D06-04 s upozorenjem o dugu). Zaduži koristi dijalog `ZaduzenjeStudentaDijalogController`, isti koji radi i "Primi" s liste čekanja (bivši `PrimiDijalogController`). Student na listi čekanja ne može dobiti sobu s kartice, nego samo preko "Primi".
 - `AutomatskiBackup` se pokreće pri startu (`AppContext.automatskiBackup()`). Bez podešenih Postavki (mysqldump, folder) samo upiše upozorenje u log svakih sat vremena i ništa ne ruši.
-- `SmjestajService.tipZa(Spol)` je jedino mjesto gdje se spol pretvara u tip sobe; lista čekanja i kartica ga koriste.
+- Zaduženje gleda spol trenutnih stanara (`SmjestajDao.findSpoloviStanara`), ne `soba.tip`. `tipZa` ostaje samo kao stari prevod spola u tu kolonu.
 - U dijalozima tekst s prelomom (`wrapText`) više se ne siječe u "…" (`minHeight="-Infinity"`), npr. upozorenje o dugu kod razduženja.
 - `IntegracijaModulaIT`: jedan student prođe M-01 → M-03 → N-03 → N-04 → N-05 nad MySQL-om (lista čekanja, primi, uplata i dug, premještaj bez dupliranja mjeseca, razduženje, izvještaji "lista čekanja" i "smješteni" aktivni/svi, historija statusa).
 

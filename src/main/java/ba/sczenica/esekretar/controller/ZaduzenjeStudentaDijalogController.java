@@ -217,7 +217,8 @@ public class ZaduzenjeStudentaDijalogController {
     /** "20 · 2. sprat, ženska · 2/3, slobodno 1" kao u mockupu. */
     static String opisSobe(PopunjenostSobe p) {
         Soba s = p.soba();
-        return s.getBroj() + " · " + Soba.nazivSprata(s.getSprat()) + ", " + s.getTip().getNaziv() + " · "
+        String stanari = p.spolStanara() == null ? "" : ", stanari " + p.spolStanara().getOznaka();
+        return s.getBroj() + " · " + Soba.nazivSprata(s.getSprat()) + stanari + " · "
                 + p.zauzeto() + "/" + s.getKapacitet() + ", slobodno " + p.slobodno();
     }
 

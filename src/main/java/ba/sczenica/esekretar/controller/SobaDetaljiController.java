@@ -4,7 +4,7 @@ import ba.sczenica.esekretar.config.AppContext;
 import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.Soba;
 import ba.sczenica.esekretar.model.StanarSobe;
-import ba.sczenica.esekretar.model.TipSobe;
+import ba.sczenica.esekretar.model.Spol;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
 import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.SmjestajService;
@@ -115,8 +115,13 @@ public class SobaDetaljiController {
 
         naslov.setText("Soba " + s.getBroj());
         spratLabel.setText(Soba.nazivSprata(s.getSprat()));
-        tipLabel.setText(s.getTip().getNaziv());
-        tipLabel.getStyleClass().setAll("label", "bedz", s.getTip() == TipSobe.MUSKA ? "bedz-m" : "bedz-z");
+        if (p.spolStanara() == null) {
+            tipLabel.setText("nema stanara");
+            tipLabel.getStyleClass().setAll("label");
+        } else {
+            tipLabel.setText("stanari " + p.spolStanara().getOznaka());
+            tipLabel.getStyleClass().setAll("label", "bedz", p.spolStanara() == Spol.M ? "bedz-m" : "bedz-z");
+        }
         kapacitetLabel.setText(String.valueOf(s.getKapacitet()));
         zauzetoLabel.setText(p.zauzeto() + " / " + s.getKapacitet()
                 + (p.uUpotrebi() ? " · " + p.slobodno() + " slobodno" : ""));

@@ -267,7 +267,7 @@ public class IzvjestajService {
                 .nazivFajla("Sobe_" + danas)
                 .kolona(Kolona.sifra("Soba", 8).centar())
                 .kolona(Kolona.tekst("Sprat", 11))
-                .kolona(Kolona.tekst("Tip", 8).centar())
+                .kolona(Kolona.tekst("Spol stanara", 12).centar())
                 .kolona(Kolona.broj("Kapacitet", 10))
                 .kolona(Kolona.broj("Zauzeto", 9))
                 .kolona(Kolona.broj("Slobodno", 9))
@@ -282,7 +282,8 @@ public class IzvjestajService {
                     .filter(StanarSobe::isAktivan)
                     .map(StanarSobe::getPunoIme)
                     .collect(Collectors.joining("; "));
-            b.red(s.getBroj(), Soba.nazivSprata(s.getSprat()), s.getTip().getOznaka(), s.getKapacitet(),
+            String spolStanara = p.spolStanara() == null ? "" : p.spolStanara().getOznaka();
+            b.red(s.getBroj(), Soba.nazivSprata(s.getSprat()), spolStanara, s.getKapacitet(),
                     p.zauzeto(), p.slobodno(), s.getStatus().getNaziv(), stanari);
             if (p.uUpotrebi()) {
                 mjesta += s.getKapacitet();

@@ -4,6 +4,7 @@ import ba.sczenica.esekretar.dao.SobaDao;
 import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.RazlogRazduzenja;
 import ba.sczenica.esekretar.model.Soba;
+import ba.sczenica.esekretar.model.Spol;
 import ba.sczenica.esekretar.model.StanarSobe;
 import ba.sczenica.esekretar.model.StatusSobe;
 import ba.sczenica.esekretar.model.TipSobe;
@@ -28,7 +29,11 @@ public class JdbcSobaDao extends JdbcBaseDao<Soba> implements SobaDao {
 
     private static final String POPUNJENOST =
             "SELECT " + KOLONE + ", "
-            + "(SELECT COUNT(*) FROM smjestaj sm WHERE sm.soba_id = s.id AND sm.datum_razduzenja IS NULL) AS zauzeto "
+            + "(SELECT COUNT(*) FROM smjestaj sm WHERE sm.soba_id = s.id AND sm.datum_razduzenja IS NULL) AS zauzeto, "
+            + "(SELECT CASE WHEN COUNT(DISTINCT st.spol) = 1 THEN MIN(st.spol) END "
+            + "FROM smjestaj sm JOIN prijava p ON p.id = sm.prijava_id "
+            + "JOIN student st ON st.id = p.student_id "
+            + "WHERE sm.soba_id = s.id AND sm.datum_razduzenja IS NULL) AS spol_stanara "
             + "FROM soba s";
 
     private static final String STANARI =
@@ -65,7 +70,9 @@ public class JdbcSobaDao extends JdbcBaseDao<Soba> implements SobaDao {
     }
 
     private PopunjenostSobe mapPopunjenost(ResultSet rs) throws SQLException {
-        return new PopunjenostSobe(mapRow(rs), rs.getInt("zauzeto"));
+        String spol = rs.getString("spol_stanara");
+        return new PopunjenostSobe(mapRow(rs), rs.getInt("zauzeto"),
+                spol == null ? null : Spol.valueOf(spol));
     }
 
     private static StanarSobe mapStanar(ResultSet rs) throws SQLException {

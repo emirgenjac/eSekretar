@@ -108,7 +108,7 @@ public class ListaCekanjaService {
 
     /** Aktivne sobe sa slobodnim mjestom za spol studenta (izbor u dijalogu "Primi"). */
     public List<PopunjenostSobe> getSlobodneSobe(Spol spol) {
-        return sobaService.getSlobodneSobe(SmjestajService.tipZa(Objects.requireNonNull(spol, "spol")));
+        return sobaService.getSlobodneSobe(Objects.requireNonNull(spol, "spol"));
     }
 
     /** Slobodna mjesta ukupno i po tipu sobe (sažetak iznad liste). */

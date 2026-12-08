@@ -185,7 +185,7 @@ class ListaCekanjaServiceTest {
     @Test
     void slobodneSobePoSpolu() {
         List<PopunjenostSobe> zenske = List.of(new PopunjenostSobe(soba(20L, "20"), 2));
-        when(sobaService.getSlobodneSobe(TipSobe.ZENSKA)).thenReturn(zenske);
+        when(sobaService.getSlobodneSobe(Spol.Z)).thenReturn(zenske);
 
         assertEquals(zenske, servis.getSlobodneSobe(Spol.Z));
         verify(sobaService, never()).getPopunjenost(any(SobaFilter.class));

@@ -4,7 +4,6 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -26,17 +25,7 @@
         <Button text="Učitaj i pregledaj" onAction="#onUcitaj" defaultButton="true"/>
     </HBox>
 
-    <TableView fx:id="tabela" VBox.vgrow="ALWAYS">
-        <columns>
-            <TableColumn fx:id="colRed" text="#" prefWidth="50"/>
-            <TableColumn fx:id="colPrezime" text="Prezime" prefWidth="140"/>
-            <TableColumn fx:id="colIme" text="Ime" prefWidth="120"/>
-            <TableColumn fx:id="colJmbg" text="JMBG" prefWidth="130"/>
-            <TableColumn fx:id="colFakultet" text="Fakultet" prefWidth="180"/>
-            <TableColumn fx:id="colSoba" text="Soba" prefWidth="70"/>
-            <TableColumn fx:id="colStatus" text="Status" prefWidth="280"/>
-        </columns>
-    </TableView>
+    <TableView fx:id="tabela" VBox.vgrow="ALWAYS"/>
 
     <Label fx:id="lblSazetak" text="Redova: 0"/>
 
