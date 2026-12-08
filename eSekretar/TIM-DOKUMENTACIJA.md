@@ -735,13 +735,13 @@ Napomene (ESK-31):
 
 #### N-02 Sobe (SOB) - Due 10.12.
 
-**Zavisi od:** E-01, N-01 (platformske klase).
+**Zavisi od:** E-01, N-01 (platformske klase). **ESK-33, PR #19.**
 
 - [x] Model/DAO/Service (jedinstven broj, kapacitet) + testovi
 - [x] Lista + forma (dijalog nova/uredi soba)
 - [x] Vizuelni pregled po spratovima (boje)
 - [x] Detalji + historija; filteri
-- [ ] SobaDaoIT (za sada samo rucna provjera DAO-a nad MySQL-om)
+- [x] SobaDaoIT (CRUD, jedinstven broj i kapacitet iz seme, sprat, popunjenost, stanari i historija, zakljucavanje)
 - Pravila: brisanje samo ako soba nikad nije imala smjestaj, inace status "van upotrebe"; zauzeta soba ne smije ispod broja stanara, ne mijenja tip i ne ide van upotrebe/renoviranje; zauzeto = `datum_razduzenja IS NULL`.
 - Zaduzi/Premjesti/Razduzi su ukljuceni u N-03; izvoz dodan u N-05; kolona "Uplate" (uredno / dug) dodana u N-04.
 
