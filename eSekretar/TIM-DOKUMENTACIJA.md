@@ -594,14 +594,14 @@ Napomena: feature testove dodavati uz feature. `v0.1.0` je na trenutnom `main`, 
 
 #### E-05 Custom upiti (CQ) - Due 17.12.
 
-**Zavisi od:** IZV eksporteri (N-05 bar TableData/Pdf/Excel) i D-08 view.
+**Zavisi od:** IZV eksporteri (N-05 bar TableData/Pdf/Excel) i D-08 view. **ESK-25.**
 
-- [ ] Migracija/view v_student_pregled
-- [ ] QueryDefinition + whitelist
-- [ ] QueryBuilder (parametrizovan SQL) + testovi injection
-- [ ] UI: kolone, filteri, pregled
-- [ ] Export PDF i **.xlsx** (FileChooser, snimanje fajla)
-- [ ] Sabloni (JSON u bazi)
+- [x] Migracija/view v_student_pregled (već u D-02: `R__v_student_pregled.sql`; tabela `upit_sablon` u V1)
+- [x] QueryDefinition + whitelist (`KolonaUpita`, samo kolone iz ER-modela §6)
+- [x] QueryBuilder (parametrizovan SQL) + testovi injection (`QueryBuilderTest`)
+- [x] UI: kolone, filteri, pregled (meni "Custom upiti")
+- [x] Export PDF i **.xlsx** (FileChooser, snimanje fajla; bar dvije kolone)
+- [x] Sabloni (JSON u bazi, `upit_sablon.definicija`)
 
 #### E-06 Uvoz Excel + Pregled kao Excel (IMP + IZV-13) - Due 17.12.
 
@@ -845,7 +845,7 @@ Stanje Must zahtjeva (FR-01…FR-21) na dan 05.12.2026:
 | M-01, M-02, M-03 | FR-05, FR-06, FR-10, FR-11, FR-14 | Done (PR #16, #17, #26) |
 | M-04 Prenos | FR-13 | Done (ESK-30) |
 | M-05 Dashboard + NOT pravila | FR-17, FR-18 | Done (ESK-31) |
-| E-05 Custom upiti | FR-16 | dogovoren izuzetak, Due 17.12. |
+| E-05 Custom upiti | FR-16 | Done (ESK-25) |
 | E-06 Uvoz Excel + Pregled kao Excel | FR-21, FR-15 | dogovoren izuzetak, Due 17.12. (čeka ga i `ExcelBackupIzvoz` u N-06) |
 | N-01 izbor AG u headeru | FR-04 | dogovoren izuzetak: header zasad samo prikazuje aktivnu AG, mijenja se na ekranu godina |
 
