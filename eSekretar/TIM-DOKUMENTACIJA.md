@@ -709,7 +709,7 @@ Napomene (ESK-31):
 - `DashboardService` ne računa ništa svoje. Sobe daje `SobaService.getSazetak` (isti broj kao ekran Sobe), lista `ListaCekanjaService.getLista`, uplate i dug `UplataService.getMatrica`, a statuse i strane `StudentService.getPregled`. "Dospjeli dug" je zbir pozitivnog `dugDospjeli` po kartici, tj. samo završeni mjeseci, kao `dug_dospjeli` u pogledu.
 - "Dug kroz godinu": za svaki mjesec koji je počeo, obaveza minus uplate za taj i sve ranije mjesece. Zadnja tačka je dug do danas. Mjeseci koji nisu počeli nemaju tačku, ali stoje na osi.
 - AG bez cijene ne ruši ekran. Kartica duga pokaže "—", a iznad je poruka da se cijena unese na "Akad. godine / cijena".
-- Osvježavanje: ekran se učitava iznova pri svakom otvaranju i na "Osvježi", u pozadini (NFR-04). Header još nema izbor AG (izuzetak iz Z-01), pa nova aktivna AG dođe kad se dashboard ponovo otvori.
+- Osvježavanje: ekran se učitava iznova pri svakom otvaranju i na "Osvježi", u pozadini (NFR-04). Promjena AG u headeru (N-01, ESK-32) ponovo otvara trenutni ekran, pa i dashboard, s novom AG.
 - `StudentPregledRed` je dobio `boravakDo` (kolona `student.boravak_do` već postoji u ER-u, migracija nije trebala).
 - NOT pravila su u `NotifikacijaPravilaStudenata`, po jedna obavijest po ključu: `LISTA_CEKANJA_SLOBODNO` (neko čeka, a ima slobodnih mjesta za njegov spol), `BORAVAK_ISTICE` (strani s prijavom u toku, boravak ističe za 30 dana ili je istekao), `BEZ_FOTOGRAFIJE` i `NEDOSTAJU_UVJERENJA` (samo PRIMLJEN). Poruka ima do 5 imena i "i još N".
 - Pravila se provjeravaju kad se otvori dashboard i, u pozadini, poslije svake promjene ekrana u glavnom prozoru. Servis pamti posljednju objavljenu poruku, pa ista poruka ne pravi novi toast niti vraća obavijest koju je sekretarica već pročitala. Kad se broj promijeni, objavi se nova. Kad uslov prestane, obavijest se ukloni.
@@ -727,7 +727,7 @@ Napomene (ESK-31):
 - [x] Model/DAO AkademskaGodina
 - [x] Service: jedna aktivna; lista mjeseci iz perioda (10, 11, 12, 1 do 7) + testovi
 - [x] Ekran godina (naziv, period od-do) + dijalog nove AG
-- [ ] Izbor aktivne godine u headeru (header samo prikazuje naziv; promjena je na ekranu godina, koji osvjezava header preko `setOnAktivnaPromijenjena`)
+- [x] Izbor aktivne godine u headeru (padajuca lista "AG", najnovija prva; potvrda kao na ekranu godina, pa `AkademskaGodinaService.postaviAktivnu` i ponovno ucitavanje trenutnog ekrana; AG bez cijene se odbija i izbor se vraca)
 - [x] CijenaSmjestaja DAO; CijenaService (cijena po AG) + testovi
 - [x] Ekran cijene: cijena po AG (SRS v1.4), mijenja se samo za AG u pripremi; broj odluke UO u koloni `broj_odluke` (migracija V3)
 - [x] Seed 165 KM (V2)
@@ -848,7 +848,7 @@ Stanje Must zahtjeva (FR-01…FR-21) na dan 05.12.2026:
 | M-05 Dashboard + NOT pravila | FR-17, FR-18 | Done (ESK-31) |
 | E-05 Custom upiti | FR-16 | Done (ESK-25) |
 | E-06 Uvoz Excel + Pregled kao Excel | FR-21, FR-15 | implementirano na `feature/ESK-26-Excel-Import` (dogovoren izuzetak, Due 17.12.) |
-| N-01 izbor AG u headeru | FR-04 | dogovoren izuzetak: header zasad samo prikazuje aktivnu AG, mijenja se na ekranu godina |
+| N-01 izbor AG u headeru | FR-04 | dogovoren izuzetak, uradjeno u ESK-32 (padajuca lista u headeru) |
 
 Pravila freeze-a (od taga `v0.9.0`):
 - Na `main` idu samo bugfixevi i dogovoreni izuzeci iz tabele iznad (rok 17.12.). Sve ostalo je Change Request (Z-02).

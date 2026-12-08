@@ -5,6 +5,7 @@ import ba.sczenica.esekretar.controller.AkademskeGodineController;
 import ba.sczenica.esekretar.controller.BackupController;
 import ba.sczenica.esekretar.controller.DashboardController;
 import ba.sczenica.esekretar.controller.GlobalnaPretraga;
+import ba.sczenica.esekretar.controller.IzborAktivneGodine;
 import ba.sczenica.esekretar.controller.IzvjestajiController;
 import ba.sczenica.esekretar.controller.ListaCekanjaController;
 import ba.sczenica.esekretar.controller.PostavkeController;
@@ -14,12 +15,15 @@ import ba.sczenica.esekretar.controller.SobeController;
 import ba.sczenica.esekretar.controller.StudentFormaController;
 import ba.sczenica.esekretar.controller.StudentiController;
 import ba.sczenica.esekretar.controller.StudentiController.BrziFilter;
+import ba.sczenica.esekretar.model.AkademskaGodina;
 import ba.sczenica.esekretar.model.Notifikacija;
 import ba.sczenica.esekretar.service.NotifikacijaService;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
@@ -30,6 +34,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Bounds;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -51,13 +56,17 @@ public class MainController {
 
     private final AppContext appContext;
     private Long aktivnaGodinaId;
+    private IzborAktivneGodine izborGodine;
+    /** Ekran svake stavke menija; poslije promjene AG u headeru otvara se ponovo trenutni ekran. */
+    private final Map<Button, Runnable> ekrani = new LinkedHashMap<>();
+    private Button aktivanNav;
 
     @FXML
     private StackPane sadrzaj;
     @FXML
     private Label statusLabel;
     @FXML
-    private Label lblGodina;
+    private ComboBox<AkademskaGodina> cmbGodina;
     @FXML
     private TextField txtPretraga;
     @FXML
@@ -120,7 +129,13 @@ public class MainController {
         osvjeziZvonce();
         statusLabel.setText(probeDatabase());
         provjeriNeplaceneUplate();
+        izborGodine = new IzborAktivneGodine(appContext.akademskaGodinaService(),
+                pitanje -> AlertUtil.confirm("Akademska godina", pitanje),
+                poruka -> AlertUtil.error("Akademska godina", poruka),
+                this::aktivnaGodinaPromijenjena);
+        izborGodine.povezi(cmbGodina);
         osvjeziGodinu();
+        poveziEkrane();
         new GlobalnaPretraga(txtPretraga, appContext.studentService(), () -> aktivnaGodinaId,
                 this::prikaziStudenta);
         // Dashboard je početni ekran (D05-09); on pri otvaranju provjeri i NOT pravila za studente.
@@ -328,6 +343,36 @@ public class MainController {
         });
     }
 
+    private void poveziEkrane() {
+        ekrani.put(navDashboard, this::prikaziDashboard);
+        ekrani.put(navStudenti, this::prikaziStudente);
+        ekrani.put(navCustomUpiti, this::onCustomUpiti);
+        ekrani.put(navUvozExcel, this::onUvozExcel);
+        ekrani.put(navListaCekanja, this::prikaziListuCekanja);
+        ekrani.put(navSobe, this::prikaziSobe);
+        ekrani.put(navUplate, this::onUplate);
+        ekrani.put(navPrenos, this::onPrenos);
+        ekrani.put(navIzvjestaji, this::onIzvjestaji);
+        ekrani.put(navGodine, this::onGodine);
+        ekrani.put(navKorisnici, this::onKorisnici);
+        ekrani.put(navBackup, this::onBackup);
+        ekrani.put(navHistorija, this::onHistorija);
+        ekrani.put(navPostavke, this::onPostavke);
+    }
+
+    /**
+     * N-01: aktivna AG promijenjena u headeru. Osvježi header i ponovo otvori trenutni ekran, da radi s novom AG.
+     * Kartica studenta se pri tome vraća na listu svog menija.
+     */
+    private void aktivnaGodinaPromijenjena() {
+        osvjeziGodinu();
+        provjeriNeplaceneUplate();
+        Runnable ekran = aktivanNav == null ? null : ekrani.get(aktivanNav);
+        if (ekran != null) {
+            ekran.run();
+        }
+    }
+
     private <T> T prikazi(String fxml, Button nav) {
         FXMLLoader loader = new FXMLLoader(getClass().getResource(fxml));
         loader.setControllerFactory(appContext.controllerFactory());
@@ -346,6 +391,7 @@ public class MainController {
             stavka.getStyleClass().remove("nav-aktivan");
         }
         nav.getStyleClass().add("nav-aktivan");
+        aktivanNav = nav;
         return loader.getController();
     }
 
@@ -373,15 +419,14 @@ public class MainController {
         toastSakrivanje.play();
     }
 
+    /** Aktivna AG za globalnu pretragu i izbor u headeru; zove se i poslije promjene na ekranu godina. */
     private void osvjeziGodinu() {
         try {
-            var aktivna = appContext.akademskaGodinaService().getAktivna();
-            aktivnaGodinaId = aktivna.getId();
-            lblGodina.setText("Akademska godina " + aktivna.getNaziv());
+            aktivnaGodinaId = appContext.akademskaGodinaService().getAktivna().getId();
         } catch (PoslovnoPraviloException e) {
             aktivnaGodinaId = null;
-            lblGodina.setText("Nema aktivne akademske godine");
         }
+        izborGodine.osvjezi();
     }
 
     private String probeDatabase() {
