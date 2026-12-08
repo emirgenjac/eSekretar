@@ -27,6 +27,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -76,6 +77,7 @@ class SmjestajServiceTest {
         ag.setId(AG);
         when(godinaDao.findById(AG)).thenReturn(Optional.of(ag));
         when(smjestajDao.findSpolStudenta(PRIJAVA)).thenReturn(Optional.of(Spol.M));
+        when(smjestajDao.findSpoloviStanara(any())).thenReturn(List.of());
         when(smjestajDao.findAktivni(PRIJAVA)).thenReturn(Optional.empty());
         when(smjestajDao.insert(any())).thenReturn(100L);
     }
@@ -167,15 +169,24 @@ class SmjestajServiceTest {
             verify(prijavaService, never()).promijeniStatus(anyLong(), any(), any());
         }
 
-        /** TC-FR09-02 */
         @Test
-        void tipSobeMoraOdgovaratiSpolu() {
+        void praznaSobaPrimaObaSpola() {
             sobaU(20L, "20", 3, TipSobe.ZENSKA, StatusSobe.AKTIVNA, 0);
+
+            servis.zaduzi(PRIJAVA, 20L, OD);
+
+            verify(smjestajDao).insert(any());
+        }
+
+        @Test
+        void sobaSaDrugimSpolomSeOdbija() {
+            sobaU(20L, "20", 3, TipSobe.ZENSKA, StatusSobe.AKTIVNA, 1);
+            when(smjestajDao.findSpoloviStanara(20L)).thenReturn(List.of(Spol.Z));
 
             PoslovnoPraviloException e = assertThrows(PoslovnoPraviloException.class,
                     () -> servis.zaduzi(PRIJAVA, 20L, OD));
 
-            assertTrue(e.getMessage().contains("ženska"));
+            assertTrue(e.getMessage().contains("drugog spola"));
             verify(smjestajDao, never()).insert(any());
         }
 
@@ -284,8 +295,19 @@ class SmjestajServiceTest {
         }
 
         @Test
-        void drugiTipSobeSeOdbija() {
+        void praznaSobaDrugogStarogTipaSePrima() {
             sobaU(30L, "30", 2, TipSobe.ZENSKA, StatusSobe.AKTIVNA, 0);
+
+            servis.premjesti(PRIJAVA, 30L, OD.plusDays(10));
+
+            verify(smjestajDao).razduzi(anyLong(), any(), any());
+            verify(smjestajDao).insert(any());
+        }
+
+        @Test
+        void sobaSaDrugimSpolomSeOdbija() {
+            sobaU(30L, "30", 2, TipSobe.ZENSKA, StatusSobe.AKTIVNA, 1);
+            when(smjestajDao.findSpoloviStanara(30L)).thenReturn(List.of(Spol.Z));
 
             assertThrows(PoslovnoPraviloException.class, () -> servis.premjesti(PRIJAVA, 30L, OD.plusDays(10)));
             verify(smjestajDao, never()).razduzi(anyLong(), any(), any());

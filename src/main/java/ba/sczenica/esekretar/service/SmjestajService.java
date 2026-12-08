@@ -30,7 +30,8 @@ import java.util.function.Supplier;
  * <ul>
  *   <li>zadužuje se prijava PRIJAVLJEN (prelazi u PRIMLJEN) ili PRIMLJEN bez aktivnog smještaja;
  *       lista čekanja ide preko "Primi" (M-03), koji prvo postavi PRIMLJEN pa zove {@link #zaduzi};</li>
- *   <li>soba mora biti aktivna, tip sobe = spol studenta i mora imati slobodno mjesto;</li>
+ *   <li>soba mora biti aktivna i imati slobodno mjesto; prazna prima oba spola,
+ *       zauzeta samo spol onih koji već stanuju;</li>
  *   <li>datum je u periodu AG prijave; razduženje i premještaj ne mogu biti prije zaduženja;</li>
  *   <li>premještaj = jedna transakcija (stari smještaj razlog PREMJESTAJ + novi), status ostaje PRIMLJEN;</li>
  *   <li>razduženje (iseljenje, kraj AG, ostalo) zatvara smještaj i prijavu prebacuje u ISELJEN.</li>
@@ -230,9 +231,11 @@ public class SmjestajService {
         }
         Spol spol = smjestajDao.findSpolStudenta(prijavaId)
                 .orElseThrow(() -> new PoslovnoPraviloException("Prijava više ne postoji u bazi."));
-        if (spolZa(soba.getTip()) != spol) {
-            throw new PoslovnoPraviloException("Soba " + soba.getBroj() + " je " + soba.getTip().getNaziv()
-                    + ", a student je spola " + spol.getOznaka() + ".");
+        List<Spol> uSobi = smjestajDao.findSpoloviStanara(soba.getId());
+        if (uSobi.size() > 1 || (uSobi.size() == 1 && uSobi.getFirst() != spol)) {
+            throw new PoslovnoPraviloException("U sobi " + soba.getBroj()
+                    + " već stanuju studenti drugog spola. U istu sobu ne može student spola "
+                    + spol.getOznaka() + ".");
         }
         int zauzeto = smjestajDao.brojAktivnih(soba.getId());
         if (zauzeto >= soba.getKapacitet()) {

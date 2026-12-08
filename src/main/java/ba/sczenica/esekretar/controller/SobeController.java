@@ -5,7 +5,7 @@ import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.Soba;
 import ba.sczenica.esekretar.model.SobaFilter;
 import ba.sczenica.esekretar.model.SobeSazetak;
-import ba.sczenica.esekretar.model.TipSobe;
+import ba.sczenica.esekretar.model.Spol;
 import ba.sczenica.esekretar.service.AkademskaGodinaService;
 import ba.sczenica.esekretar.report.FormatIzvoza;
 import ba.sczenica.esekretar.service.CijenaService;
@@ -44,9 +44,10 @@ import java.util.function.Consumer;
 public class SobeController {
 
     private static final Integer SVI_SPRATOVI = Integer.MIN_VALUE;
-    private static final String TIP_SVI = "Tip: svi";
-    private static final String TIP_MUSKA = "Tip: muške";
-    private static final String TIP_ZENSKA = "Tip: ženske";
+    private static final String STANARI_SVI = "Svi";
+    private static final String STANARI_M = "U sobi muškarci";
+    private static final String STANARI_Z = "U sobi žene";
+    private static final String STANARI_PRAZNE = "Prazne";
 
     private final SobaService sobaService;
     private final SmjestajService smjestajService;
@@ -106,8 +107,8 @@ public class SobeController {
                 return null;
             }
         });
-        tipFilter.getItems().setAll(TIP_SVI, TIP_MUSKA, TIP_ZENSKA);
-        tipFilter.setValue(TIP_SVI);
+        tipFilter.getItems().setAll(STANARI_SVI, STANARI_M, STANARI_Z, STANARI_PRAZNE);
+        tipFilter.setValue(STANARI_SVI);
         spratFilter.valueProperty().addListener((o, a, b) -> osvjezi());
         tipFilter.valueProperty().addListener((o, a, b) -> osvjezi());
         samoSlobodne.selectedProperty().addListener((o, a, b) -> osvjezi());
@@ -124,12 +125,12 @@ public class SobeController {
         Integer sprat = spratFilter.getValue();
         SobaFilter filter = new SobaFilter(
                 sprat == null || SVI_SPRATOVI.equals(sprat) ? null : sprat,
-                odabraniTip(),
+                null,
                 samoSlobodne.isSelected());
 
         Map<Integer, List<PopunjenostSobe>> poSpratu = new TreeMap<>();
         for (PopunjenostSobe p : sve) {
-            if (filter.odgovara(p)) {
+            if (filter.odgovara(p) && odgovaraStanarima(p)) {
                 poSpratu.computeIfAbsent(p.soba().getSprat(), k -> new ArrayList<>()).add(p);
             }
         }
@@ -173,9 +174,9 @@ public class SobeController {
         if (sprat != null && !SVI_SPRATOVI.equals(sprat)) {
             dijelovi.add(Soba.nazivSprata(sprat));
         }
-        TipSobe tip = odabraniTip();
-        if (tip != null) {
-            dijelovi.add(tip == TipSobe.MUSKA ? "muške sobe" : "ženske sobe");
+        String stanari = tipFilter.getValue();
+        if (stanari != null && !STANARI_SVI.equals(stanari)) {
+            dijelovi.add(stanari.toLowerCase(java.util.Locale.ROOT));
         }
         if (samoSlobodne.isSelected()) {
             dijelovi.add("samo sa slobodnim mjestima");
@@ -183,15 +184,16 @@ public class SobeController {
         return String.join(", ", dijelovi);
     }
 
-    private TipSobe odabraniTip() {
+    private boolean odgovaraStanarima(PopunjenostSobe p) {
         String t = tipFilter.getValue();
-        if (t == null) {
-            return null;
+        if (t == null || STANARI_SVI.equals(t)) {
+            return true;
         }
         return switch (t) {
-            case TIP_MUSKA -> TipSobe.MUSKA;
-            case TIP_ZENSKA -> TipSobe.ZENSKA;
-            default -> null;
+            case STANARI_M -> p.spolStanara() == Spol.M;
+            case STANARI_Z -> p.spolStanara() == Spol.Z;
+            case STANARI_PRAZNE -> p.zauzeto() == 0;
+            default -> true;
         };
     }
 
@@ -208,7 +210,7 @@ public class SobeController {
         mjestaLabel.setText(String.valueOf(s.mjesta()));
         zauzetoLabel.setText(String.valueOf(s.zauzeto()));
         slobodnoLabel.setText(String.valueOf(s.slobodno()));
-        slobodnoPoTipuLabel.setText("(M " + s.slobodnoMuska() + " · Ž " + s.slobodnoZenska() + ")");
+        slobodnoPoTipuLabel.setText("(za M " + s.slobodnoMuska() + " · za Ž " + s.slobodnoZenska() + ")");
         popunjenostLabel.setText(s.popunjenostProcenat() + " %");
     }
 
@@ -224,19 +226,21 @@ public class SobeController {
 
         Label broj = new Label(s.getBroj());
         broj.getStyleClass().add("soba-broj");
-        Label tip = new Label(s.getTip().getOznaka());
-        tip.getStyleClass().addAll("bedz", s.getTip() == TipSobe.MUSKA ? "bedz-m" : "bedz-z");
         broj.setMinWidth(Region.USE_PREF_SIZE);
-        tip.setMinWidth(Region.USE_PREF_SIZE);
         Region razmak = new Region();
         HBox.setHgrow(razmak, javafx.scene.layout.Priority.ALWAYS);
-        HBox gore = new HBox(6, broj, razmak, tip);
+        HBox gore = new HBox(6, broj, razmak);
+        if (p.spolStanara() != null) {
+            Label spol = new Label(p.spolStanara().getOznaka());
+            spol.getStyleClass().addAll("bedz", p.spolStanara() == Spol.M ? "bedz-m" : "bedz-z");
+            spol.setMinWidth(Region.USE_PREF_SIZE);
+            gore.getChildren().add(spol);
+        }
 
         HBox tacke = new HBox(3);
         for (int i = 0; i < s.getKapacitet(); i++) {
             Circle c = new Circle(4.5);
             c.getStyleClass().add(i < p.zauzeto() ? "mjesto-zauzeto" : "mjesto-slobodno");
-            c.getStyleClass().add(s.getTip() == TipSobe.MUSKA ? "mjesto-m" : "mjesto-z");
             tacke.getChildren().add(c);
         }
 
@@ -253,8 +257,9 @@ public class SobeController {
         } else if (p.imaSlobodnih()) {
             k.getStyleClass().add("slobodna");
         }
+        String stanari = p.spolStanara() == null ? "prazna" : "stanari " + p.spolStanara().getOznaka();
         Tooltip.install(k, new Tooltip("Soba " + s.getBroj() + " · " + Soba.nazivSprata(s.getSprat())
-                + " · " + s.getTip().getNaziv() + " · " + s.getStatus().getNaziv()
+                + " · " + stanari + " · " + s.getStatus().getNaziv()
                 + (s.getNapomena() != null ? "\n" + s.getNapomena() : "")));
 
         k.setOnMouseClicked(e -> {

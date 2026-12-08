@@ -6,6 +6,7 @@ import ba.sczenica.esekretar.model.PodrucjeAudita;
 import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.Soba;
 import ba.sczenica.esekretar.model.SobaFilter;
+import ba.sczenica.esekretar.model.Spol;
 import ba.sczenica.esekretar.model.SobeSazetak;
 import ba.sczenica.esekretar.model.StanarSobe;
 import ba.sczenica.esekretar.model.StatusSobe;
@@ -135,9 +136,18 @@ public class SobaService {
         return sobaDao.findPopunjenost(sobaId);
     }
 
-    /** Aktivne sobe datog tipa sa bar jednim slobodnim mjestom (za zaduženje, N-03). */
+    /** Aktivne sobe datog tipa sa bar jednim slobodnim mjestom. Tip je stara kolona, zaduženje je ne koristi. */
     public List<PopunjenostSobe> getSlobodneSobe(TipSobe tip) {
         return getPopunjenost(new SobaFilter(null, Objects.requireNonNull(tip), true));
+    }
+
+    /** Sobe u upotrebi sa slobodnim mjestom koje student datog spola smije dijeliti. */
+    public List<PopunjenostSobe> getSlobodneSobe(Spol spol) {
+        Objects.requireNonNull(spol, "spol");
+        return getPopunjenost().stream()
+                .filter(PopunjenostSobe::imaSlobodnih)
+                .filter(p -> p.prima(spol))
+                .toList();
     }
 
     /** Sažetak: mjesta i zauzeto računaju samo sobe u upotrebi. */
@@ -152,9 +162,10 @@ public class SobaService {
             }
             mjesta += p.soba().getKapacitet();
             zauzeto += Math.min(p.zauzeto(), p.soba().getKapacitet());
-            if (p.soba().getTip() == TipSobe.MUSKA) {
+            if (p.spolStanara() == null || p.spolStanara() == Spol.M) {
                 slobodnoM += p.slobodno();
-            } else {
+            }
+            if (p.spolStanara() == null || p.spolStanara() == Spol.Z) {
                 slobodnoZ += p.slobodno();
             }
         }

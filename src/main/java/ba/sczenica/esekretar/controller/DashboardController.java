@@ -273,7 +273,7 @@ public class DashboardController {
         lblPopunjenostDetalj.setText(s.zauzeto() + " od " + s.mjesta() + " mjesta");
 
         lblSlobodno.setText(String.valueOf(s.slobodno()));
-        lblSlobodnoDetalj.setText("muška " + s.slobodnoMuska() + " · ženska " + s.slobodnoZenska());
+        lblSlobodnoDetalj.setText("za muškarce " + s.slobodnoMuska() + " · za žene " + s.slobodnoZenska());
 
         lblNaListi.setText(String.valueOf(d.brojNaListi()));
         lblNaListiDetalj.setText("M " + d.naListi(Spol.M) + " · Ž " + d.naListi(Spol.Z));

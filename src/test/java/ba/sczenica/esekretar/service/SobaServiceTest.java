@@ -4,6 +4,7 @@ import ba.sczenica.esekretar.dao.SobaDao;
 import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.Soba;
 import ba.sczenica.esekretar.model.SobaFilter;
+import ba.sczenica.esekretar.model.Spol;
 import ba.sczenica.esekretar.model.SobeSazetak;
 import ba.sczenica.esekretar.model.StatusSobe;
 import ba.sczenica.esekretar.model.TipSobe;
@@ -59,7 +60,8 @@ class SobaServiceTest {
     }
 
     static PopunjenostSobe pop(Soba s, int zauzeto) {
-        return new PopunjenostSobe(s, zauzeto);
+        Spol stanari = zauzeto > 0 ? (s.getTip() == TipSobe.MUSKA ? Spol.M : Spol.Z) : null;
+        return new PopunjenostSobe(s, zauzeto, stanari);
     }
 
     @Nested
@@ -250,7 +252,7 @@ class SobaServiceTest {
             SobeSazetak s = servis.getSazetak(sobe);
             assertEquals(11, s.mjesta());
             assertEquals(6, s.zauzeto());
-            assertEquals(1, s.slobodnoMuska());
+            assertEquals(3, s.slobodnoMuska());
             assertEquals(4, s.slobodnoZenska());
             assertEquals(5, s.slobodno());
             assertEquals(55, s.popunjenostProcenat());
@@ -276,8 +278,8 @@ class SobaServiceTest {
         @Test
         void slobodneSobeZaZaduzenje() {
             when(sobaDao.findPopunjenost()).thenReturn(sobe);
-            List<PopunjenostSobe> r = servis.getSlobodneSobe(TipSobe.MUSKA);
-            assertEquals(List.of("4"), r.stream().map(p -> p.soba().getBroj()).toList());
+            List<PopunjenostSobe> r = servis.getSlobodneSobe(Spol.M);
+            assertEquals(List.of("4", "24"), r.stream().map(p -> p.soba().getBroj()).toList());
         }
 
         @Test

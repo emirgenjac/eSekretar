@@ -1,10 +1,14 @@
 package ba.sczenica.esekretar.model;
 
-/** Brojke iznad pregleda soba (mjesta, zauzeto, slobodno po tipu, popunjenost). */
+/**
+ * Brojke iznad pregleda soba. Slobodno za M i za Ž može se preklapati:
+ * prazna soba je dostupna objema spolovima, pa se njen kapacitet računa u oba.
+ */
 public record SobeSazetak(int mjesta, int zauzeto, int slobodnoMuska, int slobodnoZenska) {
 
+    /** Stvarno slobodna mjesta, bez duplog brojanja praznih soba. */
     public int slobodno() {
-        return slobodnoMuska + slobodnoZenska;
+        return Math.max(0, mjesta - zauzeto);
     }
 
     /** Popunjenost u procentima, zaokruženo na cijeli broj. */

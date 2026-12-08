@@ -28,13 +28,11 @@
                 <Spinner fx:id="spratPolje" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
                 <Label text="Kapacitet *" GridPane.rowIndex="2"/>
                 <Spinner fx:id="kapacitetPolje" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-                <Label text="Tip *" GridPane.rowIndex="3"/>
-                <ComboBox fx:id="tipPolje" promptText="muška / ženska" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-                <Label text="Status" GridPane.rowIndex="4"/>
-                <ComboBox fx:id="statusPolje" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
-                <Label text="Napomena" GridPane.rowIndex="5"/>
+                <Label text="Status" GridPane.rowIndex="3"/>
+                <ComboBox fx:id="statusPolje" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label text="Napomena" GridPane.rowIndex="4"/>
                 <TextArea fx:id="napomenaPolje" prefRowCount="3" wrapText="true"
-                          GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                          GridPane.rowIndex="4" GridPane.columnIndex="1"/>
             </GridPane>
             <Label fx:id="greskaLabel" wrapText="true" minHeight="-Infinity" styleClass="greska"/>
             <Label wrapText="true" minHeight="-Infinity" styleClass="sazetak-sitno"

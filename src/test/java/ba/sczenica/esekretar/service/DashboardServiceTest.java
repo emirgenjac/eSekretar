@@ -74,7 +74,9 @@ class DashboardServiceTest {
     }
 
     static PopunjenostSobe soba(String broj, int sprat, int kapacitet, TipSobe tip, StatusSobe status, int zauzeto) {
-        return new PopunjenostSobe(new Soba((long) broj.hashCode(), broj, sprat, kapacitet, tip, status, null), zauzeto);
+        Spol stanari = zauzeto > 0 ? (tip == TipSobe.MUSKA ? Spol.M : Spol.Z) : null;
+        return new PopunjenostSobe(new Soba((long) broj.hashCode(), broj, sprat, kapacitet, tip, status, null),
+                zauzeto, stanari);
     }
 
     KarticaUplata kartica(long prijavaId, LocalDate zaduzen, LocalDate razduzen, int... placeniMjeseci) {

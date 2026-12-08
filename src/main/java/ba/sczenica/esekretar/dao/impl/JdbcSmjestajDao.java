@@ -138,6 +138,17 @@ public class JdbcSmjestajDao extends JdbcBaseDao<Smjestaj> implements SmjestajDa
     }
 
     @Override
+    public List<Spol> findSpoloviStanara(Long sobaId) {
+        return queryMap("""
+                SELECT DISTINCT st.spol
+                FROM smjestaj sm
+                JOIN prijava p ON p.id = sm.prijava_id
+                JOIN student st ON st.id = p.student_id
+                WHERE sm.soba_id = ? AND sm.datum_razduzenja IS NULL
+                """, rs -> Spol.valueOf(rs.getString(1)), sobaId);
+    }
+
+    @Override
     public List<KandidatZaSmjestaj> findKandidati(Long godinaId, Spol spol) {
         return queryMap(KANDIDATI, JdbcSmjestajDao::mapKandidat, godinaId, spol.name());
     }
