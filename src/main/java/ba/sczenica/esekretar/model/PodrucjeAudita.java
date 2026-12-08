@@ -11,7 +11,8 @@ public enum PodrucjeAudita {
     CIJENA("Cijena smještaja"),
     KORISNIK("Korisnik"),
     POSTAVKE("Postavke"),
-    BACKUP("Backup");
+    BACKUP("Backup"),
+    UPIT_SABLON("Šablon upita");
 
     private final String naziv;
 
