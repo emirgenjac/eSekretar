@@ -38,6 +38,11 @@ jobs:
       DB_PASSWORD: esekretar
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Zabrani Co-authored-by Cursor ili Claude
+        if: github.event_name == 'pull_request'
+        run: bash ./scripts/check-coauthor.sh "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
