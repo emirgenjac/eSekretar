@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
@@ -27,7 +28,10 @@
                 <Region HBox.hgrow="ALWAYS"/>
                 <TextField fx:id="txtPretraga" prefWidth="340" styleClass="globalna-pretraga"
                            promptText="Pretraga: ime, JMBG, pasoš, ugovor, soba…"/>
-                <Label fx:id="lblGodina" styleClass="app-godina"/>
+                <HBox spacing="6" alignment="CENTER_LEFT">
+                    <Label text="AG" styleClass="app-godina"/>
+                    <ComboBox fx:id="cmbGodina" prefWidth="130" styleClass="app-godina-izbor"/>
+                </HBox>
                 <Button fx:id="btnObavijesti" text="Obavijesti" onAction="#onObavijesti"/>
                 <Button fx:id="btnOdjava" text="Odjava" onAction="#onOdjava" visible="false" managed="false"/>
             </HBox>

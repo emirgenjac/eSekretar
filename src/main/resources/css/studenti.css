@@ -26,6 +26,7 @@
 .nav .button:hover { -fx-background-color: #334155; }
 .nav .button.nav-aktivan { -fx-background-color: #2563eb; -fx-text-fill: white; }
 .app-godina { -fx-text-fill: #e2e8f0; -fx-font-size: 13px; }
+.app-godina-izbor { -fx-font-size: 13px; }
 .status-bar { -fx-background-color: #e2e8f0; -fx-padding: 4 12 4 12; }
 .status-bar .label { -fx-font-size: 11px; -fx-text-fill: #475569; }
 
