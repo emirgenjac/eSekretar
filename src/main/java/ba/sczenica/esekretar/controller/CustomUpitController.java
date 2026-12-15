@@ -31,6 +31,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.Text;
 
 /** Ekran custom upita (FR-16, D-04 mockup 03). Aktivan je uvijek tekuća akademska godina. */
 public class CustomUpitController {
@@ -164,11 +166,14 @@ public class CustomUpitController {
     private void prikazi(RezultatUpita r) {
         tabela.getColumns().clear();
         tabela.getItems().clear();
+        Text mjera = new Text();
+        mjera.setFont(Font.getDefault());
         for (int i = 0; i < r.kolone().size(); i++) {
             int indeks = i;
             KolonaUpita kolona = r.kolone().get(i);
             TableColumn<List<Object>, String> c = new TableColumn<>(kolona.labela());
             c.setCellValueFactory(d -> new SimpleStringProperty(kolona.prikaz(vrijednost(d.getValue(), indeks))));
+            c.setPrefWidth(sirinaKolone(mjera, kolona, indeks, r.redovi()));
             tabela.getColumns().add(c);
         }
         tabela.getItems().setAll(r.redovi());
@@ -176,6 +181,20 @@ public class CustomUpitController {
         boolean izvoz = r.kolone().size() >= 2;
         btnPdf.setDisable(!izvoz);
         btnExcel.setDisable(!izvoz);
+    }
+
+    /** Širina naslova ili najdužeg prikazanog unosa, plus razmak ćelije i strelice sortiranja. */
+    private static double sirinaKolone(Text mjera, KolonaUpita kolona, int indeks, List<List<Object>> redovi) {
+        double najduze = sirinaTeksta(mjera, kolona.labela());
+        for (List<Object> red : redovi) {
+            najduze = Math.max(najduze, sirinaTeksta(mjera, kolona.prikaz(vrijednost(red, indeks))));
+        }
+        return najduze + 28;
+    }
+
+    private static double sirinaTeksta(Text mjera, String tekst) {
+        mjera.setText(tekst == null ? "" : tekst);
+        return mjera.getLayoutBounds().getWidth();
     }
 
     private static Object vrijednost(List<Object> red, int indeks) {
