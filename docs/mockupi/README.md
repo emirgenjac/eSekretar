@@ -42,10 +42,10 @@ Pravila prikazana na ekranima:
 - **Izvještaji:** svaki ima Izvezi PDF i Izvezi Excel (.xlsx); ministarstvo = kolone SRS §8.5 (format zaglavlja = D-07).
 - **Backup:** folder, interval i upozorenje su u Postavkama (D-04); restore traži dvostruku potvrdu (upis „VRATI“).
 
-Otvoreno za review (D-08):
+Napomene s D-08 (review zatvoren):
 
 1. Djelimičan mjesec (dolazak u toku mjeseca, jul do 15.7.): mockup računa puni mjesec, iznos se može ručno promijeniti.
-2. Nazivi polja (soba, smjestaj, uplata, cijena_smjestaja) uskladiti s ER modelom iz D-02.
+2. Nazivi polja (soba, smjestaj, uplata, cijena_smjestaja) su iz ER modela (D-02).
 
 ---
 
@@ -76,8 +76,8 @@ Pravila prikazana na ekranima:
 - **Prenos:** nove prijave u ciljnoj AG sa statusom „prijavljen“ i vezom na staru; kartica se prenosi, ugovor i uvjerenja ne; soba i uplate kreću od nule; sve u jednoj transakciji.
 - **Dashboard (konačan set za FR-17):** popunjenost, slobodna mjesta M/Ž, lista čekanja, dospjeli dug (`dug_dospjeli`, samo završeni mjeseci); popunjenost po spratu, prijave po statusu, uplate po mjesecima (obaveza / uplaćeno), prvih 5 s liste čekanja, notifikacije. Sve za aktivnu AG.
 
-Otvoreno za review (D-08):
+Napomene s D-08 (review zatvoren):
 
-1. Prenos: mockup prenosi i fakultet, trajanje i godinu upisa (da se ne kucaju ponovo). SRS izričito navodi samo karticu, pa treba potvrditi.
-2. Bodovi za rang: aplikacija ih samo upisuje, ne računa. Ako komisija ima formulu, to je posebna stavka (CR).
-3. Godina studija se poslije prenosa ne povećava automatski, sekretarica je provjerava.
+1. Prenos prenosi fakultet, trajanje, godinu upisa i broj kartice. Ugovor i uvjerenja se ne prenose (ESK-30).
+2. Bodovi za rang se samo upisuju, ne računaju. Formula komisije bila bi Change Request.
+3. Čarobnjak ima opciju "godina +1" (I→II … VII→VIII). Završna godina i upis koji nije rimski broj ostaju isti (ESK-30).

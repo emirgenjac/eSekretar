@@ -234,7 +234,7 @@ Audit log (FR-22, Could) nije u V1; dodan je migracijom `V5__audit_log.sql` (Z-0
 10. Za jedan mjesec može postojati samo jedna uplata (nema rata). Za avgust i septembar uplate nema.
 11. Student koji ima smještaj ili uplate ne može se obrisati, da se ne izgubi finansijska historija.
 12. Fotografije se čuvaju odvojeno, da se liste studenata brže učitavaju.
-13. Kod zaboravljene lozinke dobija se privremena lozinka koja kratko važi i mora se promijeniti pri prvoj prijavi.
+13. Kod zaboravljene lozinke dobija se privremena lozinka koja kratko važi i mora se promijeniti pri prvoj prijavi. FR-24 je Could: radi se samo ako sekretarica zatraži u održavanju (F6), nije dio v1.0.0. Kolone i SMTP ključevi u šemi ostaju.
 14. Baza ispravno sortira naša slova (č, ć, dž, đ, š, ž).
 
 ---
