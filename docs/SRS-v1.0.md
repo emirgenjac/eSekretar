@@ -184,13 +184,13 @@ Sivi / iscrtkani UC = Could (FR-22, FR-23). Export PDF / `.xlsx` je `<<include>>
 | UC-22 | Uvoz Excel | FR-21 |
 | UC-23 | Audit log (Could) | FR-22 |
 | UC-24 | PDF kartica studenta (Could) | FR-23 |
-| UC-25 | Zaboravljena lozinka / reset na e-mail (Should) | FR-24 |
+| UC-25 | Zaboravljena lozinka / reset na e-mail (Could, samo ako sekretarica zatraži u F6) | FR-24 |
 
 ---
 
 ## 6. Funkcionalni zahtjevi
 
-**Must** = v1.0.0 · **Should** = željeno ako stigne (F3 rezerva) · **Could** = dodatna rezerva.
+**Must** = v1.0.0 · **Should** = nema · **Could** = dodatna rezerva. FR-24 se radi samo ako sekretarica to zatraži u održavanju (F6).
 
 ### 6.1 Must
 
@@ -284,14 +284,7 @@ Svijetla/tamna bez restarta; ustanova, putanje, interval backup-a.
 
 ### 6.2 Should
 
-#### FR-24 Zaboravljena lozinka (reset na e-mail)
-- Na login ekranu: link **Zaboravljena lozinka?**
-- Korisnik unese **e-mail naloga** (isti identifikator kao za prijavu).
-- Sistem šalje **privremenu lozinku ili reset upute** na **e-mail sekretarice** (adresa iz postavki / naloga — konfigurabilno).
-- Nakon prijave s privremenom lozinkom, forsira se promjena lozinke (ili eksplicitni tok „postavi novu“).
-- Ne otkrivati da li nalog postoji (ista poruka uspjeha/neuspjeha u UI).
-- **Prihvatanje:** mail stigne na konfigurisanu adresu; stara lozinka više ne radi nakon uspješnog reseta; BCrypt i dalje vrijedi.
-- **Napomena:** treba SMTP (ili drugi mail provider) u postavkama; bez mreže/maila feature se ne može demonstrirati.
+Nema Should zahtjeva. FR-24 je premješten u Could (15.12.2026).
 
 ### 6.3 Could
 
@@ -299,10 +292,21 @@ Svijetla/tamna bez restarta; ustanova, putanje, interval backup-a.
 | --- | --- |
 | FR-22 | Audit log |
 | FR-23 | PDF kartica studenta s fotografijom |
+| FR-24 | Zaboravljena lozinka, samo ako sekretarica zatraži u F6 |
+
+#### FR-24 Zaboravljena lozinka (reset na e-mail)
+Could. Nije dio v1.0.0. Radi se u održavanju (F6) samo ako sekretarica to zatraži. Dok ne zatraži, task ostaje otvoren i kod se ne piše.
+- Na login ekranu: link **Zaboravljena lozinka?**
+- Korisnik unese **e-mail naloga** (isti identifikator kao za prijavu).
+- Sistem šalje **privremenu lozinku ili reset upute** na **e-mail sekretarice** (adresa iz postavki / naloga — konfigurabilno).
+- Nakon prijave s privremenom lozinkom, forsira se promjena lozinke (ili eksplicitni tok „postavi novu“).
+- Ne otkrivati da li nalog postoji (ista poruka uspjeha/neuspjeha u UI).
+- **Prihvatanje:** mail stigne na konfigurisanu adresu; stara lozinka više ne radi nakon uspješnog reseta; BCrypt i dalje vrijedi.
+- **Napomena:** treba SMTP (ili drugi mail provider) u postavkama; bez mreže/maila feature se ne može demonstrirati. Kolone i ključevi postavki već postoje u šemi; to nije izgovor da se feature uradi unaprijed.
 
 ### 6.4 MoSCoW
 
-Must: FR-01…FR-21 · Should: **FR-24** · Could: FR-22, FR-23 · Won't (v1.0.0): §10 · ostalo = CR.
+Must: FR-01…FR-21 · Should: nema · Could: FR-22, FR-23, **FR-24** (samo na zahtjev sekretarice u F6) · Won't (v1.0.0): §10 · ostalo = CR.
 
 ---
 
@@ -431,7 +435,7 @@ Kontroler ne zove DAO. Detalji: F2.
 | 19 | Ministarstvo §8.5; export **PDF i Excel** |
 | 20–21 | Primjer reda + 8 fakulteta + free unos |
 
-**Preostalo za F1:** samo **A-06** (tim review / M1). F2 = mockupi / ER.
+**F1 je zatvoren:** A-06 (tim review / M1) završen 18./19.11.2026. Potvrda klijenta na SRS nije bila potrebna.
 
 ---
 
@@ -439,9 +443,9 @@ Kontroler ne zove DAO. Detalji: F2.
 
 ### 12.1 Zatvaranje F1 (M1)
 
-- [ ] Tim review SRS v1.6 (**A-06** — jedini preostali F1 korak)  
-- [ ] YouTrack milestone M1; F1 Done  
-- [ ] **Nije potrebna** potvrda klijenta na dokument SRS  
+- [x] Tim review SRS v1.6 (A-06, 18./19.11.2026)  
+- [x] YouTrack milestone M1; F1 Done  
+- [x] Nije potrebna potvrda klijenta na dokument SRS  
 
 ### 12.2 Change Request
 
@@ -460,6 +464,7 @@ Kontroler ne zove DAO. Detalji: F2.
 | 1.6 | 18.11.2026 | A-03: dijagram PNG u §5 + `use-case-opis.pdf`; bez use-case.md |
 | 1.7 | 19.11.2026 | Should **FR-24**: zaboravljena lozinka, reset na e-mail sekretarice (UC-25) |
 | 1.8 | 19.11.2026 | **FR-01/03**: prijava i nalog identifikovani **e-mailom** (ne korisničkim imenom) |
+| 1.9 | 15.12.2026 | **FR-24** sa Should na Could: zaboravljena lozinka samo ako sekretarica zatraži u F6 (ESK-56) |
 
 ---
 

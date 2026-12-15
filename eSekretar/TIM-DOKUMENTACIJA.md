@@ -96,12 +96,13 @@ Unutar F3 (Due Date na taskovima):
 
 ### Should
 
-- **FR-24** - Zaboravljena lozinka: link na loginu; reset / privremena lozinka stize na **e-mail sekretarice** (SMTP u postavkama)
+Nema. FR-24 je premjesten u Could (15.12.2026).
 
 ### Could
 
 - **FR-22** - Audit log
 - **FR-23** - PDF kartica studenta
+- **FR-24** - Zaboravljena lozinka: link na loginu; reset / privremena lozinka stize na **e-mail sekretarice** (SMTP u postavkama). Samo ako sekretarica to zatrazi u odrzavanju (F6). Nije dio v1.0.0.
 
 ---
 
@@ -408,14 +409,14 @@ Za F3, u zagradi je mapiranje na stari plan (INF, STU...).
 **Gotovo kada:** tim ima YouTrack (board, polja, KB) i GitHub repo s pristupom.
 
 Checklist:
-- [ ] YouTrack projekat ESK; polja Type, State, MoSCoW, Faza, Due Date, Assignee
-- [ ] State: Open, In Progress, Code Review, Done, Obsolete
-- [ ] Board eSekretar Waterfall; kolone = State; swimlanes = Assignee; sprintovi = Faza
-- [ ] Uneseni epici F1-F6 i skraceni taskovi; Faza i Due Date popunjeni
-- [ ] Gantt: samo F1-F6, start 16.11.2026, bez Estimation
-- [ ] KB: Pravila rada + Opis projekta i zahtjevi
-- [ ] People: Emir, Emin, Adnan mogu editovati issue-e
-- [ ] Tagovi FR/NFR/milestone Shared ON, Remove on resolution OFF
+- [x] YouTrack projekat ESK; polja Type, State, MoSCoW, Faza, Due Date, Assignee
+- [x] State: Open, In Progress, Code Review, Done, Obsolete
+- [x] Board eSekretar Waterfall; kolone = State; swimlanes = Assignee; sprintovi = Faza
+- [x] Uneseni epici F1-F6 i skraceni taskovi; Faza i Due Date popunjeni
+- [x] Gantt: samo F1-F6, start 16.11.2026, bez Estimation
+- [x] KB: Pravila rada + Opis projekta i zahtjevi
+- [x] People: Emir, Emin, Adnan mogu editovati issue-e
+- [x] Tagovi FR/NFR/milestone Shared ON, Remove on resolution OFF
 - [x] GitHub repo; README; .gitignore (Java/Maven, `AGENTS.md` van Gita; `TIM-DOKUMENTACIJA.md` ide u Git, sekcija 10)
 - [x] Emin i Adnan kao GitHub collaboratori (write: eminahbabovich, adnan-jasarevic)
 - [ ] (Opciono) VCS YouTrack <-> GitHub
@@ -529,8 +530,8 @@ Sema je gotova i u repou. Kasniji taskovi je ne mijenjaju usput (sekcija 6.1).
 
 #### D-08 Review dizajna M2 (Emir)
 
-- [ ] Tim review ER/UML/mockupa
-- [ ] Milestone M2; F2 Done
+- [x] Tim review ER/UML/mockupa
+- [x] Milestone M2; F2 Done
 
 ---
 
@@ -847,7 +848,7 @@ Stanje Must zahtjeva (FR-01…FR-21) na dan 05.12.2026:
 | M-04 Prenos | FR-13 | Done (ESK-30) |
 | M-05 Dashboard + NOT pravila | FR-17, FR-18 | Done (ESK-31) |
 | E-05 Custom upiti | FR-16 | Done (ESK-25) |
-| E-06 Uvoz Excel + Pregled kao Excel | FR-21, FR-15 | implementirano na `feature/ESK-26-Excel-Import` (dogovoren izuzetak, Due 17.12.) |
+| E-06 Uvoz Excel + Pregled kao Excel | FR-21, FR-15 | Done (ESK-26, PR #36) |
 | N-01 izbor AG u headeru | FR-04 | dogovoren izuzetak, uradjeno u ESK-32 (padajuca lista u headeru) |
 
 Pravila freeze-a (od taga `v0.9.0`):
@@ -862,13 +863,9 @@ Pravila freeze-a (od taga `v0.9.0`):
 
 - [ ] Odobreni Change Request-ovi u ova 2 dana
 
-#### Z-05 Should: Zaboravljena lozinka + mail (Emir) — FR-24
+#### Z-05 Zaboravljena lozinka — nije u F3
 
-- [ ] Link na login: Zaboravljena lozinka?
-- [ ] Unos e-maila naloga; ista poruka bez obzira postoji li nalog
-- [ ] Slanje privremene lozinke / reset uputa na e-mail sekretarice (SMTP iz postavki)
-- [ ] Forsirana promjena lozinke nakon prijave s privremenom
-- [ ] Unit/smoke test gdje je moguce (mock mail)
+**ESK-56, FR-24.** Could. Premjesteno u F6: radi se samo ako sekretarica zatrazi tokom odrzavanja. Checklist je tamo.
 
 #### Z-03 Could Audit (Adnan)
 
@@ -963,6 +960,16 @@ Napomene uz Z-04 (ESK-41):
 ---
 
 ### F6 Odrzavanje (Due 31.12.)
+
+#### Z-05 Could: Zaboravljena lozinka + mail (Emir) — FR-24
+
+**ESK-56.** Samo ako sekretarica to zatrazi u ovoj fazi. Inace se ne radi i nije dio v1.0.0. Sema je vec spremna (`privremena_lozinka_do`, SMTP kljucevi u `postavka`); to nije razlog da se krene prije zahtjeva.
+
+- [ ] Link na login: Zaboravljena lozinka?
+- [ ] Unos e-maila naloga; ista poruka bez obzira postoji li nalog
+- [ ] Slanje privremene lozinke / reset uputa na e-mail sekretarice (SMTP iz postavki)
+- [ ] Forsirana promjena lozinke nakon prijave s privremenom
+- [ ] Unit/smoke test gdje je moguce (mock mail)
 
 #### O-01 Bugovi / v1.0.1 (Emir)
 
