@@ -96,11 +96,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 13. Dijalozi smještaja biraju po tipu sobe, a ne po spolu stanara
 
-- [ ] Sobe → Zaduži studenta nudi samo studente čiji spol odgovara tipu sobe, pa se studentica ne može zadužiti u praznu "mušku" sobu. Premještaj nudi samo sobe istog tipa, i to i one u kojima stanuje drugi spol. Kartica studenta → Zaduži sobu nudi "muške" sobe u kojima stanuje žena (zaduženje onda padne), a ne nudi prazne sobe drugog tipa. Tekst "spol = tip sobe" je zastario.
+- [x] Sobe → Zaduži studenta nudi samo studente čiji spol odgovara tipu sobe, pa se studentica ne može zadužiti u praznu "mušku" sobu. Premještaj nudi samo sobe istog tipa, i to i one u kojima stanuje drugi spol. Kartica studenta → Zaduži sobu nudi "muške" sobe u kojima stanuje žena (zaduženje onda padne), a ne nudi prazne sobe drugog tipa. Tekst "spol = tip sobe" je zastario.
 
 **Očekivano:** svi dijalozi prate pravilo iz ESK-26: prazna soba je za oba spola, a soba sa stanarima samo za njihov spol.
 
-**Gdje:** `ZaduzenjeDijalogController` (kandidati po `soba.getTip()`), `PremjestajDijalogController` (`getSlobodneSobe(TipSobe)`), `ZaduzenjeStudentaDijalogController` (`getSlobodneSobe(tipZa(spol))`), `student-forma.fxml`.
+**Gdje:** `SmjestajService.getKandidati(godina, soba)` ponovo pročita sobu i nudi oba spola za praznu sobu, a samo spol stanara za zauzetu. Premještaj i Zaduži sobu s kartice koriste `SobaService.getSlobodneSobe(Spol)`. `PopunjenostSobe.prima` ne prima nikoga u sobu u kojoj su oba spola. Tekstovi u dijalozima i u `student-forma.fxml` više ne pominju tip sobe.
 
 ## 14. Matrica uplata odsiječe iznose, a banner pomjera ekran
 

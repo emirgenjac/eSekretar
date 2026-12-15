@@ -254,7 +254,7 @@ class SmjestajDaoIT {
     }
 
     @Test
-    void kandidatiSuSamoPrijavljeniIPrimljeniBezSmjestajaIstogSpola() {
+    void kandidatiSuSamoPrijavljeniIPrimljeniBezSmjestajaISpolaStanara() {
         uTransakciji(() -> {
             long soba = soba("IT30", 3, TipSobe.ZENSKA);
             long slobodna = prijava("9900003000041", "Itslobodna", Spol.Z);
@@ -262,11 +262,15 @@ class SmjestajDaoIT {
             long odbijena = prijava("9900003000043", "Itodbijena", Spol.Z);
             long cekanje = prijava("9900003000044", "Itcekanje", Spol.Z);
             long muski = prijava("9900003000045", "Itmuski", Spol.M);
+            List<Long> uPraznu = smjestajService.getKandidati(agId, soba).stream()
+                    .map(KandidatZaSmjestaj::prijavaId).toList();
+            assertTrue(uPraznu.contains(muski), "prazna soba je za oba spola");
+            assertTrue(uPraznu.contains(zaduzena));
             smjestajService.zaduzi(zaduzena, soba, LocalDate.of(2026, 10, 1));
             prijavaService.promijeniStatus(odbijena, StatusPrijave.ODBIJEN, null);
             prijavaService.promijeniStatus(cekanje, StatusPrijave.LISTA_CEKANJA, null);
 
-            List<Long> kandidati = smjestajService.getKandidati(agId, TipSobe.ZENSKA).stream()
+            List<Long> kandidati = smjestajService.getKandidati(agId, soba).stream()
                     .map(KandidatZaSmjestaj::prijavaId).toList();
 
             assertTrue(kandidati.contains(slobodna));
@@ -274,7 +278,7 @@ class SmjestajDaoIT {
             assertFalse(kandidati.contains(odbijena));
             assertFalse(kandidati.contains(cekanje));
             assertFalse(kandidati.contains(muski));
-            KandidatZaSmjestaj k = smjestajService.getKandidati(agId, TipSobe.ZENSKA).stream()
+            KandidatZaSmjestaj k = smjestajService.getKandidati(agId, soba).stream()
                     .filter(x -> x.prijavaId() == slobodna).findFirst().orElseThrow();
             assertEquals("Itslobodna (Roditelj) Test — Ekonomski fakultet, I", k.getOpis());
         });

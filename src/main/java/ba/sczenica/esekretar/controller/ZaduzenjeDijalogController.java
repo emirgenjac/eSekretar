@@ -23,6 +23,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.stage.Window;
+import javafx.util.StringConverter;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -33,7 +34,8 @@ import java.util.Locale;
 
 /**
  * Dijalog "Zaduženje — soba N" (mockup D06-03, FR-09). Nudi samo prijave aktivne AG koje se mogu zadužiti
- * (PRIJAVLJEN/PRIMLJEN bez aktivnog smještaja, spol = tip sobe). Greške servisa ostaju u dijalogu.
+ * (PRIJAVLJEN/PRIMLJEN bez aktivnog smještaja). Prazna soba je za oba spola, soba sa stanarima samo za njihov
+ * spol. Greške servisa ostaju u dijalogu.
  */
 public class ZaduzenjeDijalogController {
 
@@ -132,15 +134,34 @@ public class ZaduzenjeDijalogController {
         this.soba = p.soba();
         this.godina = godina;
         this.cijena = cijena;
-        dialogPane.setHeaderText("Zaduženje — soba " + soba.getBroj() + " (" + soba.getTip().getNaziv() + ", "
+        boolean prazna = p.zauzeto() == 0;
+        String stanari = prazna ? "prazna"
+                : p.spolStanara() == null ? "stanari M i Ž" : "stanari " + p.spolStanara().getOznaka();
+        dialogPane.setHeaderText("Zaduženje — soba " + soba.getBroj() + " (" + stanari + ", "
                 + p.zauzeto() + "/" + soba.getKapacitet() + ")");
 
-        svi = smjestajService.getKandidati(godina.getId(), soba.getTip());
+        svi = smjestajService.getKandidati(godina.getId(), soba.getId());
         studentPolje.getItems().setAll(svi);
+        studentPolje.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(KandidatZaSmjestaj k) {
+                // U praznu sobu mogu oba spola, pa se spol vidi uz ime.
+                return k == null ? "" : prazna ? k.getOpis() + " (" + k.spol().getOznaka() + ")" : k.getOpis();
+            }
+
+            @Override
+            public KandidatZaSmjestaj fromString(String s) {
+                return null;
+            }
+        });
+        String ko = prazna ? "Soba je prazna, pa se nude studenti oba spola"
+                : p.spolStanara() == null ? "U sobi su stanari oba spola, pa se ne može niko zadužiti"
+                : "U sobi stanuju studenti spola " + p.spolStanara().getOznaka() + ", pa se nude samo oni";
         kandidatiNapomena.setText(svi.isEmpty()
-                ? "Nema studenata za zaduženje: u AG " + godina.getNaziv() + " nema prijavljenih ni primljenih ("
-                        + SmjestajService.spolZa(soba.getTip()).getOznaka() + ") bez sobe."
-                : "Prijavljeni i primljeni bez sobe u AG " + godina.getNaziv() + "; spol = tip sobe. "
+                ? "Nema studenata za zaduženje: u AG " + godina.getNaziv() + " nema prijavljenih ni primljenih"
+                        + (prazna || p.spolStanara() == null ? "" : " (" + p.spolStanara().getOznaka() + ")")
+                        + " bez sobe."
+                : "Prijavljeni i primljeni bez sobe u AG " + godina.getNaziv() + ". " + ko + ". "
                         + "Lista čekanja ide preko „Primi“.");
 
         periodLabel.setText("U periodu AG: " + UnosFormat.datum(godina.getDatumOd()) + " – "

@@ -36,7 +36,8 @@ import javafx.stage.Window;
  *   <li>{@link #primiSaListe}: "Primi sa liste čekanja" (D05-05), prijem i zaduženje u jednoj transakciji;</li>
  *   <li>{@link #zaduzi}: "Zaduži sobu" s kartice studenta (N-03 na kartici, Z-01).</li>
  * </ul>
- * Nudi samo aktivne sobe sa slobodnim mjestom za spol studenta. Greške servisa ostaju u dijalogu.
+ * Nudi aktivne sobe sa slobodnim mjestom koje su prazne ili u kojima stanuje isti spol. Greške servisa ostaju
+ * u dijalogu.
  * (Dijalog D06-03 radi obrnuto: soba je poznata, bira se student.)
  */
 public class ZaduzenjeStudentaDijalogController {
@@ -102,7 +103,7 @@ public class ZaduzenjeStudentaDijalogController {
                 "Zaduži sobu", spol, brojKartice,
                 status == StatusPrijave.PRIJAVLJEN ? "Status: prijavljen → primljen." : "Status ostaje primljen.",
                 "Zadužiti se može kad se mjesto oslobodi ili preko premještaja.",
-                godina, cijena, sobaService.getSlobodneSobe(SmjestajService.tipZa(spol)),
+                godina, cijena, sobaService.getSlobodneSobe(spol),
                 (soba, datum, kartica, napomena) -> smjestajService.zaduzi(prijavaId, soba, datum, kartica,
                         napomena)));
     }
@@ -151,10 +152,10 @@ public class ZaduzenjeStudentaDijalogController {
         ((Button) dialogPane.lookupButton(snimiTip)).setText(p.dugme());
 
         sobaPolje.getItems().setAll(p.sobe());
-        String vrsta = p.spol() == Spol.M ? "muške" : "ženske";
+        String oznaka = p.spol().getOznaka();
         sobeNapomena.setText(p.sobe().isEmpty()
-                ? "Nema " + vrsta + " sobe sa slobodnim mjestom. " + p.bezSoba()
-                : "Samo " + vrsta + " sobe sa slobodnim mjestom (spol = tip sobe).");
+                ? "Nema slobodnog mjesta u praznoj sobi ni u sobi sa stanarima spola " + oznaka + ". " + p.bezSoba()
+                : "Sobe sa slobodnim mjestom koje su prazne ili u kojima stanuju studenti spola " + oznaka + ".");
         if (p.sobe().size() == 1) {
             sobaPolje.setValue(p.sobe().getFirst());
         }
@@ -214,7 +215,7 @@ public class ZaduzenjeStudentaDijalogController {
         greskaLabel.setVisible(false);
     }
 
-    /** "20 · 2. sprat, ženska · 2/3, slobodno 1" kao u mockupu. */
+    /** "20 · 2. sprat, stanari Ž · 2/3, slobodno 1" (prazna soba bez dijela o stanarima). */
     static String opisSobe(PopunjenostSobe p) {
         Soba s = p.soba();
         String stanari = p.spolStanara() == null ? "" : ", stanari " + p.spolStanara().getOznaka();

@@ -11,9 +11,12 @@ public record PopunjenostSobe(Soba soba, int zauzeto, Spol spolStanara) {
         this(soba, zauzeto, null);
     }
 
-    /** Prazna soba prima oba spola. Zauzeta prima samo spol onih koji su već unutra. */
+    /**
+     * Prazna soba prima oba spola. Zauzeta prima samo spol onih koji su već unutra
+     * (ako su u sobi oba spola, ne prima nikoga).
+     */
     public boolean prima(Spol spol) {
-        return spolStanara == null || spolStanara == spol;
+        return zauzeto == 0 || spolStanara == spol;
     }
 
     public boolean uUpotrebi() {

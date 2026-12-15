@@ -4,6 +4,8 @@ import ba.sczenica.esekretar.dao.AkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.SmjestajDao;
 import ba.sczenica.esekretar.dao.SobaDao;
 import ba.sczenica.esekretar.model.AkademskaGodina;
+import ba.sczenica.esekretar.model.KandidatZaSmjestaj;
+import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.Prijava;
 import ba.sczenica.esekretar.model.RazlogRazduzenja;
 import ba.sczenica.esekretar.model.Smjestaj;
@@ -408,9 +410,64 @@ class SmjestajServiceTest {
         }
     }
 
+    @Nested
+    class Kandidati {
+
+        static final long SOBA = 19L;
+
+        void popunjenost(int zauzeto, Spol stanari) {
+            when(sobaDao.findPopunjenost(SOBA)).thenReturn(Optional.of(new PopunjenostSobe(
+                    soba(SOBA, "19", 3, TipSobe.MUSKA, StatusSobe.AKTIVNA), zauzeto, stanari)));
+        }
+
+        static KandidatZaSmjestaj kandidat(long id, String prezime, String ime, Spol spol) {
+            return new KandidatZaSmjestaj(id, ime, prezime, null, spol, StatusPrijave.PRIJAVLJEN, null, null, null);
+        }
+
+        /** Bug 13: u praznu "mušku" sobu može i studentica. */
+        @Test
+        void praznaSobaNudiObaSpolaPoPrezimenu() {
+            popunjenost(0, null);
+            when(smjestajDao.findKandidati(AG, Spol.M)).thenReturn(List.of(
+                    kandidat(1, "Čolić", "Amar", Spol.M), kandidat(2, "Zukić", "Edin", Spol.M)));
+            when(smjestajDao.findKandidati(AG, Spol.Z)).thenReturn(List.of(
+                    kandidat(3, "Begić", "Lejla", Spol.Z), kandidat(4, "Šabić", "Ena", Spol.Z)));
+
+            List<Long> ids = servis.getKandidati(AG, SOBA).stream().map(KandidatZaSmjestaj::prijavaId).toList();
+
+            assertEquals(List.of(3L, 1L, 4L, 2L), ids);
+        }
+
+        @Test
+        void sobaSaStanaricomNudiSamoStudentice() {
+            popunjenost(1, Spol.Z);
+
+            servis.getKandidati(AG, SOBA);
+
+            verify(smjestajDao).findKandidati(AG, Spol.Z);
+            verify(smjestajDao, never()).findKandidati(AG, Spol.M);
+        }
+
+        @Test
+        void sobaSaObaSpolaNeNudiNikoga() {
+            popunjenost(2, null);
+
+            assertTrue(servis.getKandidati(AG, SOBA).isEmpty());
+            verify(smjestajDao, never()).findKandidati(anyLong(), any());
+        }
+
+        @Test
+        void obrisanaSobaJePoslovnaGreska() {
+            when(sobaDao.findPopunjenost(SOBA)).thenReturn(Optional.empty());
+
+            assertThrows(PoslovnoPraviloException.class, () -> servis.getKandidati(AG, SOBA));
+        }
+    }
+
     @Test
-    void kandidatiSeTraziPoSpoluSobe() {
-        servis.getKandidati(AG, TipSobe.ZENSKA);
-        verify(smjestajDao).findKandidati(AG, Spol.Z);
+    void spolStudentaZaPremjestaj() {
+        assertEquals(Spol.M, servis.getSpolStudenta(PRIJAVA));
+        when(smjestajDao.findSpolStudenta(99L)).thenReturn(Optional.empty());
+        assertThrows(PoslovnoPraviloException.class, () -> servis.getSpolStudenta(99L));
     }
 }
