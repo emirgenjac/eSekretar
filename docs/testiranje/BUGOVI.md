@@ -144,8 +144,8 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 19. Razduženje prima datum u budućnosti
 
-- [ ] Razduženje (i premještaj) prima datum poslije današnjeg. Student odmah postaje ISELJEN i mjesto u sobi se oslobodi, a obaveza mu teče do tog budućeg datuma. Razduženje se unosi samo na dan stvarnog iseljenja.
+- [x] Razduženje (i premještaj) prima datum poslije današnjeg. Student odmah postaje ISELJEN i mjesto u sobi se oslobodi, a obaveza mu teče do tog budućeg datuma. Razduženje se unosi samo na dan stvarnog iseljenja.
 
-**Očekivano:** datum razduženja i premještaja ne može biti poslije današnjeg.
+**Očekivano:** datum razduženja i premještaja ne može biti poslije današnjeg. Poruka kaže današnji datum, a kalendar u oba dijaloga ne nudi buduće dane. Uvoz Excela razdužene iz AG koja još traje razduži s današnjim datumom umjesto kraja AG.
 
-**Gdje:** `SmjestajService` provjerava samo granice AG, `RazduzenjeDijalogController`, `PremjestajDijalogController`.
+**Gdje:** `SmjestajService.razduzi` i `premjesti` provjeravaju i da datum nije poslije današnjeg (testovi u `SmjestajServiceTest`). `RazduzenjeDijalogController`, `PremjestajDijalogController` (`UnosFormat.bezBuducihDana`), `ExcelUvozService`.

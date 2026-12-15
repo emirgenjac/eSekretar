@@ -164,7 +164,7 @@ class SmjestajDaoIT {
             smjestajService.zaduzi(a, soba, LocalDate.of(2026, 10, 1), "2691", "napomena");
             smjestajService.zaduzi(b, soba, LocalDate.of(2026, 10, 5));
             smjestajService.zaduzi(c, soba, LocalDate.of(2026, 10, 5));
-            smjestajService.razduzi(c, LocalDate.of(2027, 2, 1), RazlogRazduzenja.ISELJENJE);
+            smjestajService.razduzi(c, LocalDate.of(2026, 11, 2), RazlogRazduzenja.ISELJENJE);
 
             assertEquals(2, sobaDao.findPopunjenost(soba).orElseThrow().zauzeto());
             assertEquals(2, smjestajDao.brojAktivnih(soba));
@@ -179,7 +179,7 @@ class SmjestajDaoIT {
             assertEquals(LocalDate.of(2026, 10, 1), s.getDatumZaduzenja());
             assertTrue(smjestajDao.findAktivni(c).isEmpty());
             Smjestaj razduzen = smjestajDao.findByPrijava(c).getFirst();
-            assertEquals(LocalDate.of(2027, 2, 1), razduzen.getDatumRazduzenja());
+            assertEquals(LocalDate.of(2026, 11, 2), razduzen.getDatumRazduzenja());
             assertEquals(RazlogRazduzenja.ISELJENJE, razduzen.getRazlogRazduzenja());
 
             assertEquals(List.of("Itdrugi", "Itprvi"),

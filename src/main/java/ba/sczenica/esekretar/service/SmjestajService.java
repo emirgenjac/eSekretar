@@ -18,6 +18,7 @@ import ba.sczenica.esekretar.model.TipSobe;
 import ba.sczenica.esekretar.util.TransactionManager;
 
 import java.text.Collator;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -37,7 +38,8 @@ import java.util.function.Supplier;
  *       lista čekanja ide preko "Primi" (M-03), koji prvo postavi PRIMLJEN pa zove {@link #zaduzi};</li>
  *   <li>soba mora biti aktivna i imati slobodno mjesto; prazna prima oba spola,
  *       zauzeta samo spol onih koji već stanuju;</li>
- *   <li>datum je u periodu AG prijave; razduženje i premještaj ne mogu biti prije zaduženja;</li>
+ *   <li>datum je u periodu AG prijave; razduženje i premještaj ne mogu biti prije zaduženja
+ *       ni poslije današnjeg dana (unose se na dan stvarnog iseljenja/premještaja);</li>
  *   <li>premještaj = jedna transakcija (stari smještaj razlog PREMJESTAJ + novi), status ostaje PRIMLJEN;</li>
  *   <li>razduženje (iseljenje, kraj AG, ostalo) zatvara smještaj i prijavu prebacuje u ISELJEN.</li>
  * </ul>
@@ -63,6 +65,7 @@ public class SmjestajService {
     private final TransactionManager tx;
     private final Supplier<Long> trenutniKorisnik;
     private final Audit audit;
+    private final Clock sat;
 
     public SmjestajService(SmjestajDao smjestajDao, SobaDao sobaDao, AkademskaGodinaDao godinaDao,
                            PrijavaService prijavaService, TransactionManager tx, Supplier<Long> trenutniKorisnik) {
@@ -72,6 +75,12 @@ public class SmjestajService {
     public SmjestajService(SmjestajDao smjestajDao, SobaDao sobaDao, AkademskaGodinaDao godinaDao,
                            PrijavaService prijavaService, TransactionManager tx, Supplier<Long> trenutniKorisnik,
                            Audit audit) {
+        this(smjestajDao, sobaDao, godinaDao, prijavaService, tx, trenutniKorisnik, audit, Clock.systemDefaultZone());
+    }
+
+    public SmjestajService(SmjestajDao smjestajDao, SobaDao sobaDao, AkademskaGodinaDao godinaDao,
+                           PrijavaService prijavaService, TransactionManager tx, Supplier<Long> trenutniKorisnik,
+                           Audit audit, Clock sat) {
         this.smjestajDao = Objects.requireNonNull(smjestajDao);
         this.sobaDao = Objects.requireNonNull(sobaDao);
         this.godinaDao = Objects.requireNonNull(godinaDao);
@@ -79,6 +88,7 @@ public class SmjestajService {
         this.tx = Objects.requireNonNull(tx);
         this.trenutniKorisnik = Objects.requireNonNull(trenutniKorisnik);
         this.audit = Objects.requireNonNull(audit);
+        this.sat = Objects.requireNonNull(sat);
     }
 
     /** Zaduženje po UML-u. */
@@ -147,6 +157,7 @@ public class SmjestajService {
             }
             provjeriDatumUAg(datum, p, "premještaja");
             provjeriNijePrijeZaduzenja(datum, stari, "premještaja");
+            provjeriNijeUBuducnosti(datum, "premještaja");
 
             // Obje sobe zaključavamo uvijek istim redom (manji id prvi), da se dva premještaja ne zaglave.
             Long prva = Math.min(stari.getSobaId(), novaSobaId);
@@ -189,6 +200,7 @@ public class SmjestajService {
             Smjestaj s = aktivni(prijavaId);
             provjeriNijePrijeZaduzenja(datum, s, "razduženja");
             provjeriDatumUAg(datum, p, "razduženja");
+            provjeriNijeUBuducnosti(datum, "razduženja");
             smjestajDao.razduzi(s.getId(), datum, razlog);
             audit.zabiljezi(AkcijaAudita.RAZDUZENJE, PodrucjeAudita.SMJESTAJ, s.getId(),
                     audit.studentPrijave(prijavaId) + ": soba " + brojSobe(s.getSobaId()) + ", "
@@ -286,6 +298,15 @@ public class SmjestajService {
         if (datum.isBefore(ag.getDatumOd()) || datum.isAfter(ag.getDatumDo())) {
             throw new ValidacijaException("Datum " + sta + " mora biti u periodu AG " + ag.getNaziv() + ": "
                     + DATUM.format(ag.getDatumOd()) + " – " + DATUM.format(ag.getDatumDo()) + ".");
+        }
+    }
+
+    /** Razduženje i premještaj se unose na dan kad su se desili, nikad unaprijed (bug 19). */
+    private void provjeriNijeUBuducnosti(LocalDate datum, String sta) {
+        LocalDate danas = LocalDate.now(sat);
+        if (datum.isAfter(danas)) {
+            throw new ValidacijaException("Datum " + sta + " ne može biti poslije današnjeg dana ("
+                    + DATUM.format(danas) + ").");
         }
     }
 

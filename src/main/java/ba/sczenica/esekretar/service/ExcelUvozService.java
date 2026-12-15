@@ -17,6 +17,7 @@ import ba.sczenica.esekretar.util.TransactionManager;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -40,10 +41,17 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
     private final ExcelPregledDao pregledDao;
     private final AkademskaGodinaService godine;
     private final TransactionManager tx;
+    private final Clock sat;
 
     public ExcelUvozService(StudentService studenti, PrijavaService prijave, SmjestajService smjestaj,
                             UplataService uplate, SobaDao sobaDao, ExcelPregledDao pregledDao,
                             AkademskaGodinaService godine, TransactionManager tx) {
+        this(studenti, prijave, smjestaj, uplate, sobaDao, pregledDao, godine, tx, Clock.systemDefaultZone());
+    }
+
+    public ExcelUvozService(StudentService studenti, PrijavaService prijave, SmjestajService smjestaj,
+                            UplataService uplate, SobaDao sobaDao, ExcelPregledDao pregledDao,
+                            AkademskaGodinaService godine, TransactionManager tx, Clock sat) {
         this.studenti = Objects.requireNonNull(studenti);
         this.prijave = Objects.requireNonNull(prijave);
         this.smjestaj = Objects.requireNonNull(smjestaj);
@@ -52,6 +60,7 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
         this.pregledDao = Objects.requireNonNull(pregledDao);
         this.godine = Objects.requireNonNull(godine);
         this.tx = Objects.requireNonNull(tx);
+        this.sat = Objects.requireNonNull(sat);
     }
 
     public List<ExcelRed> ucitaj(Path fajl, AkademskaGodina godina) {
@@ -191,7 +200,10 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
                     () -> new PoslovnoPraviloException("Soba " + red.soba() + " ne postoji."));
             smjestaj.zaduzi(prijavaId, soba.getId(), red.datumZaduzenja(), red.brojKartice(), null);
             if (red.razduzeniSheet()) {
-                smjestaj.razduzi(prijavaId, godina.getDatumDo(), RazlogRazduzenja.KRAJ_GODINE, "Uvoz sheeta razduzeni");
+                // Razduženje ne može biti u budućnosti: za tekuću AG uzima se današnji dan, inače kraj AG.
+                LocalDate danas = LocalDate.now(sat);
+                LocalDate datum = godina.getDatumDo().isAfter(danas) ? danas : godina.getDatumDo();
+                smjestaj.razduzi(prijavaId, datum, RazlogRazduzenja.KRAJ_GODINE, "Uvoz sheeta razduzeni");
             }
             int godinaOd = godina.getDatumOd().getYear();
             for (Map.Entry<Integer, BigDecimal> uplata : red.uplate().entrySet()) {

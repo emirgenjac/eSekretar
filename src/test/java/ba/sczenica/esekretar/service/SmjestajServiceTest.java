@@ -28,7 +28,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -67,7 +69,7 @@ class SmjestajServiceTest {
     @BeforeEach
     void setUp() {
         TxMock.izvrsava(tx);
-        servis = new SmjestajService(smjestajDao, sobaDao, godinaDao, prijavaService, tx, () -> 42L);
+        servis = servisNaDan(DO);
 
         prijava = new Prijava();
         prijava.setId(PRIJAVA);
@@ -83,6 +85,13 @@ class SmjestajServiceTest {
         when(smjestajDao.findSpoloviStanara(any())).thenReturn(List.of());
         when(smjestajDao.findAktivni(PRIJAVA)).thenReturn(Optional.empty());
         when(smjestajDao.insert(any())).thenReturn(100L);
+    }
+
+    /** Servis kojem je "danas" zadati dan. */
+    SmjestajService servisNaDan(LocalDate danas) {
+        Clock sat = Clock.fixed(danas.atStartOfDay(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault());
+        return new SmjestajService(smjestajDao, sobaDao, godinaDao, prijavaService, tx, () -> 42L,
+                Audit.NISTA, sat);
     }
 
     static Soba soba(long id, String broj, int kapacitet, TipSobe tip, StatusSobe status) {
@@ -329,6 +338,29 @@ class SmjestajServiceTest {
             verify(smjestajDao, never()).razduzi(anyLong(), any(), any());
         }
 
+        /** Bug 19: premještaj se ne unosi unaprijed. */
+        @Test
+        void datumPremjestajaNeMozeBitiUBuducnosti() {
+            LocalDate danas = LocalDate.of(2026, 12, 15);
+            servis = servisNaDan(danas);
+
+            ValidacijaException e = assertThrows(ValidacijaException.class,
+                    () -> servis.premjesti(PRIJAVA, 12L, danas.plusDays(1)));
+            assertTrue(e.getMessage().contains("15.12.2026."));
+            verify(smjestajDao, never()).razduzi(anyLong(), any(), any());
+            verify(smjestajDao, never()).insert(any());
+        }
+
+        @Test
+        void premjestajNaDanasnjiDanProlazi() {
+            LocalDate danas = LocalDate.of(2026, 12, 15);
+            servis = servisNaDan(danas);
+
+            servis.premjesti(PRIJAVA, 12L, danas);
+
+            verify(smjestajDao).razduzi(anyLong(), eq(danas), eq(RazlogRazduzenja.PREMJESTAJ));
+        }
+
         @Test
         void bezAktivnogSmjestajaNemaPremjestaja() {
             when(smjestajDao.findAktivni(PRIJAVA)).thenReturn(Optional.empty());
@@ -399,6 +431,30 @@ class SmjestajServiceTest {
         void datumNeMozeBitiPoslijeKrajaAg() {
             assertThrows(ValidacijaException.class,
                     () -> servis.razduzi(PRIJAVA, DO.plusDays(1), RazlogRazduzenja.KRAJ_GODINE));
+        }
+
+        /** Bug 19: razduženje se unosi samo na dan stvarnog iseljenja, ne unaprijed. */
+        @Test
+        void datumNeMozeBitiUBuducnosti() {
+            LocalDate danas = LocalDate.of(2026, 12, 15);
+            servis = servisNaDan(danas);
+
+            ValidacijaException e = assertThrows(ValidacijaException.class,
+                    () -> servis.razduzi(PRIJAVA, danas.plusDays(1), RazlogRazduzenja.ISELJENJE));
+            assertTrue(e.getMessage().contains("poslije današnjeg"));
+            assertTrue(e.getMessage().contains("15.12.2026."));
+            verify(smjestajDao, never()).razduzi(anyLong(), any(), any());
+            verify(prijavaService, never()).promijeniStatus(anyLong(), any(), any());
+        }
+
+        @Test
+        void razduzenjeNaDanasnjiDanProlazi() {
+            LocalDate danas = LocalDate.of(2026, 12, 15);
+            servis = servisNaDan(danas);
+
+            servis.razduzi(PRIJAVA, danas, RazlogRazduzenja.ISELJENJE);
+
+            verify(smjestajDao).razduzi(5L, danas, RazlogRazduzenja.ISELJENJE);
         }
 
         @Test

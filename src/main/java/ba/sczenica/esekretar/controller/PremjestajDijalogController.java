@@ -79,6 +79,7 @@ public class PremjestajDijalogController {
     private void initialize() {
         datumPolje.setConverter(UnosFormat.datumConverter());
         datumPolje.setPromptText("dd.mm.gggg.");
+        UnosFormat.bezBuducihDana(datumPolje);
         sobaPolje.setConverter(new StringConverter<>() {
             @Override
             public String toString(PopunjenostSobe p) {
@@ -117,7 +118,8 @@ public class PremjestajDijalogController {
                         + spol.getOznaka() + "."
                 : "Samo aktivne sobe sa slobodnim mjestom koje su prazne ili u kojima stanuju studenti spola "
                         + spol.getOznaka() + ".");
-        datumNapomena.setText("Ne može biti prije zaduženja (" + UnosFormat.datum(stanar.datumZaduzenja()) + ").");
+        datumNapomena.setText("Ne može biti prije zaduženja (" + UnosFormat.datum(stanar.datumZaduzenja())
+                + ") ni poslije današnjeg dana.");
         LocalDate danas = LocalDate.now();
         datumPolje.setValue(danas.isBefore(stanar.datumZaduzenja()) ? stanar.datumZaduzenja() : danas);
     }
