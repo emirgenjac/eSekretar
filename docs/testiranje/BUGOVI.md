@@ -80,11 +80,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 11. Uplata i razduženje istovremeno
 
-- [ ] Kad se uplata za XII i razduženje sa 31.10. pokrenu u isto vrijeme, oba prođu. Ostaje uplata za mjesec u kojem student nije bio u domu.
+- [x] Kad se uplata za XII i razduženje sa 31.10. pokrenu u isto vrijeme, oba prođu. Ostaje uplata za mjesec u kojem student nije bio u domu.
 
 **Očekivano:** jedno od ta dva čeka drugo. Uplata za XII se odbija jer student nije bio u domu.
 
-**Gdje:** `UplataService.evidentiraj` ne zaključava prijavu ni smještaj.
+**Gdje:** `UplataService.evidentiraj` i zaduženje, premještaj i razduženje u `SmjestajService` prvo zaključaju red prijave (`PrijavaService.zakljucajZaIzmjenu`, `SELECT ... FOR UPDATE OF p`), pa tek onda čitaju smještaj. Test: `UplataRazduzenjeParalelnoIT`.
 
 ## 12. Paralelna zaduženja probijaju kapacitet sobe i pravilo M/Ž
 

@@ -72,6 +72,7 @@ class SmjestajServiceTest {
         prijava.setAkademskaGodinaId(AG);
         prijava.setStatus(StatusPrijave.PRIJAVLJEN);
         when(prijavaService.getPrijava(PRIJAVA)).thenReturn(prijava);
+        when(prijavaService.zakljucajZaIzmjenu(PRIJAVA)).thenReturn(prijava);
 
         AkademskaGodina ag = new AkademskaGodina("2026/2027", OD, DO);
         ag.setId(AG);
@@ -351,6 +352,17 @@ class SmjestajServiceTest {
             InOrder redoslijed = inOrder(smjestajDao, prijavaService);
             redoslijed.verify(smjestajDao).razduzi(5L, DO, razlog);
             redoslijed.verify(prijavaService).promijeniStatus(eq(PRIJAVA), eq(StatusPrijave.ISELJEN), any());
+        }
+
+        /** BUGOVI.md 11: prijava se zaključa prije čitanja aktivnog smještaja (uplata iste prijave čeka). */
+        @Test
+        void zakljucavaPrijavuPrijeRazduzenja() {
+            servis.razduzi(PRIJAVA, DO, RazlogRazduzenja.ISELJENJE);
+
+            InOrder redoslijed = inOrder(prijavaService, smjestajDao);
+            redoslijed.verify(prijavaService).zakljucajZaIzmjenu(PRIJAVA);
+            redoslijed.verify(smjestajDao).findAktivni(PRIJAVA);
+            redoslijed.verify(smjestajDao).razduzi(5L, DO, RazlogRazduzenja.ISELJENJE);
         }
 
         @Test

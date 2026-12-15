@@ -179,6 +179,8 @@ public class UplataService {
         u.setNapomena(prazanUNull(napomena));
         validiraj(u);
         Long id = tx.inTransaction(() -> {
+            // Razduženje iste prijave čeka (ili mi čekamo njega), pa boravak ispod je uvijek potvrđeno stanje.
+            prijavaService.zakljucajZaIzmjenu(prijavaId);
             KarticaUplata kartica = getKartica(prijavaId, danas());
             MjesecUplate m = kartica.mjesec(mjesec);
             if (m == null || !m.imaObavezu()) {

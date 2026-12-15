@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -30,6 +31,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -65,6 +67,7 @@ class UplataServiceTest {
         p.setId(PRIJAVA);
         p.setAkademskaGodinaId(AG_ID);
         when(prijavaService.getPrijava(PRIJAVA)).thenReturn(p);
+        when(prijavaService.zakljucajZaIzmjenu(PRIJAVA)).thenReturn(p);
         when(godinaDao.findById(AG_ID)).thenReturn(Optional.of(ag));
         when(godinaDao.findAktivna()).thenReturn(Optional.of(ag));
         when(cijenaService.getCijena(AG_ID)).thenReturn(CIJENA);
@@ -99,6 +102,17 @@ class UplataServiceTest {
         assertEquals("PR-2026-0412", u.getBrojPriznanice());
         assertEquals(null, u.getNapomena());
         assertEquals(5L, u.getKorisnikId());
+    }
+
+    /** BUGOVI.md 11: prijava se zaključa prije čitanja boravka, pa istovremeno razduženje čeka ili je već vidljivo. */
+    @Test
+    void evidentirajZakljucavaPrijavuPrijeProvjereBoravka() {
+        servis.evidentiraj(PRIJAVA, 11, new BigDecimal("165"), DANAS);
+
+        InOrder redoslijed = inOrder(prijavaService, uplataDao);
+        redoslijed.verify(prijavaService).zakljucajZaIzmjenu(PRIJAVA);
+        redoslijed.verify(uplataDao).findBoravciPrijave(PRIJAVA);
+        redoslijed.verify(uplataDao).insert(any());
     }
 
     /** TC-FR12-02 (servis): druga uplata za isti mjesec se odbija s porukom. */

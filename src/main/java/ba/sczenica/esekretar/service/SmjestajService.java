@@ -37,7 +37,8 @@ import java.util.function.Supplier;
  *   <li>razduženje (iseljenje, kraj AG, ostalo) zatvara smještaj i prijavu prebacuje u ISELJEN.</li>
  * </ul>
  * Soba se zaključava (SELECT ... FOR UPDATE) prije provjere kapaciteta, pa dva istovremena
- * zaduženja ne mogu prepuniti sobu.
+ * zaduženja ne mogu prepuniti sobu. Prije sobe se zaključava prijava, pa promjene smještaja i uplate
+ * iste prijave idu jedna za drugom.
  */
 public class SmjestajService {
 
@@ -88,7 +89,7 @@ public class SmjestajService {
         String nap = napomena(napomena);
         String kartica = prazanUNull(brojKartice);
         return tx.inTransaction(() -> {
-            Prijava p = prijavaService.getPrijava(prijavaId);
+            Prijava p = prijavaService.zakljucajZaIzmjenu(prijavaId);
             provjeriDaSeMozeZaduziti(p);
             smjestajDao.findAktivni(prijavaId).ifPresent(s -> {
                 throw new PoslovnoPraviloException("Student je već zadužen u sobi " + brojSobe(s.getSobaId())
@@ -127,11 +128,12 @@ public class SmjestajService {
         }
         String nap = napomena(napomena);
         tx.inTransaction(() -> {
+            // Prvo prijava, pa sobe: isti red kao kod zaduženja, pa nema zaglavljivanja.
+            Prijava p = prijavaService.zakljucajZaIzmjenu(prijavaId);
             Smjestaj stari = aktivni(prijavaId);
             if (stari.getSobaId().equals(novaSobaId)) {
                 throw new ValidacijaException("Student je već u toj sobi. Izaberite drugu sobu.");
             }
-            Prijava p = prijavaService.getPrijava(prijavaId);
             provjeriDatumUAg(datum, p, "premještaja");
             provjeriNijePrijeZaduzenja(datum, stari, "premještaja");
 
@@ -171,8 +173,9 @@ public class SmjestajService {
         }
         String nap = napomena(napomena);
         tx.inTransaction(() -> {
+            // Uplata iste prijave čeka na ovo razduženje (BUGOVI.md 11).
+            Prijava p = prijavaService.zakljucajZaIzmjenu(prijavaId);
             Smjestaj s = aktivni(prijavaId);
-            Prijava p = prijavaService.getPrijava(prijavaId);
             provjeriNijePrijeZaduzenja(datum, s, "razduženja");
             provjeriDatumUAg(datum, p, "razduženja");
             smjestajDao.razduzi(s.getId(), datum, razlog);
