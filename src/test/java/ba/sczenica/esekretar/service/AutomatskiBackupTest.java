@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -71,6 +72,16 @@ class AutomatskiBackupTest {
         sat.pomjeri(Duration.ofDays(3));
 
         assertTrue(automatski.provjeri().isEmpty());
+    }
+
+    @Test
+    void fajlIzBuducnostiNeZaustavljaAutomatskiBackup() throws Exception {
+        automatski.provjeri();
+        Files.writeString(postavke.folder.resolve("esekretar_2027-03-01_1000_rucno.sql"), TestPomocnici.ISPRAVAN_DUMP);
+        sat.pomjeri(Duration.ofDays(7));
+
+        assertTrue(automatski.provjeri().isPresent());
+        assertFalse(notifikacije.aktivne.containsKey(BackupNotifikacijaPravilo.KLJUC));
     }
 
     @Test

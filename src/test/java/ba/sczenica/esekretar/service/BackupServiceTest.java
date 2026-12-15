@@ -116,6 +116,26 @@ class BackupServiceTest {
     }
 
     @Test
+    void fajlIzBuducnostiNijePosljednjiBackup() throws Exception {
+        servis.napraviBackup(VrstaBackupa.AUTOMATSKI);
+        Files.writeString(postavke.folder.resolve("esekretar_2027-03-01_1000_rucno.sql"), TestPomocnici.ISPRAVAN_DUMP);
+
+        assertEquals("esekretar_2027-03-01_1000_rucno.sql", servis.listaBackupa().get(0).imeFajla(),
+                "fajl ostaje u listi");
+        assertEquals("esekretar_2026-11-18_0800_auto.sql", servis.posljednjiBackup().orElseThrow().imeFajla());
+        assertEquals(LocalDateTime.of(2026, 11, 25, 8, 0), servis.sljedeciAutomatski().orElseThrow());
+    }
+
+    @Test
+    void samoFajloviIzBuducnostiZnaceDaBackupNePostoji() throws Exception {
+        Files.createDirectories(postavke.folder);
+        Files.writeString(postavke.folder.resolve("esekretar_2027-03-01_1000_auto.sql"), TestPomocnici.ISPRAVAN_DUMP);
+
+        assertTrue(servis.posljednjiBackup().isEmpty());
+        assertTrue(servis.sljedeciAutomatski().isEmpty());
+    }
+
+    @Test
     void listaJePraznaAkoFolderNePostoji() throws Exception {
         assertTrue(servis.listaBackupa().isEmpty());
         assertTrue(servis.sljedeciAutomatski().isEmpty());

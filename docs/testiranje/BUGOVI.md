@@ -128,7 +128,7 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 17. Fajl s budućim datumom zaustavi automatski backup
 
-- [ ] Ako se u folderu backupa nađe fajl s datumom iz budućnosti u imenu (npr. kopiran s računara s pogrešnim satom), automatski backup i upozorenje o starom backupu stanu do tog datuma. Ekran Backup pokazuje "sljedeći automatski" u toj budućnosti.
+- [x] Ako se u folderu backupa nađe fajl s datumom iz budućnosti u imenu (npr. kopiran s računara s pogrešnim satom), automatski backup i upozorenje o starom backupu stanu do tog datuma. Ekran Backup pokazuje "sljedeći automatski" u toj budućnosti.
 
 **Očekivano:** fajl iz budućnosti se ne uzima kao posljednji backup (ili se uzima vrijeme fajla), pa automatski backup radi normalno.
 
