@@ -4,11 +4,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 1. Obavijesti se otvaraju pored zvona i izlaze iz ekrana
 
-- [ ] Klik na zvono otvara malu listu (`ListView` 380×240) zalijepljenu ispod dugmeta. Duga obavijest širi taj prozor udesno. Horizontalni scroll pomjera cijeli prozor obavijesti, ne samo tekst unutra.
+- [x] Klik na zvono otvara malu listu (`ListView` 380×240) zalijepljenu ispod dugmeta. Duga obavijest širi taj prozor udesno. Horizontalni scroll pomjera cijeli prozor obavijesti, ne samo tekst unutra.
 
-**Očekivano:** jedan prozor na sredini ekrana, sa svim obavijestima. Tekst ostaje unutar prozora. Skrol pomjera samo listu.
+**Očekivano:** jedan prozor na sredini ekrana, sa svim obavijestima. Tekst ostaje unutar prozora. Skrol pomjera samo listu. Svaka obavijest se može obrisati, a prozor se zatvara dugmetom Zatvori.
 
-**Gdje:** `MainController.onObavijesti` pravi `Popup` i poziva `popup.show` na koordinatama zvona.
+**Gdje:** `MainController.onObavijesti` otvara `ObavijestiDijalogController`. Brisanje ide kroz `NotifikacijaService.obrisi`.
 
 ## 2. Custom upit nema horizontalni scroll
 

@@ -45,6 +45,12 @@ public class NotifikacijaService implements NotifikacijaObjava {
         javi(null);
     }
 
+    /** Trajno uklanja jednu obavijest iz zvonceta. Ne šalje toast. */
+    public void obrisi(Long id) {
+        notifikacijaDao.obrisi(id);
+        javi(null);
+    }
+
     @Override
     public void objavi(String kljuc, String naslov, String poruka) {
         Objects.requireNonNull(kljuc, "kljuc");

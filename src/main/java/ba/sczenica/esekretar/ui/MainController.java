@@ -8,6 +8,7 @@ import ba.sczenica.esekretar.controller.GlobalnaPretraga;
 import ba.sczenica.esekretar.controller.IzborAktivneGodine;
 import ba.sczenica.esekretar.controller.IzvjestajiController;
 import ba.sczenica.esekretar.controller.ListaCekanjaController;
+import ba.sczenica.esekretar.controller.ObavijestiDijalogController;
 import ba.sczenica.esekretar.controller.PostavkeController;
 import ba.sczenica.esekretar.controller.PrenosController;
 import ba.sczenica.esekretar.controller.SobaDetaljiController;
@@ -16,7 +17,6 @@ import ba.sczenica.esekretar.controller.StudentFormaController;
 import ba.sczenica.esekretar.controller.StudentiController;
 import ba.sczenica.esekretar.controller.StudentiController.BrziFilter;
 import ba.sczenica.esekretar.model.AkademskaGodina;
-import ba.sczenica.esekretar.model.Notifikacija;
 import ba.sczenica.esekretar.service.NotifikacijaService;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import java.io.IOException;
@@ -31,16 +31,12 @@ import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Bounds;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
-import javafx.stage.Popup;
 import javafx.util.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -232,35 +228,7 @@ public class MainController {
 
     @FXML
     private void onObavijesti() {
-        ListView<Notifikacija> lista = new ListView<>();
-        lista.setPrefWidth(380);
-        lista.setPrefHeight(240);
-        lista.getItems().setAll(appContext.notifikacijaService().lista());
-        lista.setPlaceholder(new Label("Nema obavijesti."));
-        lista.setCellFactory(v -> new ListCell<>() {
-            @Override
-            protected void updateItem(Notifikacija n, boolean prazno) {
-                super.updateItem(n, prazno);
-                if (prazno || n == null) {
-                    setText(null);
-                    return;
-                }
-                String tekst = n.getNaslov() + (n.getPoruka() == null ? "" : "\n" + n.getPoruka());
-                setText(n.isProcita() ? tekst : "● " + tekst);
-            }
-        });
-        lista.setOnMouseClicked(e -> {
-            Notifikacija n = lista.getSelectionModel().getSelectedItem();
-            if (n != null && !n.isProcita()) {
-                appContext.notifikacijaService().oznaciProcitano(n.getId());
-                lista.getItems().setAll(appContext.notifikacijaService().lista());
-            }
-        });
-        Popup popup = new Popup();
-        popup.setAutoHide(true);
-        popup.getContent().add(lista);
-        Bounds granice = btnObavijesti.localToScreen(btnObavijesti.getBoundsInLocal());
-        popup.show(btnObavijesti, granice.getMinX(), granice.getMaxY());
+        ObavijestiDijalogController.prikazi(btnObavijesti.getScene().getWindow(), appContext.notifikacijaService());
     }
 
     private void prikaziSobe() {

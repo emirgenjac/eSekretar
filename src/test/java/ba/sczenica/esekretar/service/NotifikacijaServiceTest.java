@@ -62,4 +62,15 @@ class NotifikacijaServiceTest {
         verify(notifikacijaDao).oznaciProcitanePoTipu("BACKUP_ZASTARIO");
         assertNull(toast.get());
     }
+
+    @Test
+    void brisanjeUklanjaObavijestINeSaljeToast() {
+        AtomicReference<Notifikacija> toast = new AtomicReference<>(new Notifikacija());
+        servis.dodajSlusaca(toast::set);
+
+        servis.obrisi(4L);
+
+        verify(notifikacijaDao).obrisi(4L);
+        assertNull(toast.get());
+    }
 }

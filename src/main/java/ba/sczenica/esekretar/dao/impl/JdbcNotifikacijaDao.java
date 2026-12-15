@@ -84,4 +84,9 @@ public class JdbcNotifikacijaDao extends JdbcBaseDao<Notifikacija> implements No
     public void oznaciProcitanePoTipu(String tip) {
         update("UPDATE notifikacija SET procitana = TRUE WHERE tip = ? AND procitana = FALSE", tip);
     }
+
+    @Override
+    public void obrisi(Long id) {
+        update("DELETE FROM notifikacija WHERE id = ?", id);
+    }
 }
