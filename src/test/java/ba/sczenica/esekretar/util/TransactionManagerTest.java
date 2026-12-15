@@ -46,4 +46,22 @@ class TransactionManagerTest {
         verify(c).rollback();
         verify(c, never()).commit();
     }
+
+    /** BUGOVI.md 12: transakcija radi na READ COMMITTED, a konekcija se vraća poolu s prijašnjom izolacijom. */
+    @Test
+    void transakcijaRadiNaReadCommitted() throws SQLException {
+        DataSource ds = mock(DataSource.class);
+        Connection c = mock(Connection.class);
+        when(ds.getConnection()).thenReturn(c);
+        when(c.getTransactionIsolation()).thenReturn(Connection.TRANSACTION_REPEATABLE_READ);
+
+        new TransactionManager(ds).inTransaction(() -> { });
+
+        InOrder redoslijed = inOrder(c);
+        redoslijed.verify(c).setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+        redoslijed.verify(c).setAutoCommit(false);
+        redoslijed.verify(c).commit();
+        redoslijed.verify(c).setAutoCommit(true);
+        redoslijed.verify(c).setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
+    }
 }

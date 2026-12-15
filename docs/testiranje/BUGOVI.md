@@ -88,11 +88,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 12. Paralelna zaduženja probijaju kapacitet sobe i pravilo M/Ž
 
-- [ ] Kad se ista soba zaduži iz dva mjesta u isto vrijeme, oba zaduženja prođu. Soba bude prepunjena (4/2, 3/1) ili u njoj budu i muškarci i žene. Isto važi za premještaj.
+- [x] Kad se ista soba zaduži iz dva mjesta u isto vrijeme, oba zaduženja prođu. Soba bude prepunjena (4/2, 3/1) ili u njoj budu i muškarci i žene. Isto važi za premještaj.
 
-**Očekivano:** drugo zaduženje čeka prvo i odbija se ako soba više nema mjesta ili u njoj stanuje drugi spol.
+**Očekivano:** drugo zaduženje (ili premještaj) čeka prvo i odbija se ako soba više nema mjesta ili u njoj stanuje drugi spol. Transakcije rade na READ COMMITTED, pa provjera poslije zaključavanja sobe vidi ono što je druga transakcija upravo snimila.
 
-**Gdje:** `SmjestajService.zaduzi/premjesti` čita stanje sobe prije `sobaDao.zakljucajZaIzmjenu`, a MySQL REPEATABLE READ zadržava taj stari snimak i poslije `FOR UPDATE`. Sa READ COMMITTED (`TransactionManager` / JDBC URL) isti test prolazi.
+**Gdje:** `TransactionManager.inTransaction` postavlja READ COMMITTED (prije je MySQL REPEATABLE READ zadržavao stari snimak i poslije `sobaDao.zakljucajZaIzmjenu`). Test: `SmjestajParalelnoIT`.
 
 ## 13. Dijalozi smještaja biraju po tipu sobe, a ne po spolu stanara
 
