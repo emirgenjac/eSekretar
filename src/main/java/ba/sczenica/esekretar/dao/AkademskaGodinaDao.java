@@ -10,6 +10,12 @@ public interface AkademskaGodinaDao extends CrudDao<AkademskaGodina, Long> {
 
     Optional<AkademskaGodina> findByNaziv(String naziv);
 
+    /**
+     * SELECT ... FOR UPDATE nad svim AG; poziva se samo unutar transakcije. Dva istovremena upisa AG
+     * tako čekaju jedan drugog, pa drugi vidi AG koju je prvi upravo potvrdio (BUGOVI.md 9).
+     */
+    void zakljucajSve();
+
     /** Skida oznaku aktivne sa svih AG i postavlja je na zadanu. Pozivati u transakciji. */
     void postaviAktivnu(Long godinaId);
 

@@ -106,7 +106,7 @@ public class AkademskaGodinaService {
         if (!greske.isEmpty()) {
             throw new ValidacijaException(greske);
         }
-        return upisi(g);
+        return tx.inTransaction(() -> upisi(g));
     }
 
     /** Kreira AG i odmah joj postavlja cijenu, u jednoj transakciji. */
@@ -218,9 +218,15 @@ public class AkademskaGodinaService {
         return greske;
     }
 
+    /**
+     * Pozivati u transakciji. Prije provjere naziva i preklapanja zaključava sve AG, pa druga AG
+     * kreirana u isto vrijeme čeka i onda vidi ovu (BUGOVI.md 9). Tabela nikad nije prazna jer
+     * aktivna AG postoji od seeda i ne može se obrisati.
+     */
     private Long upisi(AkademskaGodina g) {
         g.setNaziv(AkademskaGodina.nazivZa(g.getDatumOd()));
         g.setAktivna(false);
+        godinaDao.zakljucajSve();
         if (godinaDao.findByNaziv(g.getNaziv()).isPresent()) {
             throw new PoslovnoPraviloException("Akademska godina " + g.getNaziv() + " već postoji.");
         }

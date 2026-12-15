@@ -64,11 +64,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 9. Dvije AG s preklapajućim periodom nastanu istovremeno
 
-- [ ] Kad se dvije AG kreiraju u isto vrijeme, obje prođu provjeru preklapanja (test: 2042/2043 i 2043/2044 se preklapaju od februara do oktobra 2043).
+- [x] Kad se dvije AG kreiraju u isto vrijeme, obje prođu provjeru preklapanja (test: 2042/2043 i 2043/2044 se preklapaju od februara do oktobra 2043).
 
-**Očekivano:** druga AG dobije poruku da se period preklapa.
+**Očekivano:** druga AG dobije poruku da se period preklapa ili da AG s tim nazivom već postoji.
 
-**Gdje:** `AkademskaGodinaService.upisi` čita sve AG bez zaključavanja. Baza ne čuva preklapanje.
+**Gdje:** `AkademskaGodinaService.upisi` sada u transakciji zaključa sve AG (`AkademskaGodinaDao.zakljucajSve`) prije provjere, pa druga AG čeka prvu i vidi je. Test: `AkademskaGodinaParalelnoIT`.
 
 ## 10. Uplata unaprijed ostaje poslije ranijeg razduženja
 

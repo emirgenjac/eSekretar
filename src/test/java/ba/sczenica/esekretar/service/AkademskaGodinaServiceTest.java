@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -31,6 +32,7 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -301,5 +303,23 @@ class AkademskaGodinaServiceTest {
         assertEquals(StatusAkademskeGodine.ZATVORENA, StatusAkademskeGodine.odredi(ag2526, null, danas));
         assertEquals(StatusAkademskeGodine.U_PRIPREMI,
                 StatusAkademskeGodine.odredi(godina(3L, 2027, false), null, danas));
+    }
+
+    /** BUGOVI.md 9: zaključavanje AG ide prije provjere naziva i preklapanja, sve u jednoj transakciji. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void kreirajZakljucavaPrijeProvjere() {
+        when(godinaDao.findAll()).thenReturn(List.of(ag2627));
+        when(godinaDao.findByNaziv("2027/2028")).thenReturn(Optional.empty());
+        when(godinaDao.insert(any())).thenReturn(3L);
+
+        servis.kreiraj(new AkademskaGodina(null, LocalDate.of(2027, 10, 1), LocalDate.of(2028, 7, 15)));
+
+        verify(tx).inTransaction(any(Supplier.class));
+        InOrder redoslijed = inOrder(godinaDao);
+        redoslijed.verify(godinaDao).zakljucajSve();
+        redoslijed.verify(godinaDao).findByNaziv("2027/2028");
+        redoslijed.verify(godinaDao).findAll();
+        redoslijed.verify(godinaDao).insert(any());
     }
 }

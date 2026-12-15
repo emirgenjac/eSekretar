@@ -82,6 +82,11 @@ public class JdbcAkademskaGodinaDao extends JdbcBaseDao<AkademskaGodina> impleme
     }
 
     @Override
+    public void zakljucajSve() {
+        query("SELECT " + KOLONE + " FROM akademska_godina FOR UPDATE");
+    }
+
+    @Override
     public void postaviAktivnu(Long godinaId) {
         // Redoslijed je bitan: uk_akademska_godina_aktivna ne dozvoljava dvije aktivne ni na trenutak.
         update("UPDATE akademska_godina SET aktivna = FALSE WHERE aktivna = TRUE AND id <> ?", godinaId);
