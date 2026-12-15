@@ -170,18 +170,18 @@ public class UplateController {
     // --- matrica ---
 
     private void napraviKoloneMatrice() {
-        matrica.getColumns().clear();
         TableColumn<RedMatrice, String> rbr = kolona("R.BR.", 54,
                 r -> r.ukupno() ? "" : Integer.toString(r.rbr()));
         TableColumn<RedMatrice, String> ime = kolona("PREZIME (IME RODITELJA) IME", 230,
                 r -> r.ukupno() ? r.ukupnoTekst() : r.kartica().punoIme());
         ime.getStyleClass().add("kolona-tekst");
         TableColumn<RedMatrice, String> soba = kolona("SOBA", 56, r -> r.ukupno() ? "" : r.kartica().soba());
-        matrica.getColumns().add(rbr);
-        matrica.getColumns().add(ime);
-        matrica.getColumns().add(soba);
+        List<TableColumn<RedMatrice, ?>> kolone = new ArrayList<>();
+        kolone.add(rbr);
+        kolone.add(ime);
+        kolone.add(soba);
         for (YearMonth m : ObracunUplata.mjeseci(godina)) {
-            matrica.getColumns().add(mjesecKolona(m.getMonthValue()));
+            kolone.add(mjesecKolona(m.getMonthValue()));
         }
         TableColumn<RedMatrice, BigDecimal> dug = new TableColumn<>("DUG");
         dug.setPrefWidth(88);
@@ -207,7 +207,10 @@ public class UplateController {
                 }
             }
         });
-        matrica.getColumns().add(dug);
+        kolone.add(dug);
+        // Sve kolone odjednom: dok je tabela prikazana, svako pojedinačno dodavanje pokrene
+        // CONSTRAINED politiku, pa prva kolona uzme cijelu širinu, a ostale se skupe (bug 16).
+        matrica.getColumns().setAll(kolone);
         matrica.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         matrica.setRowFactory(t -> new TableRow<>() {
             @Override

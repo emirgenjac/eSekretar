@@ -120,11 +120,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 16. Matrica uplata se raspadne poslije snimljene uplate
 
-- [ ] Poslije svake snimljene uplate kolona R.BR. zauzme cijelu širinu matrice, a ime, soba i mjeseci se skupe na par piksela. Ostaje tako dok se ne ode na drugi ekran i vrati.
+- [x] Poslije svake snimljene uplate kolona R.BR. zauzme cijelu širinu matrice, a ime, soba i mjeseci se skupe na par piksela. Ostaje tako dok se ne ode na drugi ekran i vrati.
 
 **Očekivano:** matrica poslije uplate izgleda isto kao prije.
 
-**Gdje:** `UplateController.osvjezi` → `napraviKoloneMatrice` briše i pravi kolone ponovo uz `CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN`.
+**Gdje:** `UplateController.napraviKoloneMatrice` je kolone dodavao jednu po jednu dok je tabela prikazana, pa je `CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN` prvoj koloni dao cijelu širinu. Sada se sve kolone postavljaju odjednom (`getColumns().setAll`).
 
 ## 17. Fajl s budućim datumom zaustavi automatski backup
 
