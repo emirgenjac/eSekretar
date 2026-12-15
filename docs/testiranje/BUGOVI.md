@@ -32,11 +32,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 5. Iznos "1.500" se snima kao 1,50 KM
 
-- [ ] Unos cijene ili uplate "1.500" ili "2.000" (tačka kao razdvajanje hiljada) snima se kao 1,50 odnosno 2,00 KM, bez greške. Cijena aktivne AG se poslije ne može ispraviti. Prolaze i "1e3" i "+165".
+- [x] Unos cijene ili uplate "1.500" ili "2.000" (tačka kao razdvajanje hiljada) snima se kao 1,50 odnosno 2,00 KM, bez greške. Cijena aktivne AG se poslije ne može ispraviti. Prolaze i "1e3" i "+165".
 
-**Očekivano:** "1.500" je 1500,00 KM. Prihvataju se samo brojevi oblika 165, 165,00, 1.165,50 i 165.5. Sve ostalo daje poruku da iznos nije ispravan broj.
+**Očekivano:** "1.500" je 1500,00 KM. Tačka iza koje slijede tačno tri cifre je razdvajanje hiljada (1.500, 1.165,50), a tačka s jednom ili dvije cifre je decimalna (165.5). Prihvataju se samo brojevi oblika 165, 165,00, 1.500, 1.165,50 i 165.5, uz opcionalno "KM" na kraju. Sve ostalo ("1e3", "+165", "1.5000") daje poruku da iznos nije ispravan broj.
 
-**Gdje:** `UnosFormat.parseIznos` tačku bez zareza uvijek čita kao decimalni zarez. Koriste ga ekran cijene (N-01) i unos uplate (N-04).
+**Gdje:** `UnosFormat.parseIznos` sada provjerava oblik broja prije pretvaranja (testovi u `UnosFormatTest`). Koriste ga ekran cijene (N-01) i unos uplate (N-04).
 
 ## 6. Uplata različita od cijene mjeseca
 
