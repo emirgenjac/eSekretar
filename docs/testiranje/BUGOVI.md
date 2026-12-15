@@ -112,11 +112,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 15. Bez postavki backupa nema nikakve obavijesti
 
-- [ ] Na svježoj instalaciji folder backupa i putanja do mysqldump nisu postavljeni. Automatski backup tada nikad ne radi, a u zvoncetu nema ni "backup nije uspio" ni "još nije napravljen nijedan backup". Greška ide samo u log, a vidi se tek kad se otvori ekran Backup.
+- [x] Na svježoj instalaciji folder backupa i putanja do mysqldump nisu postavljeni. Automatski backup tada nikad ne radi, a u zvoncetu nema ni "backup nije uspio" ni "još nije napravljen nijedan backup". Greška ide samo u log, a vidi se tek kad se otvori ekran Backup.
 
 **Očekivano:** obavijest u zvoncetu da backup nije podešen ili da još nije napravljen.
 
-**Gdje:** `PostavkeService.backupFolder` baca `IllegalStateException`, a `AutomatskiBackup.provjeri` i `BackupNotifikacijaPravilo.provjeri` hvataju samo `BackupException`. Seed u `V2__seed.sql` ima NULL za folder i mysqldump.
+**Gdje:** `BackupPostavke.nepodeseno` kaže šta od foldera i mysqldump nedostaje. `BackupNotifikacijaPravilo.provjeri` tada objavljuje "Backup nije podešen: ..." u zvoncu, a `AutomatskiBackup.provjeri` preskače backup umjesto da padne. Obavijest se pojavi pri prvoj provjeri, minut nakon pokretanja (testovi u `BackupNotifikacijaPraviloTest` i `AutomatskiBackupTest`).
 
 ## 16. Matrica uplata se raspadne poslije snimljene uplate
 

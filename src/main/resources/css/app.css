@@ -57,3 +57,8 @@
     -fx-background-radius: 4;
     -fx-padding: 8 10 8 10;
 }
+
+/* AtlantaFX daje radio dugmetu pozadinu teme, pa se vidi kvadrat na kartici. */
+.radio-button {
+    -fx-background-color: transparent;
+}

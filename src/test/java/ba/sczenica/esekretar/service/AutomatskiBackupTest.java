@@ -87,6 +87,21 @@ class AutomatskiBackupTest {
     }
 
     @Test
+    void bezPostavkiNePraviBackupAliObjavljujeDaNijePodesen() throws Exception {
+        postavke.folder = null;
+        postavke.mysqldump = null;
+
+        assertTrue(automatski.provjeri().isEmpty());
+        assertTrue(procesi.komande.isEmpty());
+        assertTrue(notifikacije.aktivne.get(BackupNotifikacijaPravilo.KLJUC).contains("nije podešen"));
+
+        postavke.folder = tmp;
+        postavke.mysqldump = Path.of("C:/MySQL/bin/mysqldump.exe");
+        assertTrue(automatski.provjeri().isPresent());
+        assertFalse(notifikacije.aktivne.containsKey(BackupNotifikacijaPravilo.KLJUC));
+    }
+
+    @Test
     void pokreniIZaustaviSuSigurniZaPonavljanje() {
         automatski.pokreni();
         automatski.pokreni();

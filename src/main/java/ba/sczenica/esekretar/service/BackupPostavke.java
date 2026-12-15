@@ -1,6 +1,7 @@
 package ba.sczenica.esekretar.service;
 
 import java.nio.file.Path;
+import java.util.Optional;
 
 /**
  * Postavke koje koristi backup (ekran Postavke, D-04 / FR-20).
@@ -21,4 +22,18 @@ public interface BackupPostavke {
 
     /** Nakon koliko dana bez backupa se šalje notifikacija (FR-18, npr. 7). Ključ {@code notifikacija.backup_dana}. */
     int upozorenjeNakonDana();
+
+    /**
+     * Šta od obaveznih postavki backupa nedostaje (folder backupa, putanja do mysqldump).
+     * Prazno ako je sve postavljeno. Bez ovoga automatski backup ne može raditi.
+     */
+    default Optional<String> nepodeseno() {
+        try {
+            backupFolder();
+            mysqldumpPutanja();
+            return Optional.empty();
+        } catch (IllegalStateException e) {
+            return Optional.of(e.getMessage());
+        }
+    }
 }
