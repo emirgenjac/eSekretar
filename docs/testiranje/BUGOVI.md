@@ -48,11 +48,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 7. Nepostojeći datum se tiho ispravlja
 
-- [ ] Ručno upisan "31.02.2027" postaje 28.02.2027, a "31.04.2027" postaje 30.04.2027, bez greške. "1.10.2026" (bez nule) se odbija kao prazan datum.
+- [x] Ručno upisan "31.02.2027" postaje 28.02.2027, a "31.04.2027" postaje 30.04.2027, bez greške. "1.10.2026" (bez nule) se odbija kao prazan datum.
 
 **Očekivano:** nepostojeći datum daje poruku da datum nije ispravan. Dan i mjesec se mogu upisati i bez nule.
 
-**Gdje:** `UnosFormat.datumConverter` koristi `dd.MM.yyyy.` s podrazumijevanim ResolverStyle.SMART.
+**Gdje:** `UnosFormat.datumConverter` sada čita datum strogo (ResolverStyle.STRICT), dan i mjesec s nulom ili bez nje. Neispravan tekst ostaje u polju kad ono izgubi fokus (`UnosFormat.postaviDatum`), pa forma javlja da datum nije ispravan umjesto da ga tiho obriše. Forme akademske godine sada javljaju neispravan datum početka, završetka i odluke.
 
 ## 8. Akademska godina nema razumne granice
 

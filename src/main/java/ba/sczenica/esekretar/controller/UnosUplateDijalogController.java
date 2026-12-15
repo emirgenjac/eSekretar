@@ -101,7 +101,7 @@ public class UnosUplateDijalogController {
 
     @FXML
     private void initialize() {
-        datumPolje.setConverter(UnosFormat.datumConverter());
+        UnosFormat.postaviDatum(datumPolje);
         datumPolje.setPromptText("dd.mm.gggg.");
         greskaLabel.setManaged(false);
         greskaLabel.setVisible(false);

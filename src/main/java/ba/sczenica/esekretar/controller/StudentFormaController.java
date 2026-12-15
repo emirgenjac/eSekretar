@@ -317,9 +317,9 @@ public class StudentFormaController {
     @FXML
     private void initialize() {
         cbSpol.setItems(FXCollections.observableArrayList(Spol.values()));
-        dpDatumPrijave.setConverter(UnosFormat.datumConverter());
-        dpBoravakOd.setConverter(UnosFormat.datumConverter());
-        dpBoravakDo.setConverter(UnosFormat.datumConverter());
+        UnosFormat.postaviDatum(dpDatumPrijave);
+        UnosFormat.postaviDatum(dpBoravakOd);
+        UnosFormat.postaviDatum(dpBoravakDo);
         gridStrani.disableProperty().bind(chkStrani.selectedProperty().not());
         pripremiUplate();
         colSmjSoba.setCellValueFactory(c -> tekst(c.getValue().soba()));
