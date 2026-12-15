@@ -158,11 +158,10 @@ Linkovi: F2 depends on F1 → F3 on F2 → … → F6 on F5.
 
 ---
 
-## F6 Održavanje (Due 31.12.) — 4 taskova
+## F6 Održavanje (Due 31.12.) — 3 taskova
 
 | ID | Summary | Assignee |
 | --- | --- | --- |
-| Z-05 | (Could) Zaboravljena lozinka: reset / privremena lozinka na e-mail sekretarice. Samo ako sekretarica zatraži u F6; inače se ne radi (ESK-56, FR-24) | Emir |
 | O-01 | Praćenje bugova / v1.0.1 po potrebi | Emir |
 | O-02 | Generalna proba prezentacije | Adnan |
 | O-03 | Zatvaranje projekta (YouTrack Done/Obsolete, export) | Emir |
@@ -176,8 +175,8 @@ Linkovi: F2 depends on F1 → F3 on F2 → … → F6 on F5.
 | Epici faza | 6 |
 | F1–F2 | 14 |
 | F3 (Emir/Emin/Adnan + rezerva) | 6+5+6+4 = 21 |
-| F4–F6 | 15 |
-| **Ukupno issue-a (epici + taskovi)** | **~56** |
+| F4–F6 | 14 |
+| **Ukupno issue-a (epici + taskovi)** | **~55** |
 
 Svi Must FR i dalje pokriveni; samo su sitni koraci spojeni u veće taskove.
 
