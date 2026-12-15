@@ -156,7 +156,7 @@ erDiagram
         char lozinka_hash "BCrypt"
         boolean aktivan
         boolean mora_promijeniti_lozinku
-        datetime privremena_lozinka_do "FR-24"
+        datetime privremena_lozinka_do "ne koristi se"
         int neuspjesne_prijave
         datetime zakljucan_do
         enum tema
@@ -198,7 +198,7 @@ erDiagram
 
 | Tabela | Namjena | FR |
 | --- | --- | --- |
-| `korisnik` | Nalozi; prijava **e-mailom** (jedinstven) i lozinkom; prikazno ime; BCrypt; blokada nakon neuspjelih prijava; privremena lozinka nakon reseta; tema po korisniku | FR-01..03, FR-20, FR-24 |
+| `korisnik` | Nalozi; prijava **e-mailom** (jedinstven) i lozinkom; prikazno ime; BCrypt; blokada nakon neuspjelih prijava; tema po korisniku | FR-01..03, FR-20 |
 | `akademska_godina` | AG s periodom; tačno jedna aktivna | FR-04 |
 | `cijena_smjestaja` | Jedna cijena po AG; historija = cijene ranijih AG | FR-04 |
 | `kanton` | Šifarnik (10 kantona FBiH + RS + BD) | FR-05 |
@@ -211,7 +211,7 @@ erDiagram
 | `soba` | Broj, sprat, kapacitet, tip, status | FR-07, FR-08 |
 | `smjestaj` | Zaduženje / premještaj / razduženje sobe | FR-09 |
 | `uplata` | Jedan iznos po mjesecu po prijavi | FR-12 |
-| `postavka` | Ključ-vrijednost (ustanova, backup putanje, intervali, SMTP i e-mail za reset lozinke) | FR-20, FR-24 |
+| `postavka` | Ključ-vrijednost (ustanova, backup putanje, intervali) | FR-20 |
 | `notifikacija` | Zvonce: neplaćen mjesec, stari backup... | FR-18 |
 | `upit_sablon` | Sačuvani custom upiti (JSON) | FR-16 |
 | `backup_zapis` | Historija backup/restore; datum posljednjeg backupa | FR-19, FR-18 |
@@ -234,7 +234,7 @@ Audit log (FR-22, Could) nije u V1; dodan je migracijom `V5__audit_log.sql` (Z-0
 10. Za jedan mjesec može postojati samo jedna uplata (nema rata). Za avgust i septembar uplate nema.
 11. Student koji ima smještaj ili uplate ne može se obrisati, da se ne izgubi finansijska historija.
 12. Fotografije se čuvaju odvojeno, da se liste studenata brže učitavaju.
-13. Kod zaboravljene lozinke dobija se privremena lozinka koja kratko važi i mora se promijeniti pri prvoj prijavi. FR-24 je Could: radi se samo ako sekretarica zatraži u održavanju (F6), nije dio v1.0.0. Kolone i SMTP ključevi u šemi ostaju.
+13. Zaboravljena lozinka nije funkcionalni zahtjev. Kolone `privremena_lozinka_do` i SMTP ključevi u `postavka` ostaju u šemi i ne koriste se.
 14. Baza ispravno sortira naša slova (č, ć, dž, đ, š, ž).
 
 ---
@@ -330,7 +330,7 @@ Kolone `prijava_id`, `student_id`, `akademska_godina_id` i `akademska_godina` su
 - 8 fakulteta iz SRS §8.4.
 - AG `2026/2027` (1.10.2026 – 15.7.2027), aktivna, cijena **165 KM**.
 - Sobe: mock raspored od 38 soba na 4 nivoa (prizemlje + 3 sprata, sprat 0 = prizemlje), 101 mjesto u upotrebi; prizemlje i 1. sprat muške, 2. i 3. sprat ženske; soba 27 van upotrebe. Brojevi i kapaciteti prate mockup D-06. Stvarne sobe se unose ili ispravljaju na ekranu Sobe (N-02).
-- Postavke: naziv i adresa ustanove, backup putanje (prazno), interval backupa 7 dana, upozorenje za backup 7 dana, SMTP (host, port, korisnik, pošiljalac, STARTTLS), e-mail sekretarice za reset i trajanje privremene lozinke (24 h). **SMTP lozinka nije u bazi**, nego u `config.properties` van Gita (NFR-02, D-01).
+- Postavke: naziv i adresa ustanove, backup putanje (prazno), interval backupa 7 dana, upozorenje za backup 7 dana. Seed ima i SMTP ključeve; zaboravljena lozinka nije zahtjev i ti ključevi se ne koriste.
 
 Demo studenti nisu u V2: mock seed ide uz F3 (SRS §2.5), da ne završi u produkcijskoj bazi.
 

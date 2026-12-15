@@ -96,13 +96,12 @@ Unutar F3 (Due Date na taskovima):
 
 ### Should
 
-Nema. FR-24 je premjesten u Could (15.12.2026).
+Nema.
 
 ### Could
 
 - **FR-22** - Audit log
 - **FR-23** - PDF kartica studenta
-- **FR-24** - Zaboravljena lozinka: link na loginu; reset / privremena lozinka stize na **e-mail sekretarice** (SMTP u postavkama). Samo ako sekretarica to zatrazi u odrzavanju (F6). Nije dio v1.0.0.
 
 ---
 
@@ -863,10 +862,6 @@ Pravila freeze-a (od taga `v0.9.0`):
 
 - [ ] Odobreni Change Request-ovi u ova 2 dana
 
-#### Z-05 Zaboravljena lozinka — nije u F3
-
-**ESK-56, FR-24.** Could. Premjesteno u F6: radi se samo ako sekretarica zatrazi tokom odrzavanja. Checklist je tamo.
-
 #### Z-03 Could Audit (Adnan)
 
 **ESK-40.**
@@ -960,16 +955,6 @@ Napomene uz Z-04 (ESK-41):
 ---
 
 ### F6 Odrzavanje (Due 31.12.)
-
-#### Z-05 Could: Zaboravljena lozinka + mail (Emir) — FR-24
-
-**ESK-56.** Samo ako sekretarica to zatrazi u ovoj fazi. Inace se ne radi i nije dio v1.0.0. Sema je vec spremna (`privremena_lozinka_do`, SMTP kljucevi u `postavka`); to nije razlog da se krene prije zahtjeva.
-
-- [ ] Link na login: Zaboravljena lozinka?
-- [ ] Unos e-maila naloga; ista poruka bez obzira postoji li nalog
-- [ ] Slanje privremene lozinke / reset uputa na e-mail sekretarice (SMTP iz postavki)
-- [ ] Forsirana promjena lozinke nakon prijave s privremenom
-- [ ] Unit/smoke test gdje je moguce (mock mail)
 
 #### O-01 Bugovi / v1.0.1 (Emir)
 
