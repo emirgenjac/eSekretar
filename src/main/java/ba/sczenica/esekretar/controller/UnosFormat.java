@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
+import java.util.regex.Pattern;
 import javafx.scene.control.DatePicker;
 import javafx.util.StringConverter;
 
@@ -15,6 +16,11 @@ import javafx.util.StringConverter;
 final class UnosFormat {
 
     static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("dd.MM.yyyy.");
+
+    /** Cijeli broj s tačkama za hiljade i opcionalnim decimalnim zarezom: 165, 1.500, 1.165,50. */
+    private static final Pattern DOMACI = Pattern.compile("(\\d+|\\d{1,3}(\\.\\d{3})+)(,\\d{1,2})?");
+    /** Decimalna tačka bez hiljada: 165.5, 165.50. */
+    private static final Pattern TACKA_DECIMALNA = Pattern.compile("\\d+\\.\\d{1,2}");
 
     private UnosFormat() {
     }
@@ -34,20 +40,29 @@ final class UnosFormat {
         return d == null ? "" : DATUM.format(d);
     }
 
-    /** "165", "165,00", "1.165,50" ili "165.5" -> BigDecimal; prazno -> null. */
+    /**
+     * "165", "165,00", "1.500", "1.165,50" ili "165.5" -> BigDecimal; prazno -> null.
+     * Tačka iza koje slijede tačno tri cifre je razdvajanje hiljada, a iza jedne ili dvije cifre
+     * decimalni zarez. Sve ostalo (npr. "1e3", "+165", "1,5.0") nije ispravan iznos.
+     */
     static BigDecimal parseIznos(String tekst) {
         if (tekst == null || tekst.isBlank()) {
             return null;
         }
-        String t = tekst.replace("KM", "").replace(" ", "").strip();
-        if (t.contains(",")) {
-            t = t.replace(".", "").replace(',', '.');
+        String t = tekst.strip();
+        if (t.endsWith("KM")) {
+            t = t.substring(0, t.length() - 2);
         }
-        try {
-            return new BigDecimal(t);
-        } catch (NumberFormatException e) {
+        t = t.replaceAll("\\s", "");
+        String broj;
+        if (DOMACI.matcher(t).matches()) {
+            broj = t.replace(".", "").replace(',', '.');
+        } else if (TACKA_DECIMALNA.matcher(t).matches()) {
+            broj = t;
+        } else {
             throw new ValidacijaException(Map.of("iznos", "Cijena nije ispravan broj (npr. 165,00)."));
         }
+        return new BigDecimal(broj);
     }
 
     /**
