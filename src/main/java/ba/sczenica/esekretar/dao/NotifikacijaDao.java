@@ -20,4 +20,6 @@ public interface NotifikacijaDao {
     void oznaciProcitano(Long id);
 
     void oznaciProcitanePoTipu(String tip);
+
+    void obrisi(Long id);
 }
