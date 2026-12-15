@@ -22,7 +22,8 @@ import java.util.stream.Collectors;
  * <ul>
  *   <li>mjesec ulazi u obavezu ako je student bio u domu bar jedan dan tog mjeseca, unutar perioda AG;
  *       premještaj u toku mjeseca ne duplira mjesec;</li>
- *   <li>obaveza po mjesecu = cijena AG (bez rata i bez dijela mjeseca);</li>
+ *   <li>obaveza po mjesecu = cijena AG (bez rata i bez dijela mjeseca); mjesec je plaćen tek kad uplata
+ *       za njega pokrije cijenu (manja uplata, npr. stari podatak, ostaje neplaćena);</li>
  *   <li>u dug ulaze mjeseci koji su počeli najkasnije na dan {@code stanjeNa} (uključujući tekući);</li>
  *   <li>dug = obaveza − sve uplate prijave; "dospjeli" dug računa samo završene mjesece.</li>
  * </ul>
@@ -86,7 +87,7 @@ public final class ObracunUplata {
             boolean poceo = !m.atDay(1).isAfter(stanjeNa);
             Uplata uplata = poMjesecu.get(m.getMonthValue());
             StanjeMjeseca stanje;
-            if (uplata != null) {
+            if (uplata != null && uplata.getIznos().compareTo(cijena) >= 0) {
                 stanje = StanjeMjeseca.PLACENO;
             } else if (boravio) {
                 stanje = poceo ? StanjeMjeseca.NEPLACENO : StanjeMjeseca.NIJE_DOSPJELO;

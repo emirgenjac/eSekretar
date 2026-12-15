@@ -108,6 +108,18 @@ class ObracunUplataTest {
         assertEquals(StanjeMjeseca.PLACENO, k.mjesec(12).stanje());
     }
 
+    /** BUGOVI 6: uplata manja od cijene (stari podatak) ne čini mjesec plaćenim. */
+    @Test
+    void uplataManjaOdCijeneNeCiniMjesecPlacenim() {
+        KarticaUplata k = obracun(List.of(boravak("3", LocalDate.of(2026, 10, 1), null)),
+                List.of(uplata(10, "1.00"), uplata(11, "165.00")), DAN_18_11);
+
+        assertEquals(StanjeMjeseca.NEPLACENO, k.mjesec(10).stanje());
+        assertEquals(StanjeMjeseca.PLACENO, k.mjesec(11).stanje());
+        assertEquals(List.of(10), k.neplaceniMjeseci());
+        assertEquals(new BigDecimal("164.00"), k.dug());
+    }
+
     @Test
     void boravakPrijePocetkaAgRacunaSeOdPocetkaAg() {
         assertTrue(ObracunUplata.boravio(YearMonth.of(2026, 10),

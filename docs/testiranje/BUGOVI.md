@@ -40,11 +40,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 6. Uplata različita od cijene mjeseca
 
-- [ ] Uplata može biti bilo koji iznos od 0,01 do 9.999,99 KM. Uplata od 1 KM daje mjesec PLAĆENO (ćelija nije crvena) i gasi obavijest o neplaćenom mjesecu, a dug ostaje. Preplata od 9.999,99 za X daje negativan dug, pa student nije na Dugovanjima iako su XI i XII crveni. Dashboard, obavijest i Dugovanja tada pokazuju različite brojeve.
+- [x] Uplata može biti bilo koji iznos od 0,01 do 9.999,99 KM. Uplata od 1 KM daje mjesec PLAĆENO (ćelija nije crvena) i gasi obavijest o neplaćenom mjesecu, a dug ostaje. Preplata od 9.999,99 za X daje negativan dug, pa student nije na Dugovanjima iako su XI i XII crveni. Dashboard, obavijest i Dugovanja tada pokazuju različite brojeve.
 
 **Očekivano:** bez rata (SRS): uplata za mjesec mora biti tačno cijena AG prijave. Drugi iznos se odbija s porukom koja kaže cijenu.
 
-**Gdje:** `UplataService.validiraj` (evidentiraj i izmijeni) ne poredi iznos s cijenom AG. `ObracunUplata` mjesec s bilo kojom uplatom označava PLAĆENO.
+**Gdje:** `UplataService` (evidentiraj i izmijeni) sada odbija iznos različit od cijene AG prijave, s porukom "Uplata za XI mora biti tačno 165,00 KM ...". `ObracunUplata` mjesec označava PLAĆENO tek kad uplata pokrije cijenu, pa stara manja uplata ostaje crvena. Isto pravilo važi i za uvoz uplata iz Excela. Testovi u `UplataServiceTest`, `ObracunUplataTest` i `UplataDaoIT`.
 
 ## 7. Nepostojeći datum se tiho ispravlja
 

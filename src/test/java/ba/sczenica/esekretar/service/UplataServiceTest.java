@@ -164,6 +164,17 @@ class UplataServiceTest {
         verify(uplataDao, never()).insert(any());
     }
 
+    /** BUGOVI 6: bez rata, uplata za mjesec je tačno cijena AG; drugi iznos se odbija s porukom koja kaže cijenu. */
+    @ParameterizedTest
+    @ValueSource(strings = {"1", "164.99", "165.01", "330", "9999.99"})
+    void uplataRazlicitaOdCijeneSeOdbija(String iznos) {
+        ValidacijaException e = assertThrows(ValidacijaException.class,
+                () -> servis.evidentiraj(PRIJAVA, 11, new BigDecimal(iznos), DANAS));
+        assertEquals("Uplata za XI mora biti tačno 165,00 KM (cijena smještaja za ovu akademsku godinu). "
+                + "Djelimične uplate i preplate se ne unose.", e.getGreske().get("iznos"));
+        verify(uplataDao, never()).insert(any());
+    }
+
     @Test
     void izmjenaNeMijenjaMjesec() {
         Uplata postojeca = new Uplata(PRIJAVA, 11, CIJENA, DANAS);
@@ -175,10 +186,25 @@ class UplataServiceTest {
         assertThrows(ValidacijaException.class, () -> servis.izmijeni(izmjena));
 
         izmjena.setMjesec(11);
-        izmjena.setIznos(new BigDecimal("150"));
+        izmjena.setDatumUplate(DANAS.minusDays(3));
+        izmjena.setBrojPriznanice("PR-7");
         servis.izmijeni(izmjena);
         verify(uplataDao).update(izmjena);
-        assertEquals(new BigDecimal("150.00"), izmjena.getIznos());
+        assertEquals(CIJENA, izmjena.getIznos());
+    }
+
+    /** BUGOVI 6: ni izmjena ne može ostaviti iznos različit od cijene AG. */
+    @Test
+    void izmjenaIznosaRazlicitogOdCijeneSeOdbija() {
+        Uplata postojeca = new Uplata(PRIJAVA, 11, CIJENA, DANAS);
+        postojeca.setId(1L);
+        when(uplataDao.findById(1L)).thenReturn(Optional.of(postojeca));
+        Uplata izmjena = new Uplata(PRIJAVA, 11, new BigDecimal("150"), DANAS);
+        izmjena.setId(1L);
+
+        ValidacijaException e = assertThrows(ValidacijaException.class, () -> servis.izmijeni(izmjena));
+        assertTrue(e.getMessage().contains("mora biti tačno 165,00 KM"), e.getMessage());
+        verify(uplataDao, never()).update(any());
     }
 
     @Test
