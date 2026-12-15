@@ -85,3 +85,67 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 **Očekivano:** jedno od ta dva čeka drugo. Uplata za XII se odbija jer student nije bio u domu.
 
 **Gdje:** `UplataService.evidentiraj` ne zaključava prijavu ni smještaj.
+
+## 12. Paralelna zaduženja probijaju kapacitet sobe i pravilo M/Ž
+
+- [ ] Kad se ista soba zaduži iz dva mjesta u isto vrijeme, oba zaduženja prođu. Soba bude prepunjena (4/2, 3/1) ili u njoj budu i muškarci i žene. Isto važi za premještaj.
+
+**Očekivano:** drugo zaduženje čeka prvo i odbija se ako soba više nema mjesta ili u njoj stanuje drugi spol.
+
+**Gdje:** `SmjestajService.zaduzi/premjesti` čita stanje sobe prije `sobaDao.zakljucajZaIzmjenu`, a MySQL REPEATABLE READ zadržava taj stari snimak i poslije `FOR UPDATE`. Sa READ COMMITTED (`TransactionManager` / JDBC URL) isti test prolazi.
+
+## 13. Dijalozi smještaja biraju po tipu sobe, a ne po spolu stanara
+
+- [ ] Sobe → Zaduži studenta nudi samo studente čiji spol odgovara tipu sobe, pa se studentica ne može zadužiti u praznu "mušku" sobu. Premještaj nudi samo sobe istog tipa, i to i one u kojima stanuje drugi spol. Kartica studenta → Zaduži sobu nudi "muške" sobe u kojima stanuje žena (zaduženje onda padne), a ne nudi prazne sobe drugog tipa. Tekst "spol = tip sobe" je zastario.
+
+**Očekivano:** svi dijalozi prate pravilo iz ESK-26: prazna soba je za oba spola, a soba sa stanarima samo za njihov spol.
+
+**Gdje:** `ZaduzenjeDijalogController` (kandidati po `soba.getTip()`), `PremjestajDijalogController` (`getSlobodneSobe(TipSobe)`), `ZaduzenjeStudentaDijalogController` (`getSlobodneSobe(tipZa(spol))`), `student-forma.fxml`.
+
+## 14. Matrica uplata odsiječe iznose, a banner pomjera ekran
+
+- [ ] Pri podrazumijevanoj veličini prozora matrica odsiječe i obične iznose ("165,00" se vidi kao "16…", zbir kao "1.65…"). Banner (fotografije, lista čekanja) se sam pojavljuje i nestaje i svaki put pomjeri ekran za 32–48 px, pa klik pogodi pogrešno dugme. Dugmad "Premj…" i "Razd…" u detaljima sobe su odsječena.
+
+**Očekivano:** iznosi se vide cijeli, banner ne pomjera sadržaj ispod sebe, tekst na dugmadima se vidi.
+
+**Gdje:** `uplate.fxml` / `UplateController` (širine kolona), `main.fxml` (banner), `soba-detalji.fxml`.
+
+## 15. Bez postavki backupa nema nikakve obavijesti
+
+- [ ] Na svježoj instalaciji folder backupa i putanja do mysqldump nisu postavljeni. Automatski backup tada nikad ne radi, a u zvoncetu nema ni "backup nije uspio" ni "još nije napravljen nijedan backup". Greška ide samo u log, a vidi se tek kad se otvori ekran Backup.
+
+**Očekivano:** obavijest u zvoncetu da backup nije podešen ili da još nije napravljen.
+
+**Gdje:** `PostavkeService.backupFolder` baca `IllegalStateException`, a `AutomatskiBackup.provjeri` i `BackupNotifikacijaPravilo.provjeri` hvataju samo `BackupException`. Seed u `V2__seed.sql` ima NULL za folder i mysqldump.
+
+## 16. Matrica uplata se raspadne poslije snimljene uplate
+
+- [ ] Poslije svake snimljene uplate kolona R.BR. zauzme cijelu širinu matrice, a ime, soba i mjeseci se skupe na par piksela. Ostaje tako dok se ne ode na drugi ekran i vrati.
+
+**Očekivano:** matrica poslije uplate izgleda isto kao prije.
+
+**Gdje:** `UplateController.osvjezi` → `napraviKoloneMatrice` briše i pravi kolone ponovo uz `CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN`.
+
+## 17. Fajl s budućim datumom zaustavi automatski backup
+
+- [ ] Ako se u folderu backupa nađe fajl s datumom iz budućnosti u imenu (npr. kopiran s računara s pogrešnim satom), automatski backup i upozorenje o starom backupu stanu do tog datuma. Ekran Backup pokazuje "sljedeći automatski" u toj budućnosti.
+
+**Očekivano:** fajl iz budućnosti se ne uzima kao posljednji backup (ili se uzima vrijeme fajla), pa automatski backup radi normalno.
+
+**Gdje:** `BackupService.posljednjiBackup` (vrijeme iz imena fajla), `AutomatskiBackup.potreban`, `BackupNotifikacijaPravilo`.
+
+## 18. Odsječen natpis u razduženju i pogrešno dugme nazad
+
+- [ ] U dijalogu razduženja natpis "Datum razduženja" je odsječen ("Datum razduženj…"). "Otvori studenta" iz dijaloga za ministarstvo (Izvještaji) otvori karticu čije dugme nazad vodi na Studente, a ne nazad na Izvještaje.
+
+**Očekivano:** natpis se vidi cijeli; nazad s kartice vraća na Izvještaje.
+
+**Gdje:** `razduzenje-dijalog.fxml`, `IzvjestajiController` / `MainController.prikaziStudenta`.
+
+## 19. Razduženje prima datum u budućnosti
+
+- [ ] Razduženje (i premještaj) prima datum poslije današnjeg. Student odmah postaje ISELJEN i mjesto u sobi se oslobodi, a obaveza mu teče do tog budućeg datuma. Razduženje se unosi samo na dan stvarnog iseljenja.
+
+**Očekivano:** datum razduženja i premještaja ne može biti poslije današnjeg.
+
+**Gdje:** `SmjestajService` provjerava samo granice AG, `RazduzenjeDijalogController`, `PremjestajDijalogController`.
