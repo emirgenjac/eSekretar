@@ -38,6 +38,7 @@ public final class TableData {
     private final LocalDate datum;
     private final boolean sluzbeni;
     private final boolean polozeno;
+    private final boolean dijeliKolone;
     private final String ukupno;
     private final List<Kolona> kolone;
     private final List<Red> redovi;
@@ -54,6 +55,7 @@ public final class TableData {
         this.datum = Objects.requireNonNull(b.datum, "datum");
         this.sluzbeni = b.sluzbeni;
         this.polozeno = b.polozeno;
+        this.dijeliKolone = b.dijeliKolone;
         this.ukupno = b.ukupno;
         this.kolone = List.copyOf(b.kolone);
         this.redovi = List.copyOf(b.redovi);
@@ -124,6 +126,14 @@ public final class TableData {
         return polozeno;
     }
 
+    /**
+     * Širok custom upit: PDF dijeli kolone u dijelove koji stanu na stranicu,
+     * umjesto da tabela izađe van desne ivice.
+     */
+    public boolean dijeliKolone() {
+        return dijeliKolone;
+    }
+
     /** Tekst ispod tabele, npr. "Ukupno studenata: 61"; može biti null. */
     public String ukupno() {
         return ukupno;
@@ -169,6 +179,7 @@ public final class TableData {
         private LocalDate datum;
         private boolean sluzbeni;
         private boolean polozeno = true;
+        private boolean dijeliKolone;
         private String ukupno;
         private final List<Kolona> kolone = new ArrayList<>();
         private final List<Red> redovi = new ArrayList<>();
@@ -220,6 +231,11 @@ public final class TableData {
 
         public Builder polozeno(boolean v) {
             this.polozeno = v;
+            return this;
+        }
+
+        public Builder dijeliKolone() {
+            this.dijeliKolone = true;
             return this;
         }
 

@@ -93,6 +93,7 @@ public class CustomUpitService {
                 .ustanova(ustanova, adresa)
                 .datum(danas)
                 .polozeno(true)
+                .dijeliKolone()
                 .nazivSheeta("Custom upit")
                 .nazivFajla("Custom_upit_" + danas)
                 .ukupno("Ukupno redova: " + rezultat.redovi().size());

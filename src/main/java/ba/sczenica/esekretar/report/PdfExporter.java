@@ -22,6 +22,8 @@ import com.itextpdf.layout.element.Div;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
 import com.itextpdf.layout.properties.AreaBreakType;
+import com.itextpdf.layout.properties.OverflowWrapPropertyValue;
+import com.itextpdf.layout.properties.Property;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 import com.itextpdf.layout.properties.VerticalAlignment;
@@ -31,6 +33,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -49,6 +52,8 @@ public class PdfExporter implements Exporter {
     private static final float VELICINA_TABELE = 8.5f;
     /** Lijevi + desni padding (3 + 3) i ivice ćelije, uz malu rezervu. */
     private static final float RUB_CELIJE = 8f;
+    /** Najšira kolona u podijeljenom custom upitu, da dugačak tekst ne pojede cijelu stranicu. */
+    private static final float MAX_KOLONA = 150f;
     private static final Color SIVA_ZAGLAVLJE = new DeviceRgb(0xE7, 0xE6, 0xE6);
     private static final Color SIVA_ISTAKNUT = new DeviceRgb(0xF2, 0xF2, 0xF2);
     private static final Color SIVA_IVICA = new DeviceRgb(0x80, 0x80, 0x80);
@@ -96,14 +101,18 @@ public class PdfExporter implements Exporter {
 
             List<TableData.Red> redovi = p.redovi();
             float sirinaStrane = velicina.getWidth() - doc.getLeftMargin() - doc.getRightMargin();
-            float[] sirine = sirineKolona(p, sirinaStrane, font, bold);
-            if (prelomPrijeKraja) {
-                int granica = redovi.size() - REDOVA_UZ_POTPISE;
-                doc.add(tabela(p, redovi.subList(0, granica), sirine, bold));
-                doc.add(new AreaBreak(AreaBreakType.NEXT_PAGE));
-                doc.add(tabela(p, redovi.subList(granica, redovi.size()), sirine, bold));
+            if (p.dijeliKolone()) {
+                dodajDijelove(doc, p, redovi, sirinaStrane, font, bold);
             } else {
-                doc.add(tabela(p, redovi, sirine, bold));
+                float[] sirine = sirineKolona(p, sirinaStrane, font, bold);
+                if (prelomPrijeKraja) {
+                    int granica = redovi.size() - REDOVA_UZ_POTPISE;
+                    doc.add(tabela(p, redovi.subList(0, granica), sirine, bold));
+                    doc.add(new AreaBreak(AreaBreakType.NEXT_PAGE));
+                    doc.add(tabela(p, redovi.subList(granica, redovi.size()), sirine, bold));
+                } else {
+                    doc.add(tabela(p, redovi, sirine, bold));
+                }
             }
             int stranaTabele = doc.getRenderer().getCurrentArea().getPageNumber();
             doc.add(kraj(p, bold));
@@ -147,6 +156,120 @@ public class PdfExporter implements Exporter {
                 Kolona k = kolone.get(i);
                 Cell c = new Cell()
                         .add(new Paragraph(Formatiranje.tekst(red.celija(i), k.tip())).setMargin(0))
+                        .setFontSize(VELICINA_TABELE)
+                        .setTextAlignment(poravnanje(k.poravnanje()))
+                        .setVerticalAlignment(VerticalAlignment.MIDDLE)
+                        .setBorder(new SolidBorder(SIVA_IVICA, 0.5f))
+                        .setPaddingTop(3).setPaddingBottom(3).setPaddingLeft(3).setPaddingRight(3);
+                c.setKeepTogether(true);
+                if (red.istaknut()) {
+                    c.setFont(bold).setBackgroundColor(SIVA_ISTAKNUT);
+                }
+                t.addCell(c);
+            }
+        }
+        return t;
+    }
+
+    /**
+     * Custom upit: kolone koje ne stanu u širinu stranice idu u sljedeći dio.
+     * Prva kolona se ponavlja u svakom dijelu da se red prepozna.
+     */
+    private static void dodajDijelove(Document doc, TableData p, List<TableData.Red> redovi,
+                                      float sirinaStrane, PdfFont font, PdfFont bold) {
+        float[] prirodne = prirodneSirine(p, sirinaStrane, font, bold);
+        List<List<Integer>> dijelovi = dijeloviKolona(prirodne, sirinaStrane);
+        for (int dio = 0; dio < dijelovi.size(); dio++) {
+            if (dio > 0) {
+                doc.add(new AreaBreak(AreaBreakType.NEXT_PAGE));
+            }
+            if (dijelovi.size() > 1) {
+                doc.add(new Paragraph("Dio " + (dio + 1) + " od " + dijelovi.size())
+                        .setFont(bold).setFontSize(10).setTextAlignment(TextAlignment.CENTER)
+                        .setMarginTop(0).setMarginBottom(6));
+            }
+            List<Integer> indeksi = dijelovi.get(dio);
+            float[] sirine = new float[indeksi.size()];
+            float zbir = 0;
+            for (int i = 0; i < indeksi.size(); i++) {
+                sirine[i] = prirodne[indeksi.get(i)];
+                zbir += sirine[i];
+            }
+            if (zbir > 0 && zbir < sirinaStrane) {
+                float faktor = sirinaStrane / zbir;
+                for (int i = 0; i < sirine.length; i++) {
+                    sirine[i] *= faktor;
+                }
+            }
+            doc.add(tabela(p, redovi, sirine, bold, indeksi, true));
+        }
+    }
+
+    /** Širina po najdužem tekstu, ograničena da duga kolona ne izađe iz stranice. */
+    static float[] prirodneSirine(TableData p, float stranica, PdfFont font, PdfFont bold) {
+        List<Kolona> kolone = p.kolone();
+        float[] sirine = new float[kolone.size()];
+        float granica = Math.min(MAX_KOLONA, stranica);
+        for (int i = 0; i < kolone.size(); i++) {
+            Kolona k = kolone.get(i);
+            float sirina = bold.getWidth(k.naslov(), VELICINA_TABELE);
+            for (TableData.Red red : p.redovi()) {
+                PdfFont f = red.istaknut() ? bold : font;
+                sirina = Math.max(sirina, f.getWidth(Formatiranje.tekst(red.celija(i), k.tip()), VELICINA_TABELE));
+            }
+            sirine[i] = Math.min(sirina + RUB_CELIJE, granica);
+        }
+        return sirine;
+    }
+
+    /**
+     * Grupe indeksa kolona čiji zbir širina staje u stranicu.
+     * Svaka grupa poslije prve počinje kolonom 0.
+     */
+    static List<List<Integer>> dijeloviKolona(float[] sirine, float stranica) {
+        List<List<Integer>> dijelovi = new ArrayList<>();
+        int i = 0;
+        while (i < sirine.length) {
+            List<Integer> dio = new ArrayList<>();
+            float zbir = 0;
+            boolean kljuc = i > 0 && sirine[0] + sirine[i] <= stranica;
+            if (kljuc) {
+                dio.add(0);
+                zbir = sirine[0];
+            }
+            while (i < sirine.length && (dio.isEmpty() || zbir + sirine[i] <= stranica)) {
+                dio.add(i);
+                zbir += sirine[i];
+                i++;
+            }
+            dijelovi.add(dio);
+        }
+        return dijelovi;
+    }
+
+    private static Table tabela(TableData p, List<TableData.Red> redovi, float[] sirine, PdfFont bold,
+                                List<Integer> indeksi, boolean prelomiTekst) {
+        List<Kolona> kolone = p.kolone();
+        Table t = new Table(UnitValue.createPointArray(sirine)).setFixedLayout();
+        for (int indeks : indeksi) {
+            Paragraph naslov = new Paragraph(kolone.get(indeks).naslov()).setMargin(0);
+            if (prelomiTekst) {
+                naslov.setProperty(Property.OVERFLOW_WRAP, OverflowWrapPropertyValue.ANYWHERE);
+            }
+            t.addHeaderCell(new Cell().add(naslov)
+                    .setFont(bold).setFontSize(VELICINA_TABELE).setBackgroundColor(SIVA_ZAGLAVLJE)
+                    .setTextAlignment(TextAlignment.CENTER).setVerticalAlignment(VerticalAlignment.MIDDLE)
+                    .setBorder(new SolidBorder(SIVA_IVICA, 0.5f)).setPadding(3));
+        }
+        for (TableData.Red red : redovi) {
+            for (int indeks : indeksi) {
+                Kolona k = kolone.get(indeks);
+                Paragraph tekst = new Paragraph(Formatiranje.tekst(red.celija(indeks), k.tip())).setMargin(0);
+                if (prelomiTekst) {
+                    tekst.setProperty(Property.OVERFLOW_WRAP, OverflowWrapPropertyValue.ANYWHERE);
+                }
+                Cell c = new Cell()
+                        .add(tekst)
                         .setFontSize(VELICINA_TABELE)
                         .setTextAlignment(poravnanje(k.poravnanje()))
                         .setVerticalAlignment(VerticalAlignment.MIDDLE)

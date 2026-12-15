@@ -44,7 +44,7 @@
 
     <Label text="Rezultat"/>
     <TableView fx:id="tabela" VBox.vgrow="ALWAYS">
-        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+        <columnResizePolicy><TableView fx:constant="UNCONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
         <placeholder><Label text="Pokrenite upit da vidite rezultat."/></placeholder>
     </TableView>
 
