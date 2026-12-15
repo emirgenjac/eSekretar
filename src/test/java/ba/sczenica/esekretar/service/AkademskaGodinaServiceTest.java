@@ -112,12 +112,68 @@ class AkademskaGodinaServiceTest {
 
     @Test
     void preklapanjePeriodaSeOdbija() {
+        // Stara AG unesena prije pravila o kraju do 31.07. traje do kraja augusta.
+        AkademskaGodina stara = new AkademskaGodina("2026/2027", LocalDate.of(2026, 10, 1), LocalDate.of(2027, 8, 31));
         when(godinaDao.findByNaziv("2027/2028")).thenReturn(Optional.empty());
-        when(godinaDao.findAll()).thenReturn(List.of(ag2627));
+        when(godinaDao.findAll()).thenReturn(List.of(stara));
 
         PoslovnoPraviloException e = assertThrows(PoslovnoPraviloException.class, () -> servis.kreiraj(
-                new AkademskaGodina(null, LocalDate.of(2027, 1, 1), LocalDate.of(2027, 12, 31))));
+                new AkademskaGodina(null, LocalDate.of(2027, 8, 15), LocalDate.of(2028, 7, 15))));
         assertTrue(e.getMessage().contains("2026/2027"));
+    }
+
+    /** BUGOVI 8: AG počinje u avgustu, septembru ili oktobru. */
+    @Test
+    void pocetakSamoOdAvgustaDoOktobra() {
+        assertEquals(Map.of("datumOd", "Akademska godina počinje u avgustu, septembru ili oktobru."),
+                greske(LocalDate.of(2031, 1, 10), LocalDate.of(2031, 7, 15)));
+        assertTrue(greske(LocalDate.of(2027, 7, 31), LocalDate.of(2028, 7, 15)).containsKey("datumOd"));
+        assertTrue(greske(LocalDate.of(2027, 11, 1), LocalDate.of(2028, 7, 15)).containsKey("datumOd"));
+        assertTrue(greske(LocalDate.of(2028, 2, 29), LocalDate.of(2029, 2, 28)).containsKey("datumOd"));
+        verify(godinaDao, never()).insert(any());
+    }
+
+    /** BUGOVI 8: AG završava sljedeće godine, najkasnije 31.07. */
+    @Test
+    void krajNajkasnije31JulaSljedeceGodine() {
+        assertEquals(Map.of("datumDo", "Akademska godina završava 2028. godine, najkasnije 31.07.2028."),
+                greske(LocalDate.of(2027, 10, 1), LocalDate.of(2028, 8, 1)));
+        assertTrue(greske(LocalDate.of(2027, 10, 1), LocalDate.of(2027, 10, 2)).containsKey("datumDo"));
+        assertTrue(greske(LocalDate.of(2027, 8, 1), LocalDate.of(2027, 12, 31)).containsKey("datumDo"));
+        verify(godinaDao, never()).insert(any());
+    }
+
+    /** BUGOVI 8: godina početka od 2000. do pet godina unaprijed (danas je 2026). */
+    @Test
+    void godinaURazumnomRasponu() {
+        assertEquals(Map.of("datumOd", "Godina početka mora biti između 2000 i 2031."),
+                greske(LocalDate.of(1900, 10, 1), LocalDate.of(1901, 7, 15)));
+        assertTrue(greske(LocalDate.of(9998, 10, 1), LocalDate.of(9999, 7, 15)).containsKey("datumOd"));
+        assertTrue(greske(LocalDate.of(2032, 10, 1), LocalDate.of(2033, 7, 15)).containsKey("datumOd"));
+        verify(godinaDao, never()).insert(any());
+    }
+
+    @Test
+    void graniceSuDozvoljene() {
+        when(godinaDao.findByNaziv(any())).thenReturn(Optional.empty());
+        when(godinaDao.findAll()).thenReturn(List.of());
+        when(godinaDao.insert(any())).thenReturn(3L);
+
+        assertEquals(3L, servis.kreiraj(new AkademskaGodina(null, LocalDate.of(2000, 8, 1), LocalDate.of(2001, 7, 31))));
+        assertEquals(3L, servis.kreiraj(new AkademskaGodina(null, LocalDate.of(2031, 10, 31), LocalDate.of(2032, 1, 1))));
+    }
+
+    @Test
+    void nazivIdeOdGodineKadAgPocinje() {
+        assertEquals("2027/2028", AkademskaGodina.nazivZa(LocalDate.of(2027, 8, 1)));
+        assertEquals("2027/2028", AkademskaGodina.nazivZa(LocalDate.of(2027, 12, 31)));
+        assertEquals("2030/2031", AkademskaGodina.nazivZa(LocalDate.of(2031, 1, 10)));
+        assertEquals("2030/2031", AkademskaGodina.nazivZa(LocalDate.of(2031, 7, 31)));
+    }
+
+    private Map<String, String> greske(LocalDate od, LocalDate kraj) {
+        return assertThrows(ValidacijaException.class,
+                () -> servis.kreiraj(new AkademskaGodina(null, od, kraj))).getGreske();
     }
 
     @Test

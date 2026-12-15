@@ -56,11 +56,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 8. Akademska godina nema razumne granice
 
-- [ ] Mogu se napraviti AG 1900/1901 i 9998/9999, AG od jednog dana i AG koja obuhvata avgust i septembar (29.02.2028 – 28.02.2029). AG koja počinje 10.01.2031. dobije naziv 2031/2032 i tako blokira pravu AG 2031/2032.
+- [x] Mogu se napraviti AG 1900/1901 i 9998/9999, AG od jednog dana i AG koja obuhvata avgust i septembar (29.02.2028 – 28.02.2029). AG koja počinje 10.01.2031. dobije naziv 2031/2032 i tako blokira pravu AG 2031/2032.
 
-**Očekivano:** AG počinje u avgustu, septembru ili oktobru i završava najkasnije 31.07. sljedeće godine. Godina je u razumnom rasponu.
+**Očekivano:** AG počinje u avgustu, septembru ili oktobru i završava sljedeće godine, najkasnije 31.07. Godina početka je od 2000. do pet godina poslije tekuće. Inače dijalog javlja grešku kod datuma.
 
-**Gdje:** `AkademskaGodinaService.validiraj` i `AkademskaGodina.nazivZa`.
+**Gdje:** `AkademskaGodinaService.validiraj` provjerava mjesec i godinu početka i kraj AG. `AkademskaGodina.nazivZa` datumu od januara do jula daje naziv prethodne AG.
 
 ## 9. Dvije AG s preklapajućim periodom nastanu istovremeno
 
