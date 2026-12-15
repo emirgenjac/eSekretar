@@ -239,6 +239,37 @@ class UplataServiceTest {
     }
 
     /** TC-FR18-01 (servis): ko je bio u domu u X i nije platio X, ide u obavijest; kad plati, obavijest nestaje. */
+    /** Bug 10: razduženi s uplatom poslije razduženja je u listi za povrat, a ne u dužnicima. */
+    @Test
+    void preplataPoslijeRazduzenjaJeZaPovrat() {
+        when(uplataDao.findBoravci(AG_ID)).thenReturn(List.of(
+                boravak(1L, LocalDate.of(2026, 10, 1), null),
+                boravak(2L, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31))));
+        when(uplataDao.findByGodina(AG_ID)).thenReturn(List.of(
+                new Uplata(2L, 10, CIJENA, DANAS), new Uplata(2L, 6, CIJENA, DANAS)));
+
+        List<KarticaUplata> povrat = servis.getZaPovrat(AG_ID, DANAS);
+
+        assertEquals(1, povrat.size());
+        assertEquals(2L, povrat.get(0).prijavaId());
+        assertEquals(CIJENA, povrat.get(0).zaPovrat());
+        assertTrue(servis.getDugovanja(AG_ID).stream().noneMatch(k -> k.prijavaId() == 2L));
+    }
+
+    /** Bug 10: dijalog razduženja dobije uplate za mjesece poslije datuma. */
+    @Test
+    void uplatePoslijeRazduzenjaZaDijalog() {
+        when(uplataDao.findByPrijava(PRIJAVA)).thenReturn(List.of(
+                new Uplata(PRIJAVA, 10, CIJENA, DANAS), new Uplata(PRIJAVA, 6, CIJENA, DANAS)));
+
+        assertEquals(List.of(6), servis.getUplatePoslijeRazduzenja(PRIJAVA, LocalDate.of(2026, 10, 31)).stream()
+                .map(m -> m.broj()).toList());
+        assertTrue(servis.getUplatePoslijeRazduzenja(PRIJAVA, LocalDate.of(2027, 6, 30)).isEmpty());
+
+        when(uplataDao.findBoravciPrijave(PRIJAVA)).thenReturn(List.of());
+        assertTrue(servis.getUplatePoslijeRazduzenja(PRIJAVA, LocalDate.of(2026, 10, 31)).isEmpty());
+    }
+
     @Test
     void obavijestONeplacenomPrethodnomMjesecu() {
         when(uplataDao.findBoravci(AG_ID)).thenReturn(List.of(

@@ -655,6 +655,7 @@ public class StudentFormaController {
                 c.getValue().imaObavezu() ? UnosFormat.iznos(c.getValue().obaveza()) : ""));
         colUplUplaceno.setCellValueFactory(c -> new ReadOnlyStringWrapper(switch (c.getValue().stanje()) {
             case PLACENO -> UnosFormat.iznos(c.getValue().uplaceno());
+            case ZA_POVRAT -> UnosFormat.iznos(c.getValue().uplaceno()) + " (za povrat)";
             case NEPLACENO -> "0,00 (neplaćeno)";
             case NIJE_DOSPJELO -> "nije dospjelo";
             default -> "";
@@ -704,7 +705,8 @@ public class StudentFormaController {
                 + UnosFormat.datum(karticaUplata.datumRazduzenja())));
         lblUplateDug.setText("Dug na " + UnosFormat.datum(karticaUplata.stanjeNa()) + ": "
                 + UnosFormat.km(karticaUplata.dug()) + (karticaUplata.neplaceniMjeseci().isEmpty() ? ""
-                : " (" + Mjeseci.lista(karticaUplata.neplaceniMjeseci()) + ")"));
+                : " (" + Mjeseci.lista(karticaUplata.neplaceniMjeseci()) + ")")
+                + (karticaUplata.imaZaPovrat() ? " · " + UplateController.tekstPovrata(karticaUplata) : ""));
         lblUplateDug.getStyleClass().removeAll("celija-dug", "celija-ok");
         lblUplateDug.getStyleClass().add(karticaUplata.isDuznik() ? "celija-dug" : "celija-ok");
         tblUplate.setItems(FXCollections.observableArrayList(karticaUplata.mjeseci().stream()

@@ -41,6 +41,7 @@
                           GridPane.rowIndex="3" GridPane.columnIndex="1"/>
             </GridPane>
             <Label fx:id="dugLabel" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="upozorenje-traka"/>
+            <Label fx:id="povratLabel" wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="upozorenje-traka"/>
             <Label wrapText="true" minHeight="-Infinity" maxWidth="Infinity" styleClass="napomena-traka"
                    text="Razduženi student prelazi u historiju sobe i u pregled „razduženi“, a status prijave postaje „iseljen“. Za drugu sobu koristite „Premjesti“."/>
             <Label fx:id="greskaLabel" wrapText="true" minHeight="-Infinity" styleClass="greska"/>

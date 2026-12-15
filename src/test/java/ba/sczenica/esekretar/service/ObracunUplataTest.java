@@ -137,4 +137,43 @@ class ObracunUplataTest {
         assertEquals(CIJENA, k.dug());
         assertEquals(BigDecimal.ZERO, k.dugDospjeli());
     }
+
+    /** Bug 10: uplata za VI ostaje, ali je student razdužen 31.10., pa je to preplata za povrat. */
+    @Test
+    void uplataPoslijeRazduzenjaJePreplataZaPovrat() {
+        KarticaUplata k = obracun(List.of(boravak("3", LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31))),
+                List.of(uplata(10, "165.00"), uplata(6, "165.00")), DAN_18_11);
+
+        assertEquals(StanjeMjeseca.PLACENO, k.mjesec(10).stanje());
+        assertEquals(StanjeMjeseca.ZA_POVRAT, k.mjesec(6).stanje());
+        assertFalse(k.mjesec(6).imaObavezu());
+        assertEquals(new BigDecimal("-165.00"), k.dug());
+        assertTrue(k.imaZaPovrat());
+        assertEquals(CIJENA, k.zaPovrat());
+        assertEquals(List.of(6), k.mjeseciZaPovrat());
+        assertEquals(List.of(), k.neplaceniMjeseci());
+    }
+
+    /** Aktivni student koji plati unaprijed nema preplatu za povrat. */
+    @Test
+    void uplataUnaprijedAktivnogNijeZaPovrat() {
+        KarticaUplata k = obracun(List.of(boravak("3", LocalDate.of(2026, 10, 1), null)),
+                List.of(uplata(6, "165.00")), DAN_18_11);
+
+        assertEquals(StanjeMjeseca.PLACENO, k.mjesec(6).stanje());
+        assertFalse(k.imaZaPovrat());
+        assertEquals(BigDecimal.ZERO, k.zaPovrat());
+    }
+
+    /** Bug 10: razduženje pita koje bi uplate postale preplata za dati datum razduženja. */
+    @Test
+    void uplatePoslijeDatumaRazduzenja() {
+        KarticaUplata k = obracun(List.of(boravak("3", LocalDate.of(2026, 10, 1), null)),
+                List.of(uplata(10, "165.00"), uplata(11, "165.00"), uplata(6, "165.00")), DAN_18_11);
+
+        assertEquals(List.of(6), k.uplatePoslije(LocalDate.of(2026, 11, 30)).stream().map(m -> m.broj()).toList());
+        assertEquals(List.of(11, 6), k.uplatePoslije(LocalDate.of(2026, 10, 31)).stream().map(m -> m.broj()).toList());
+        assertEquals(List.of(6), k.uplatePoslije(LocalDate.of(2026, 11, 1)).stream().map(m -> m.broj()).toList());
+        assertEquals(List.of(), k.uplatePoslije(LocalDate.of(2027, 6, 1)));
+    }
 }

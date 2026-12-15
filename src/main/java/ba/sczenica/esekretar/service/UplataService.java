@@ -125,6 +125,23 @@ public class UplataService {
                 .toList();
     }
 
+    /** Razduženi s uplatama za mjesece poslije razduženja (preplata za povrat), po prezimenu i imenu. */
+    public List<KarticaUplata> getZaPovrat(Long godinaId, LocalDate stanjeNa) {
+        return getMatrica(godinaId, stanjeNa).stream()
+                .filter(KarticaUplata::imaZaPovrat)
+                .sorted(Comparator.comparing(KarticaUplata::punoIme))
+                .toList();
+    }
+
+    /**
+     * Uplate koje bi postale preplata kad bi se student razdužio na {@code datumRazduzenja}: uplate za mjesece
+     * koji počinju poslije tog dana. Prazno ako prijava nema smještaj.
+     */
+    public List<MjesecUplate> getUplatePoslijeRazduzenja(Long prijavaId, LocalDate datumRazduzenja) {
+        Objects.requireNonNull(datumRazduzenja, "datumRazduzenja");
+        return getKarticaAkoImaSmjestaj(prijavaId).map(k -> k.uplatePoslije(datumRazduzenja)).orElse(List.of());
+    }
+
     /** Kartice na vrhu ekrana dugovanja; "naplaćeno" = uplate s datumom u mjesecu dana {@code stanjeNa}. */
     public SazetakDugovanja getSazetak(Long godinaId, List<KarticaUplata> duznici, LocalDate stanjeNa) {
         YearMonth mjesec = YearMonth.from(stanjeNa);

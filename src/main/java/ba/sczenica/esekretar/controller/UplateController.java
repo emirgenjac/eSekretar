@@ -30,6 +30,7 @@ import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -64,6 +65,8 @@ public class UplateController {
     private AkademskaGodina godina;
     private List<KarticaUplata> sviRedovi = List.of();
     private List<KarticaUplata> prikazani = List.of();
+    /** Dužnici s ekrana dugovanja (za izvoz); tabela još pokazuje i preplate za povrat. */
+    private List<KarticaUplata> duznici = List.of();
     private String greska;
 
     @FXML private ComboBox<AkademskaGodina> godinaPolje;
@@ -188,13 +191,20 @@ public class UplateController {
             @Override
             protected void updateItem(BigDecimal d, boolean prazno) {
                 super.updateItem(d, prazno);
-                getStyleClass().removeAll("celija-dug", "celija-ok");
+                getStyleClass().removeAll("celija-dug", "celija-ok", "celija-povrat");
+                setTooltip(null);
                 if (prazno || d == null) {
                     setText(null);
                     return;
                 }
                 setText(UnosFormat.iznos(d));
-                getStyleClass().add(d.signum() > 0 ? "celija-dug" : "celija-ok");
+                RedMatrice r = getTableRow() == null ? null : getTableRow().getItem();
+                if (r != null && !r.ukupno() && r.kartica().imaZaPovrat()) {
+                    getStyleClass().add("celija-povrat");
+                    setTooltip(new Tooltip(tekstPovrata(r.kartica())));
+                } else {
+                    getStyleClass().add(d.signum() > 0 ? "celija-dug" : "celija-ok");
+                }
             }
         });
         matrica.getColumns().add(dug);
@@ -221,7 +231,7 @@ public class UplateController {
                 @Override
                 protected void updateItem(RedMatrice r, boolean prazno) {
                     super.updateItem(r, prazno);
-                    getStyleClass().removeAll("celija-prije", "celija-neplaceno");
+                    getStyleClass().removeAll("celija-prije", "celija-neplaceno", "celija-povrat");
                     setTooltip(null);
                     if (prazno || r == null) {
                         setText(null);
@@ -239,6 +249,11 @@ public class UplateController {
                     }
                     switch (mu.stanje()) {
                         case PLACENO -> setText(UnosFormat.iznos(mu.uplaceno()));
+                        case ZA_POVRAT -> {
+                            setText(UnosFormat.iznos(mu.uplaceno()));
+                            getStyleClass().add("celija-povrat");
+                            setTooltip(new Tooltip("Uplata za mjesec poslije razduženja: novac treba vratiti studentu."));
+                        }
                         case NEPLACENO -> {
                             setText("0,00");
                             getStyleClass().add("celija-neplaceno");
@@ -333,9 +348,9 @@ public class UplateController {
             return;
         }
         LocalDate stanjeNa = UnosFormat.datumIz(stanjeNaPolje);
-        List<KarticaUplata> duznici = List.copyOf(dugovanja.getItems());
+        List<KarticaUplata> zaIzvoz = duznici;
         IzvozFajla.izvezi(dugovanja.getScene().getWindow(), izvjestajService, format,
-                () -> izvjestajService.dugovanja(godina.getId(), duznici, stanjeNa), List.of(dugPdf, dugExcel));
+                () -> izvjestajService.dugovanja(godina.getId(), zaIzvoz, stanjeNa), List.of(dugPdf, dugExcel));
     }
 
     // --- dugovanja ---
@@ -360,8 +375,13 @@ public class UplateController {
                 super.updateItem(s, prazno);
                 setText(prazno ? null : s);
                 setStyle("-fx-alignment: center-right;");
-                getStyleClass().remove("celija-dug");
-                if (!prazno) {
+                getStyleClass().removeAll("celija-dug", "celija-povrat");
+                setTooltip(null);
+                KarticaUplata k = prazno || getTableRow() == null ? null : getTableRow().getItem();
+                if (k != null && !k.isDuznik()) {
+                    getStyleClass().add("celija-povrat");
+                    setTooltip(new Tooltip(tekstPovrata(k)));
+                } else if (!prazno) {
                     getStyleClass().add("celija-dug");
                 }
             }
@@ -377,10 +397,20 @@ public class UplateController {
                     setGraphic(null);
                     return;
                 }
-                int n = kartica.neplaceniMjeseci().size();
-                Label bedz = new Label(n >= 2 ? "2+ mjeseca" : n == 1 ? "1 mjesec" : "djelimično");
-                bedz.getStyleClass().addAll("bedz", n >= 2 ? "bedz-dug2" : "bedz-dug1");
-                setGraphic(bedz);
+                HBox bedzevi = new HBox(4);
+                if (kartica.isDuznik()) {
+                    int n = kartica.neplaceniMjeseci().size();
+                    Label bedz = new Label(n >= 2 ? "2+ mjeseca" : n == 1 ? "1 mjesec" : "djelimično");
+                    bedz.getStyleClass().addAll("bedz", n >= 2 ? "bedz-dug2" : "bedz-dug1");
+                    bedzevi.getChildren().add(bedz);
+                }
+                if (kartica.imaZaPovrat()) {
+                    Label bedz = new Label("povrat " + Mjeseci.lista(kartica.mjeseciZaPovrat()));
+                    bedz.getStyleClass().addAll("bedz", "bedz-povrat");
+                    bedz.setTooltip(new Tooltip(tekstPovrata(kartica)));
+                    bedzevi.getChildren().add(bedz);
+                }
+                setGraphic(bedzevi);
             }
         });
         TableColumn<KarticaUplata, KarticaUplata> akcije = new TableColumn<>("");
@@ -413,7 +443,7 @@ public class UplateController {
         dugovanja.getColumns().add(status);
         dugovanja.getColumns().add(akcije);
         dugovanja.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        dugovanja.setPlaceholder(new Label("Nema dužnika."));
+        dugovanja.setPlaceholder(new Label("Nema dužnika ni preplata za povrat."));
     }
 
     private void osvjeziDugovanja() {
@@ -425,14 +455,22 @@ public class UplateController {
             stanjeNa = uplataService.danas();
         }
         try {
-            List<KarticaUplata> duznici = uplataService.getDugovanja(godina.getId(), stanjeNa, samoAktivni.isSelected());
+            duznici = uplataService.getDugovanja(godina.getId(), stanjeNa, samoAktivni.isSelected());
             SazetakDugovanja s = uplataService.getSazetak(godina.getId(), duznici, stanjeNa);
+            // Preplate za povrat su uvijek razduženi, pa se vide i kad je uključeno "samo aktivni" (bug 10).
+            List<KarticaUplata> redovi = new ArrayList<>(duznici);
+            for (KarticaUplata k : uplataService.getZaPovrat(godina.getId(), stanjeNa)) {
+                if (redovi.stream().noneMatch(d -> d.prijavaId().equals(k.prijavaId()))) {
+                    redovi.add(k);
+                }
+            }
             duznikaLabel.setText(Integer.toString(s.brojDuznika()));
             ukupanDugLabel.setText(UnosFormat.iznos(s.ukupanDug()));
             naplacenoNaslov.setText("NAPLAĆENO U " + Mjeseci.rimski(s.mjesec().getMonthValue()));
             naplacenoLabel.setText(UnosFormat.iznos(s.naplacenoUMjesecu()));
-            dugovanja.getItems().setAll(duznici);
+            dugovanja.getItems().setAll(redovi);
         } catch (PoslovnoPraviloException e) {
+            duznici = List.of();
             dugovanja.getItems().clear();
             dugovanja.setPlaceholder(new Label(e.getMessage()));
         }
@@ -470,6 +508,12 @@ public class UplateController {
         d.getDialogPane().setContent(g);
         d.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
         d.showAndWait();
+    }
+
+    /** "Za povrat 165,00 KM (VI): uplata poslije razduženja." */
+    static String tekstPovrata(KarticaUplata k) {
+        return "Za povrat " + UnosFormat.km(k.zaPovrat()) + " (" + Mjeseci.lista(k.mjeseciZaPovrat())
+                + "): uplata za mjesec poslije razduženja " + UnosFormat.datum(k.datumRazduzenja()) + ".";
     }
 
     private static Label naslov(String tekst) {

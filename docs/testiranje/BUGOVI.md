@@ -72,11 +72,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 10. Uplata unaprijed ostaje poslije ranijeg razduženja
 
-- [ ] Student plati VI unaprijed, pa bude razdužen 31.10. Uplata za VI ostaje PLAĆENO, dug je -165,00 KM i nigdje se ne vidi da novac treba vratiti.
+- [x] Student plati VI unaprijed, pa bude razdužen 31.10. Uplata za VI ostaje PLAĆENO, dug je -165,00 KM i nigdje se ne vidi da novac treba vratiti.
 
-**Očekivano:** razduženje upozori da postoje uplate za mjesece poslije razduženja. Matrica i Dugovanja pokazuju preplatu.
+**Očekivano:** razduženje upozori da postoje uplate za mjesece poslije razduženja. Matrica i Dugovanja pokazuju preplatu. Popravljeno: dijalog razduženja upozori na uplate za mjesece poslije izabranog datuma (prvi klik na Razduži samo prikaže upozorenje ako ga još nije bilo). Takav mjesec je "za povrat": u Matrici je ljubičast, a u Dugovanjima je student s oznakom "povrat VI" (i kad je uključeno "samo aktivni"). Isto se vidi na kartici studenta i u PDF kartici. Preplata nestaje kad se uplata obriše.
 
-**Gdje:** `RazduzenjeDijalogController` (upozorenje o dugu), `ObracunUplata`.
+**Gdje:** `RazduzenjeDijalogController`, `ObracunUplata` (stanje `ZA_POVRAT`), `KarticaUplata`, `UplataService.getZaPovrat`, `UplateController`.
 
 ## 11. Uplata i razduženje istovremeno
 

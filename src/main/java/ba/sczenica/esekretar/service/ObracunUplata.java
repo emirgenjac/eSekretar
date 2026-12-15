@@ -27,6 +27,8 @@ import java.util.stream.Collectors;
  *   <li>u dug ulaze mjeseci koji su počeli najkasnije na dan {@code stanjeNa} (uključujući tekući);</li>
  *   <li>dug = obaveza − sve uplate prijave; "dospjeli" dug računa samo završene mjesece.</li>
  * </ul>
+ * Uplata za mjesec u kojem student nije bio u domu (razdužen prije tog mjeseca) ostaje u uplaćenom, a mjesec je
+ * {@code ZA_POVRAT}: preplata koju treba vratiti (bug 10).
  * Za razliku od pogleda, dan obračuna se zadaje, pa se dug može vidjeti "na dan" (D06-07) i testirati.
  */
 public final class ObracunUplata {
@@ -95,6 +97,9 @@ public final class ObracunUplata {
                 stanje = StanjeMjeseca.PRIJE_ZADUZENJA;
             } else {
                 stanje = StanjeMjeseca.POSLIJE_RAZDUZENJA;
+            }
+            if (uplata != null && !boravio) {
+                stanje = StanjeMjeseca.ZA_POVRAT;
             }
             BigDecimal obavezaMjeseca = boravio ? cijena : BigDecimal.ZERO;
             if (boravio && poceo) {
