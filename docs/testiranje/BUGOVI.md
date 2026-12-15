@@ -136,7 +136,7 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 18. Odsječen natpis u razduženju i pogrešno dugme nazad
 
-- [ ] U dijalogu razduženja natpis "Datum razduženja" je odsječen ("Datum razduženj…"). "Otvori studenta" iz dijaloga za ministarstvo (Izvještaji) otvori karticu čije dugme nazad vodi na Studente, a ne nazad na Izvještaje.
+- [x] U dijalogu razduženja natpis "Datum razduženja" je odsječen ("Datum razduženj…"). "Otvori studenta" iz dijaloga za ministarstvo (Izvještaji) otvori karticu čije dugme nazad vodi na Studente, a ne nazad na Izvještaje.
 
 **Očekivano:** natpis se vidi cijeli; nazad s kartice vraća na Izvještaje.
 
