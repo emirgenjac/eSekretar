@@ -104,11 +104,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 14. Matrica uplata odsiječe iznose, a banner pomjera ekran
 
-- [ ] Pri podrazumijevanoj veličini prozora matrica odsiječe i obične iznose ("165,00" se vidi kao "16…", zbir kao "1.65…"). Banner (fotografije, lista čekanja) se sam pojavljuje i nestaje i svaki put pomjeri ekran za 32–48 px, pa klik pogodi pogrešno dugme. Dugmad "Premj…" i "Razd…" u detaljima sobe su odsječena.
+- [x] Pri podrazumijevanoj veličini prozora matrica odsiječe i obične iznose ("165,00" se vidi kao "16…", zbir kao "1.65…"). Banner (fotografije, lista čekanja) se sam pojavljuje i nestaje i svaki put pomjeri ekran za 32–48 px, pa klik pogodi pogrešno dugme. Dugmad "Premj…" i "Razd…" u detaljima sobe su odsječena.
 
 **Očekivano:** iznosi se vide cijeli, banner ne pomjera sadržaj ispod sebe, tekst na dugmadima se vidi.
 
-**Gdje:** `uplate.fxml` / `UplateController` (širine kolona), `main.fxml` (banner), `soba-detalji.fxml`.
+**Gdje:** `UplateController` + nova `CelijaPunogTeksta`: kolona matrice je uvijek široka koliko najduži iznos (i zbir), a kad sve ne stane, matrica dobije horizontalni scroll. `main.fxml` / `MainController.toast`: obavijest lebdi u donjem desnom uglu iznad ekrana i ne pomjera sadržaj. `SobaDetaljiController` / `soba-detalji.fxml`: dugmad Premjesti/Razduži se ne skupljaju i vide se sva 3 stanara; isto za dugmad na pregledu soba (`sobe-pregled.fxml`).
 
 ## 15. Bez postavki backupa nema nikakve obavijesti
 
@@ -120,11 +120,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 16. Matrica uplata se raspadne poslije snimljene uplate
 
-- [ ] Poslije svake snimljene uplate kolona R.BR. zauzme cijelu širinu matrice, a ime, soba i mjeseci se skupe na par piksela. Ostaje tako dok se ne ode na drugi ekran i vrati.
+- [x] Poslije svake snimljene uplate kolona R.BR. zauzme cijelu širinu matrice, a ime, soba i mjeseci se skupe na par piksela. Ostaje tako dok se ne ode na drugi ekran i vrati.
 
 **Očekivano:** matrica poslije uplate izgleda isto kao prije.
 
-**Gdje:** `UplateController.osvjezi` → `napraviKoloneMatrice` briše i pravi kolone ponovo uz `CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN`.
+**Gdje:** `UplateController.napraviKoloneMatrice` je kolone dodavao jednu po jednu dok je tabela prikazana, pa je `CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN` prvoj koloni dao cijelu širinu. Sada se sve kolone postavljaju odjednom (`getColumns().setAll`).
 
 ## 17. Fajl s budućim datumom zaustavi automatski backup
 

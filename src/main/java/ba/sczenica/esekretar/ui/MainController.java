@@ -380,14 +380,12 @@ public class MainController {
     private void toast(String tekst) {
         lblToast.setText(tekst);
         lblToast.setVisible(true);
-        lblToast.setManaged(true);
         if (toastSakrivanje != null) {
             toastSakrivanje.stop();
         }
         toastSakrivanje = new PauseTransition(Duration.seconds(4));
         toastSakrivanje.setOnFinished(e -> {
             lblToast.setVisible(false);
-            lblToast.setManaged(false);
         });
         toastSakrivanje.play();
     }

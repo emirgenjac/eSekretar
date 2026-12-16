@@ -35,7 +35,6 @@
                 <Button fx:id="btnObavijesti" text="Obavijesti" onAction="#onObavijesti"/>
                 <Button fx:id="btnOdjava" text="Odjava" onAction="#onOdjava" visible="false" managed="false"/>
             </HBox>
-            <Label fx:id="lblToast" styleClass="toast" wrapText="true" visible="false" managed="false"/>
         </VBox>
     </top>
     <left>
@@ -57,7 +56,16 @@
         </VBox>
     </left>
     <center>
-        <StackPane fx:id="sadrzaj"/>
+        <!-- Obavijest (toast) lebdi iznad ekrana i ne pomjera sadržaj; klik prolazi kroz nju. -->
+        <StackPane>
+            <StackPane fx:id="sadrzaj"/>
+            <Label fx:id="lblToast" styleClass="toast" wrapText="true" visible="false" mouseTransparent="true"
+                   maxWidth="520" StackPane.alignment="BOTTOM_RIGHT">
+                <StackPane.margin>
+                    <Insets right="20" bottom="20"/>
+                </StackPane.margin>
+            </Label>
+        </StackPane>
     </center>
     <bottom>
         <HBox styleClass="status-bar">

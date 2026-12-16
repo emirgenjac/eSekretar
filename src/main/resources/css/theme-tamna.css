@@ -35,9 +35,206 @@
 
 .toast {
     -fx-background-color: #0f172a;
+    -fx-background-radius: 6;
     -fx-text-fill: #f8fafc;
-    -fx-padding: 8 16 8 16;
+    -fx-padding: 10 14 10 14;
     -fx-font-size: 13px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 12, 0, 0, 3);
+}
+
+.tamna .toast {
+    -fx-background-color: #334155;
+}
+
+/*
+ * Ekrani i dijalozi u tamnoj temi. Svijetle boje iz sobe.css, uplate.css, izvjestaji.css,
+ * studenti.css, lista-cekanja.css, prenos.css, akademske-godine.css i custom-upit.css
+ * ovdje dobiju tamne parove. Svijetla tema ostaje kakva je bila.
+ * Paleta: stranica #0f172a, kartica #1e293b, okvir #334155, tekst #f8fafc, prigušen #94a3b8.
+ */
+
+/* pozadina ekrana */
+.tamna.sobe-ekran, .tamna .sobe-ekran,
+.tamna.obavijesti-prozor, .tamna .obavijesti-prozor {
+    -fx-background-color: #0f172a;
+}
+
+.tamna .sobe-scroll, .tamna .sobe-scroll > .viewport {
+    -fx-background: #0f172a;
+}
+
+/* naslovi i tekst */
+.tamna .ekran-naslov,
+.tamna .kpi-broj,
+.tamna .soba-broj {
+    -fx-text-fill: #f8fafc;
+}
+
+.tamna .sprat-naslov, .tamna .panel-naslov,
+.tamna .kpi-naslov, .tamna .kartica-naslov,
+.tamna .izv-pregled-naslov,
+.tamna .obavijest-poruka {
+    -fx-text-fill: #cbd5e1;
+}
+
+.tamna .sazetak-sitno, .tamna .soba-stanje,
+.tamna .stu-prigusen, .tamna .lc-sitno,
+.tamna .pretraga-detalji, .tamna .pretraga-prazno,
+.tamna .prazno, .tamna .pr-onemogucen .label {
+    -fx-text-fill: #94a3b8;
+}
+
+/* kartice i paneli */
+.tamna .sazetak, .tamna .panel,
+.tamna .kpi, .tamna .izv-kartica,
+.tamna .lc-sazetak, .tamna .pr-panel,
+.tamna .obavijest-red, .tamna .pretraga-popup {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+
+.tamna .stu-kartica {
+    -fx-border-color: #334155;
+}
+
+.tamna .stu-foto {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #475569;
+}
+
+.tamna .obavijest-red.obavijest-neprocitana {
+    -fx-background-color: #172554;
+    -fx-border-color: #1d4ed8;
+}
+
+/* kartice soba */
+.tamna .soba-kartica {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+
+.tamna .soba-kartica.slobodna {
+    -fx-background-color: #10261d;
+    -fx-border-color: #166534;
+}
+
+.tamna .soba-kartica.van-upotrebe {
+    -fx-background-color: #334155;
+    -fx-border-color: #475569;
+}
+
+.tamna .soba-kartica:hover,
+.tamna .soba-kartica.slobodna:hover,
+.tamna .soba-kartica.van-upotrebe:hover {
+    -fx-border-color: #38bdf8;
+}
+
+.tamna .mjesto-zauzeto { -fx-fill: #e2e8f0; }
+.tamna .mjesto-zauzeto.mjesto-m { -fx-fill: #38bdf8; }
+.tamna .mjesto-zauzeto.mjesto-z { -fx-fill: #f472b6; }
+.tamna .mjesto-slobodno { -fx-fill: transparent; -fx-stroke: #64748b; }
+.tamna .van-upotrebe .mjesto-slobodno { -fx-fill: #475569; -fx-stroke: #64748b; }
+
+/* bedževi i oznake: tamna podloga, svijetli tekst iste boje */
+.tamna .bedz-m, .tamna .lc-spol-m {
+    -fx-background-color: #0c2d48; -fx-border-color: #0369a1; -fx-text-fill: #7dd3fc;
+}
+.tamna .bedz-z, .tamna .lc-spol-z {
+    -fx-background-color: #4a1030; -fx-border-color: #9d174d; -fx-text-fill: #f9a8d4;
+}
+.tamna .bedz-ok, .tamna .stu-badge-primljen, .tamna .status-aktivna, .tamna .pr-korak.pr-korak-gotov {
+    -fx-background-color: #10261d; -fx-border-color: #166534; -fx-text-fill: #86efac;
+}
+.tamna .bedz-siva, .tamna .stu-badge-iseljen, .tamna .status-zatvorena, .tamna .pr-oznaka-ima {
+    -fx-background-color: #334155; -fx-border-color: #475569; -fx-text-fill: #cbd5e1;
+}
+.tamna .bedz-dug1, .tamna .stu-badge-lista_cekanja, .tamna .status-u_pripremi, .tamna .pr-oznaka-zavrsna {
+    -fx-background-color: #3a2a0a; -fx-border-color: #a16207; -fx-text-fill: #fde68a;
+}
+.tamna .bedz-dug2, .tamna .stu-badge-odbijen, .tamna .pr-oznaka-dug {
+    -fx-background-color: #3b1219; -fx-border-color: #b91c1c; -fx-text-fill: #fca5a5;
+}
+.tamna .stu-badge-prijavljen {
+    -fx-background-color: #172554; -fx-border-color: #1d4ed8; -fx-text-fill: #93c5fd;
+}
+
+/* trake s napomenom i upozorenjem */
+.tamna .napomena-traka, .tamna .upozorenje-traka, .tamna .lc-napomena {
+    -fx-background-color: #2a2110;
+    -fx-border-color: #a16207;
+    -fx-text-fill: #fde68a;
+}
+
+.tamna .lc-info {
+    -fx-background-color: #172554;
+    -fx-border-color: #1d4ed8;
+    -fx-text-fill: #bfdbfe;
+}
+
+/* matrica uplata */
+.tamna .celija-prije {
+    -fx-background-color: #1e293b;
+    -fx-text-fill: #64748b;
+}
+
+.tamna .celija-neplaceno {
+    -fx-background-color: #3b1219;
+    -fx-text-fill: #fca5a5;
+}
+
+.tamna .celija-dug,
+.tamna .stu-dug,
+.tamna .greska, .tamna .lc-greska,
+.tamna .stu-greske, .tamna .poruka {
+    -fx-text-fill: #f87171;
+}
+
+.tamna .celija-ok,
+.tamna .stu-uspjeh, .tamna .pr-veliko,
+.tamna .poruka.uspjeh {
+    -fx-text-fill: #4ade80;
+}
+
+.tamna .stu-upozorenje, .tamna .stu-nema {
+    -fx-text-fill: #fbbf24;
+}
+
+.tamna .kartica-red-izabran {
+    -fx-background-color: #0c2d48;
+}
+
+/* dugmad i prekidači */
+.tamna .dugme-glavno,
+.tamna .prekidac:selected,
+.tamna .lc-tabovi .toggle-button:selected,
+.tamna .pr-korak.pr-korak-aktivan {
+    -fx-background-color: #2563eb;
+    -fx-border-color: #2563eb;
+    -fx-text-fill: white;
+}
+
+.tamna .prekidac {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+    -fx-text-fill: #cbd5e1;
+}
+
+.tamna .chip {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+    -fx-text-fill: #cbd5e1;
+}
+
+.tamna .chip:selected {
+    -fx-background-color: #0c2d48;
+    -fx-border-color: #0369a1;
+    -fx-text-fill: #7dd3fc;
+}
+
+.tamna .pr-korak {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+    -fx-text-fill: #94a3b8;
 }
 
 /*
