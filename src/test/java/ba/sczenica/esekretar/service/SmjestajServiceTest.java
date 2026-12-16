@@ -4,6 +4,8 @@ import ba.sczenica.esekretar.dao.AkademskaGodinaDao;
 import ba.sczenica.esekretar.dao.SmjestajDao;
 import ba.sczenica.esekretar.dao.SobaDao;
 import ba.sczenica.esekretar.model.AkademskaGodina;
+import ba.sczenica.esekretar.model.KandidatZaSmjestaj;
+import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.Prijava;
 import ba.sczenica.esekretar.model.RazlogRazduzenja;
 import ba.sczenica.esekretar.model.Smjestaj;
@@ -26,7 +28,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -65,7 +69,7 @@ class SmjestajServiceTest {
     @BeforeEach
     void setUp() {
         TxMock.izvrsava(tx);
-        servis = new SmjestajService(smjestajDao, sobaDao, godinaDao, prijavaService, tx, () -> 42L);
+        servis = servisNaDan(DO);
 
         prijava = new Prijava();
         prijava.setId(PRIJAVA);
@@ -81,6 +85,13 @@ class SmjestajServiceTest {
         when(smjestajDao.findSpoloviStanara(any())).thenReturn(List.of());
         when(smjestajDao.findAktivni(PRIJAVA)).thenReturn(Optional.empty());
         when(smjestajDao.insert(any())).thenReturn(100L);
+    }
+
+    /** Servis kojem je "danas" zadati dan. */
+    SmjestajService servisNaDan(LocalDate danas) {
+        Clock sat = Clock.fixed(danas.atStartOfDay(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault());
+        return new SmjestajService(smjestajDao, sobaDao, godinaDao, prijavaService, tx, () -> 42L,
+                Audit.NISTA, sat);
     }
 
     static Soba soba(long id, String broj, int kapacitet, TipSobe tip, StatusSobe status) {
@@ -327,6 +338,29 @@ class SmjestajServiceTest {
             verify(smjestajDao, never()).razduzi(anyLong(), any(), any());
         }
 
+        /** Bug 19: premještaj se ne unosi unaprijed. */
+        @Test
+        void datumPremjestajaNeMozeBitiUBuducnosti() {
+            LocalDate danas = LocalDate.of(2026, 12, 15);
+            servis = servisNaDan(danas);
+
+            ValidacijaException e = assertThrows(ValidacijaException.class,
+                    () -> servis.premjesti(PRIJAVA, 12L, danas.plusDays(1)));
+            assertTrue(e.getMessage().contains("15.12.2026."));
+            verify(smjestajDao, never()).razduzi(anyLong(), any(), any());
+            verify(smjestajDao, never()).insert(any());
+        }
+
+        @Test
+        void premjestajNaDanasnjiDanProlazi() {
+            LocalDate danas = LocalDate.of(2026, 12, 15);
+            servis = servisNaDan(danas);
+
+            servis.premjesti(PRIJAVA, 12L, danas);
+
+            verify(smjestajDao).razduzi(anyLong(), eq(danas), eq(RazlogRazduzenja.PREMJESTAJ));
+        }
+
         @Test
         void bezAktivnogSmjestajaNemaPremjestaja() {
             when(smjestajDao.findAktivni(PRIJAVA)).thenReturn(Optional.empty());
@@ -399,6 +433,30 @@ class SmjestajServiceTest {
                     () -> servis.razduzi(PRIJAVA, DO.plusDays(1), RazlogRazduzenja.KRAJ_GODINE));
         }
 
+        /** Bug 19: razduženje se unosi samo na dan stvarnog iseljenja, ne unaprijed. */
+        @Test
+        void datumNeMozeBitiUBuducnosti() {
+            LocalDate danas = LocalDate.of(2026, 12, 15);
+            servis = servisNaDan(danas);
+
+            ValidacijaException e = assertThrows(ValidacijaException.class,
+                    () -> servis.razduzi(PRIJAVA, danas.plusDays(1), RazlogRazduzenja.ISELJENJE));
+            assertTrue(e.getMessage().contains("poslije današnjeg"));
+            assertTrue(e.getMessage().contains("15.12.2026."));
+            verify(smjestajDao, never()).razduzi(anyLong(), any(), any());
+            verify(prijavaService, never()).promijeniStatus(anyLong(), any(), any());
+        }
+
+        @Test
+        void razduzenjeNaDanasnjiDanProlazi() {
+            LocalDate danas = LocalDate.of(2026, 12, 15);
+            servis = servisNaDan(danas);
+
+            servis.razduzi(PRIJAVA, danas, RazlogRazduzenja.ISELJENJE);
+
+            verify(smjestajDao).razduzi(5L, danas, RazlogRazduzenja.ISELJENJE);
+        }
+
         @Test
         void bezAktivnogSmjestajaNemaRazduzenja() {
             when(smjestajDao.findAktivni(PRIJAVA)).thenReturn(Optional.empty());
@@ -408,9 +466,64 @@ class SmjestajServiceTest {
         }
     }
 
+    @Nested
+    class Kandidati {
+
+        static final long SOBA = 19L;
+
+        void popunjenost(int zauzeto, Spol stanari) {
+            when(sobaDao.findPopunjenost(SOBA)).thenReturn(Optional.of(new PopunjenostSobe(
+                    soba(SOBA, "19", 3, TipSobe.MUSKA, StatusSobe.AKTIVNA), zauzeto, stanari)));
+        }
+
+        static KandidatZaSmjestaj kandidat(long id, String prezime, String ime, Spol spol) {
+            return new KandidatZaSmjestaj(id, ime, prezime, null, spol, StatusPrijave.PRIJAVLJEN, null, null, null);
+        }
+
+        /** Bug 13: u praznu "mušku" sobu može i studentica. */
+        @Test
+        void praznaSobaNudiObaSpolaPoPrezimenu() {
+            popunjenost(0, null);
+            when(smjestajDao.findKandidati(AG, Spol.M)).thenReturn(List.of(
+                    kandidat(1, "Čolić", "Amar", Spol.M), kandidat(2, "Zukić", "Edin", Spol.M)));
+            when(smjestajDao.findKandidati(AG, Spol.Z)).thenReturn(List.of(
+                    kandidat(3, "Begić", "Lejla", Spol.Z), kandidat(4, "Šabić", "Ena", Spol.Z)));
+
+            List<Long> ids = servis.getKandidati(AG, SOBA).stream().map(KandidatZaSmjestaj::prijavaId).toList();
+
+            assertEquals(List.of(3L, 1L, 4L, 2L), ids);
+        }
+
+        @Test
+        void sobaSaStanaricomNudiSamoStudentice() {
+            popunjenost(1, Spol.Z);
+
+            servis.getKandidati(AG, SOBA);
+
+            verify(smjestajDao).findKandidati(AG, Spol.Z);
+            verify(smjestajDao, never()).findKandidati(AG, Spol.M);
+        }
+
+        @Test
+        void sobaSaObaSpolaNeNudiNikoga() {
+            popunjenost(2, null);
+
+            assertTrue(servis.getKandidati(AG, SOBA).isEmpty());
+            verify(smjestajDao, never()).findKandidati(anyLong(), any());
+        }
+
+        @Test
+        void obrisanaSobaJePoslovnaGreska() {
+            when(sobaDao.findPopunjenost(SOBA)).thenReturn(Optional.empty());
+
+            assertThrows(PoslovnoPraviloException.class, () -> servis.getKandidati(AG, SOBA));
+        }
+    }
+
     @Test
-    void kandidatiSeTraziPoSpoluSobe() {
-        servis.getKandidati(AG, TipSobe.ZENSKA);
-        verify(smjestajDao).findKandidati(AG, Spol.Z);
+    void spolStudentaZaPremjestaj() {
+        assertEquals(Spol.M, servis.getSpolStudenta(PRIJAVA));
+        when(smjestajDao.findSpolStudenta(99L)).thenReturn(Optional.empty());
+        assertThrows(PoslovnoPraviloException.class, () -> servis.getSpolStudenta(99L));
     }
 }

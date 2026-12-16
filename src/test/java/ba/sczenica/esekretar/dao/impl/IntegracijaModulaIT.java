@@ -22,6 +22,7 @@ import ba.sczenica.esekretar.model.Student;
 import ba.sczenica.esekretar.model.TipSobe;
 import ba.sczenica.esekretar.model.VrstaIzvjestaja;
 import ba.sczenica.esekretar.report.TableData;
+import ba.sczenica.esekretar.service.Audit;
 import ba.sczenica.esekretar.service.CijenaService;
 import ba.sczenica.esekretar.service.IzvjestajService;
 import ba.sczenica.esekretar.service.ListaCekanjaService;
@@ -122,7 +123,7 @@ class IntegracijaModulaIT {
                 () -> null);
         sobaService = new SobaService(sobaDao, tx);
         smjestajService = new SmjestajService(new JdbcSmjestajDao(tx), sobaDao, godinaDao, prijavaService, tx,
-                () -> null);
+                () -> null, Audit.NISTA, sat);
         listaService = new ListaCekanjaService(new JdbcListaCekanjaDao(tx), prijavaService, smjestajService,
                 sobaService, tx);
         cijenaService = new CijenaService(new JdbcCijenaSmjestajaDao(tx), godinaDao, () -> null);
@@ -199,7 +200,7 @@ class IntegracijaModulaIT {
             assertEquals(1, sobaService.getPopunjenost(soba2).orElseThrow().zauzeto());
 
             // N-03 razduženje: ISELJEN; aktivni izvještaj ga više nema, "svi u AG" ga ima
-            smjestajService.razduzi(prijava, LocalDate.of(2027, 1, 31), RazlogRazduzenja.ISELJENJE);
+            smjestajService.razduzi(prijava, DANAS, RazlogRazduzenja.ISELJENJE);
             assertEquals(StatusPrijave.ISELJEN, prijavaService.getPrijava(prijava).getStatus());
             assertEquals(0, sobaService.getPopunjenost(soba2).orElseThrow().zauzeto());
             assertFalse(sadrzi(izvjestaj(VrstaIzvjestaja.SMJESTENI, ObuhvatIzvjestaja.AKTIVNI), ime));

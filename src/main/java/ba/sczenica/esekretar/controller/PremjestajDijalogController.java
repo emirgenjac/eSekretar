@@ -2,8 +2,8 @@ package ba.sczenica.esekretar.controller;
 
 import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.Soba;
+import ba.sczenica.esekretar.model.Spol;
 import ba.sczenica.esekretar.model.StanarSobe;
-import ba.sczenica.esekretar.model.TipSobe;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import ba.sczenica.esekretar.service.SmjestajService;
 import ba.sczenica.esekretar.service.SobaService;
@@ -28,8 +28,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Dijalog "Premještaj" (FR-09): nova soba istog tipa sa slobodnim mjestom i datum. Servis u jednoj transakciji
- * razduži staru sobu (PREMJESTAJ) i zaduži novu.
+ * Dijalog "Premještaj" (FR-09): nova soba sa slobodnim mjestom (prazna ili sa stanarima istog spola) i datum.
+ * Servis u jednoj transakciji razduži staru sobu (PREMJESTAJ) i zaduži novu.
  */
 public class PremjestajDijalogController {
 
@@ -62,10 +62,11 @@ public class PremjestajDijalogController {
             throw new UncheckedIOException(e);
         }
         PremjestajDijalogController c = loader.getController();
-        List<PopunjenostSobe> sobe = sobaService.getSlobodneSobe(trenutna.getTip()).stream()
+        Spol spol = smjestajService.getSpolStudenta(stanar.prijavaId());
+        List<PopunjenostSobe> sobe = sobaService.getSlobodneSobe(spol).stream()
                 .filter(p -> !p.soba().getId().equals(trenutna.getId()))
                 .toList();
-        c.postavi(stanar, trenutna, sobe);
+        c.postavi(stanar, trenutna, spol, sobe);
 
         Dialog<ButtonType> d = new Dialog<>();
         d.initOwner(vlasnik);
@@ -78,6 +79,7 @@ public class PremjestajDijalogController {
     private void initialize() {
         datumPolje.setConverter(UnosFormat.datumConverter());
         datumPolje.setPromptText("dd.mm.gggg.");
+        UnosFormat.bezBuducihDana(datumPolje);
         sobaPolje.setConverter(new StringConverter<>() {
             @Override
             public String toString(PopunjenostSobe p) {
@@ -85,7 +87,8 @@ public class PremjestajDijalogController {
                     return "";
                 }
                 Soba s = p.soba();
-                return "Soba " + s.getBroj() + " · " + Soba.nazivSprata(s.getSprat()) + " · "
+                String stanari = p.zauzeto() == 0 ? "prazna" : "stanari " + p.spolStanara().getOznaka();
+                return "Soba " + s.getBroj() + " · " + Soba.nazivSprata(s.getSprat()) + " · " + stanari + " · "
                         + p.zauzeto() + "/" + s.getKapacitet() + " (" + p.slobodno() + " slobodno)";
             }
 
@@ -106,15 +109,17 @@ public class PremjestajDijalogController {
         });
     }
 
-    private void postavi(StanarSobe stanar, Soba trenutna, List<PopunjenostSobe> sobe) {
+    private void postavi(StanarSobe stanar, Soba trenutna, Spol spol, List<PopunjenostSobe> sobe) {
         this.stanar = stanar;
         dialogPane.setHeaderText("Premještaj — " + stanar.getPunoIme() + ", iz sobe " + trenutna.getBroj());
         sobaPolje.getItems().setAll(sobe);
-        boolean muska = trenutna.getTip() == TipSobe.MUSKA;
         sobeNapomena.setText(sobe.isEmpty()
-                ? "Nema drugih " + (muska ? "muških" : "ženskih") + " soba sa slobodnim mjestom."
-                : "Samo aktivne " + (muska ? "muške" : "ženske") + " sobe sa slobodnim mjestom.");
-        datumNapomena.setText("Ne može biti prije zaduženja (" + UnosFormat.datum(stanar.datumZaduzenja()) + ").");
+                ? "Nema druge sobe sa slobodnim mjestom koja je prazna ili u kojoj stanuju studenti spola "
+                        + spol.getOznaka() + "."
+                : "Samo aktivne sobe sa slobodnim mjestom koje su prazne ili u kojima stanuju studenti spola "
+                        + spol.getOznaka() + ".");
+        datumNapomena.setText("Ne može biti prije zaduženja (" + UnosFormat.datum(stanar.datumZaduzenja())
+                + ") ni poslije današnjeg dana.");
         LocalDate danas = LocalDate.now();
         datumPolje.setValue(danas.isBefore(stanar.datumZaduzenja()) ? stanar.datumZaduzenja() : danas);
     }

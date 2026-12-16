@@ -88,6 +88,7 @@ public class RazduzenjeDijalogController {
     private void initialize() {
         datumPolje.setConverter(UnosFormat.datumConverter());
         datumPolje.setPromptText("dd.mm.gggg.");
+        UnosFormat.bezBuducihDana(datumPolje);
         iseljenjeRadio.setUserData(RazlogRazduzenja.ISELJENJE);
         krajAgRadio.setUserData(RazlogRazduzenja.KRAJ_GODINE);
         ostaloRadio.setUserData(RazlogRazduzenja.OSTALO);
@@ -113,7 +114,7 @@ public class RazduzenjeDijalogController {
         this.stanar = stanar;
         dialogPane.setHeaderText("Razduženje — " + stanar.getPunoIme() + ", soba " + brojSobe);
         datumNapomena.setText("Datum razduženja ne može biti prije zaduženja ("
-                + UnosFormat.datum(stanar.datumZaduzenja()) + ").");
+                + UnosFormat.datum(stanar.datumZaduzenja()) + ") ni poslije današnjeg dana.");
         LocalDate danas = LocalDate.now();
         datumPolje.setValue(danas.isBefore(stanar.datumZaduzenja()) ? stanar.datumZaduzenja() : danas);
         prikaziDug();
@@ -179,7 +180,7 @@ public class RazduzenjeDijalogController {
     private boolean razduzi() {
         LocalDate datum = UnosFormat.datumIz(datumPolje);
         if (datum == null) {
-            prikaziGresku("Upišite ispravan datum razduženja (npr. 12.02.2027.).");
+            prikaziGresku("Upišite ispravan datum razduženja (npr. " + UnosFormat.datum(LocalDate.now()) + ").");
             return false;
         }
         if (razlogGrupa.getSelectedToggle() == null) {

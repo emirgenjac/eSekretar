@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.regex.Pattern;
+import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.util.StringConverter;
 
@@ -76,6 +77,17 @@ final class UnosFormat {
             return dp.getSkin() == null ? dp.getValue() : null;
         }
         return dp.getConverter().fromString(tekst);
+    }
+
+    /** Kalendar ne nudi dane poslije današnjeg (razduženje, premještaj se ne unose unaprijed). */
+    static void bezBuducihDana(DatePicker dp) {
+        dp.setDayCellFactory(k -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate d, boolean prazan) {
+                super.updateItem(d, prazan);
+                setDisable(prazan || d.isAfter(LocalDate.now()));
+            }
+        });
     }
 
     static StringConverter<LocalDate> datumConverter() {

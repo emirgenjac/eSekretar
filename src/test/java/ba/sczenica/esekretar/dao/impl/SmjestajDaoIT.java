@@ -164,7 +164,7 @@ class SmjestajDaoIT {
             smjestajService.zaduzi(a, soba, LocalDate.of(2026, 10, 1), "2691", "napomena");
             smjestajService.zaduzi(b, soba, LocalDate.of(2026, 10, 5));
             smjestajService.zaduzi(c, soba, LocalDate.of(2026, 10, 5));
-            smjestajService.razduzi(c, LocalDate.of(2027, 2, 1), RazlogRazduzenja.ISELJENJE);
+            smjestajService.razduzi(c, LocalDate.of(2026, 11, 2), RazlogRazduzenja.ISELJENJE);
 
             assertEquals(2, sobaDao.findPopunjenost(soba).orElseThrow().zauzeto());
             assertEquals(2, smjestajDao.brojAktivnih(soba));
@@ -179,7 +179,7 @@ class SmjestajDaoIT {
             assertEquals(LocalDate.of(2026, 10, 1), s.getDatumZaduzenja());
             assertTrue(smjestajDao.findAktivni(c).isEmpty());
             Smjestaj razduzen = smjestajDao.findByPrijava(c).getFirst();
-            assertEquals(LocalDate.of(2027, 2, 1), razduzen.getDatumRazduzenja());
+            assertEquals(LocalDate.of(2026, 11, 2), razduzen.getDatumRazduzenja());
             assertEquals(RazlogRazduzenja.ISELJENJE, razduzen.getRazlogRazduzenja());
 
             assertEquals(List.of("Itdrugi", "Itprvi"),
@@ -254,7 +254,7 @@ class SmjestajDaoIT {
     }
 
     @Test
-    void kandidatiSuSamoPrijavljeniIPrimljeniBezSmjestajaIstogSpola() {
+    void kandidatiSuSamoPrijavljeniIPrimljeniBezSmjestajaISpolaStanara() {
         uTransakciji(() -> {
             long soba = soba("IT30", 3, TipSobe.ZENSKA);
             long slobodna = prijava("9900003000041", "Itslobodna", Spol.Z);
@@ -262,11 +262,15 @@ class SmjestajDaoIT {
             long odbijena = prijava("9900003000043", "Itodbijena", Spol.Z);
             long cekanje = prijava("9900003000044", "Itcekanje", Spol.Z);
             long muski = prijava("9900003000045", "Itmuski", Spol.M);
+            List<Long> uPraznu = smjestajService.getKandidati(agId, soba).stream()
+                    .map(KandidatZaSmjestaj::prijavaId).toList();
+            assertTrue(uPraznu.contains(muski), "prazna soba je za oba spola");
+            assertTrue(uPraznu.contains(zaduzena));
             smjestajService.zaduzi(zaduzena, soba, LocalDate.of(2026, 10, 1));
             prijavaService.promijeniStatus(odbijena, StatusPrijave.ODBIJEN, null);
             prijavaService.promijeniStatus(cekanje, StatusPrijave.LISTA_CEKANJA, null);
 
-            List<Long> kandidati = smjestajService.getKandidati(agId, TipSobe.ZENSKA).stream()
+            List<Long> kandidati = smjestajService.getKandidati(agId, soba).stream()
                     .map(KandidatZaSmjestaj::prijavaId).toList();
 
             assertTrue(kandidati.contains(slobodna));
@@ -274,7 +278,7 @@ class SmjestajDaoIT {
             assertFalse(kandidati.contains(odbijena));
             assertFalse(kandidati.contains(cekanje));
             assertFalse(kandidati.contains(muski));
-            KandidatZaSmjestaj k = smjestajService.getKandidati(agId, TipSobe.ZENSKA).stream()
+            KandidatZaSmjestaj k = smjestajService.getKandidati(agId, soba).stream()
                     .filter(x -> x.prijavaId() == slobodna).findFirst().orElseThrow();
             assertEquals("Itslobodna (Roditelj) Test — Ekonomski fakultet, I", k.getOpis());
         });
