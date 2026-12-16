@@ -56,4 +56,21 @@ class UnosFormatTest {
         assertEquals(LocalDate.of(2026, 10, 1), UnosFormat.datumConverter().fromString("01.10.2026"));
         assertNull(UnosFormat.datumConverter().fromString("32.13.2026."));
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"31.02.2027", "29.02.2027.", "31.04.2027", "30.02.2028", "00.10.2026", "1.13.2026",
+        "1.10.26", "1.10.02026", "+1.10.2026", "001.10.2026", "1/10/2026", "abc"})
+    void nepostojeciIliNeispravanDatumSeNeIspravlja(String tekst) {
+        assertNull(UnosFormat.parseDatum(tekst));
+        assertNull(UnosFormat.datumConverter().fromString(tekst));
+    }
+
+    @Test
+    void danIMjesecMoguBezNule() {
+        assertEquals(LocalDate.of(2026, 10, 1), UnosFormat.parseDatum("1.10.2026"));
+        assertEquals(LocalDate.of(2027, 1, 5), UnosFormat.parseDatum("5.1.2027."));
+        assertEquals(LocalDate.of(2028, 2, 29), UnosFormat.parseDatum(" 29.02.2028 "));
+        assertEquals(LocalDate.of(2027, 2, 28), UnosFormat.parseDatum("28.2.2027"));
+        assertNull(UnosFormat.parseDatum(" "));
+    }
 }

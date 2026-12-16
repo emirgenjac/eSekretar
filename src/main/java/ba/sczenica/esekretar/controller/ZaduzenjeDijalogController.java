@@ -113,7 +113,7 @@ public class ZaduzenjeDijalogController {
 
     @FXML
     private void initialize() {
-        datumPolje.setConverter(UnosFormat.datumConverter());
+        UnosFormat.postaviDatum(datumPolje);
         datumPolje.setPromptText("dd.mm.gggg.");
         datumPolje.valueProperty().addListener((o, s, n) -> osvjeziObavezu(n));
         pretragaPolje.textProperty().addListener((o, s, n) -> filtriraj(n));

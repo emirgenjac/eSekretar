@@ -21,9 +21,12 @@ public class AkademskaGodina {
         this.datumDo = datumDo;
     }
 
-    /** Naziv po pravilu "2026/2027" iz godine početka. */
+    /**
+     * Naziv po pravilu "2026/2027". AG počinje od avgusta, pa datum od januara do jula
+     * pripada AG koja je počela prethodne godine (10.01.2031. je u AG 2030/2031).
+     */
     public static String nazivZa(LocalDate datumOd) {
-        int godina = datumOd.getYear();
+        int godina = datumOd.getMonthValue() >= 8 ? datumOd.getYear() : datumOd.getYear() - 1;
         return godina + "/" + (godina + 1);
     }
 

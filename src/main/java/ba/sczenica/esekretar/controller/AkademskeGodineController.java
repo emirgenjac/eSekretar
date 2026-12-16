@@ -122,7 +122,7 @@ public class AkademskeGodineController {
                 }
             }
         });
-        dpDatumOdluke.setConverter(UnosFormat.datumConverter());
+        UnosFormat.postaviDatum(dpDatumOdluke);
         tabela.getSelectionModel().selectedItemProperty().addListener((obs, s, red) -> popuniFormu(red));
         btnPrenos.setDisable(true);
         osvjezi(null);
@@ -213,7 +213,8 @@ public class AkademskeGodineController {
         }
         try {
             BigDecimal iznos = UnosFormat.parseIznos(txtIznos.getText());
-            LocalDate datumOdluke = UnosFormat.datumIz(dpDatumOdluke);
+            LocalDate datumOdluke = UnosFormat.datumIliGreska(dpDatumOdluke,
+                    "Datum odluke nije ispravan (npr. 15.09.2026.).");
             cijenaService.postaviCijenu(red.godina().getId(), iznos, datumOdluke, txtBrojOdluke.getText());
             osvjezi(red.godina().getId());
             poruka("Cijena za AG " + red.godina().getNaziv() + " je sačuvana.", true);

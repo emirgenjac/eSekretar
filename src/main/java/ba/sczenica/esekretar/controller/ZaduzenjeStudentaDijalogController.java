@@ -129,7 +129,7 @@ public class ZaduzenjeStudentaDijalogController {
 
     @FXML
     private void initialize() {
-        datumPolje.setConverter(UnosFormat.datumConverter());
+        UnosFormat.postaviDatum(datumPolje);
         datumPolje.setPromptText("dd.mm.gggg.");
         datumPolje.valueProperty().addListener((o, s, n) -> osvjeziInfo(n));
         sobaPolje.setCellFactory(l -> new SobaCell(null));

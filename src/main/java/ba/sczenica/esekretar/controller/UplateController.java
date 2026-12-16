@@ -115,7 +115,7 @@ public class UplateController {
             }
         });
         samoDuznici.selectedProperty().addListener((o, a, b) -> prikaziMatricu());
-        stanjeNaPolje.setConverter(UnosFormat.datumConverter());
+        UnosFormat.postaviDatum(stanjeNaPolje);
         stanjeNaPolje.setValue(uplataService.danas());
         stanjeNaPolje.valueProperty().addListener((o, a, b) -> osvjeziDugovanja());
         samoAktivni.selectedProperty().addListener((o, a, b) -> osvjeziDugovanja());

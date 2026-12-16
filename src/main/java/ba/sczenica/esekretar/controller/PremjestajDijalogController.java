@@ -77,7 +77,7 @@ public class PremjestajDijalogController {
 
     @FXML
     private void initialize() {
-        datumPolje.setConverter(UnosFormat.datumConverter());
+        UnosFormat.postaviDatum(datumPolje);
         datumPolje.setPromptText("dd.mm.gggg.");
         UnosFormat.bezBuducihDana(datumPolje);
         sobaPolje.setConverter(new StringConverter<>() {

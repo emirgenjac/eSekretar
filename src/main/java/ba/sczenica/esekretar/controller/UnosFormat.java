@@ -6,9 +6,14 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.time.format.SignStyle;
+import java.time.temporal.ChronoField;
 import java.util.Map;
 import java.util.regex.Pattern;
+import javafx.application.Platform;
 import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.util.StringConverter;
@@ -17,6 +22,17 @@ import javafx.util.StringConverter;
 final class UnosFormat {
 
     static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("dd.MM.yyyy.");
+
+    /** Ručni unos: dan i mjesec s nulom ili bez nje (1.10.2026.), nepostojeći datum (31.02.) se ne ispravlja. */
+    private static final DateTimeFormatter UNOS_DATUMA = new DateTimeFormatterBuilder()
+            .appendValue(ChronoField.DAY_OF_MONTH, 1, 2, SignStyle.NOT_NEGATIVE)
+            .appendLiteral('.')
+            .appendValue(ChronoField.MONTH_OF_YEAR, 1, 2, SignStyle.NOT_NEGATIVE)
+            .appendLiteral('.')
+            .appendValue(ChronoField.YEAR, 4)
+            .appendLiteral('.')
+            .toFormatter()
+            .withResolverStyle(ResolverStyle.STRICT);
 
     /** Cijeli broj s tačkama za hiljade i opcionalnim decimalnim zarezom: 165, 1.500, 1.165,50. */
     private static final Pattern DOMACI = Pattern.compile("(\\d+|\\d{1,3}(\\.\\d{3})+)(,\\d{1,2})?");
@@ -90,25 +106,70 @@ final class UnosFormat {
         });
     }
 
-    static StringConverter<LocalDate> datumConverter() {
-        return new StringConverter<>() {
-            @Override
-            public String toString(LocalDate d) {
-                return datum(d);
+    /**
+     * Postavlja converter za ručni unos datuma. Tekst koji nije postojeći datum (31.02.2027.) daje
+     * praznu vrijednost, ali ostaje upisan u polju (DatePicker ga inače obriše kad polje izgubi fokus),
+     * pa forma javi da datum nije ispravan umjesto da ga tiho izbriše ili zamijeni drugim datumom.
+     */
+    static void postaviDatum(DatePicker dp) {
+        DatumConverter c = datumConverter();
+        dp.setConverter(c);
+        dp.valueProperty().addListener((o, stari, novi) -> {
+            String tekst = c.neispravanTekst;
+            if (novi != null) {
+                c.neispravanTekst = null;
+            } else if (tekst != null) {
+                // Skin briše polje tek poslije ovog listenera, zato se tekst vraća naknadno.
+                Platform.runLater(() -> {
+                    if (dp.getValue() == null && dp.getEditor().getText().isEmpty()) {
+                        dp.getEditor().setText(tekst);
+                    }
+                });
             }
+        });
+    }
 
-            @Override
-            public LocalDate fromString(String s) {
-                if (s == null || s.isBlank()) {
-                    return null;
-                }
-                String t = s.strip();
-                try {
-                    return LocalDate.parse(t.endsWith(".") ? t : t + ".", DATUM);
-                } catch (DateTimeParseException e) {
-                    return null;
-                }
-            }
-        };
+    static DatumConverter datumConverter() {
+        return new DatumConverter();
+    }
+
+    /** Kao {@link #datumIz}, ali upisan tekst koji nije datum baca grešku s datom porukom; prazno polje daje null. */
+    static LocalDate datumIliGreska(DatePicker dp, String poruka) {
+        LocalDate d = datumIz(dp);
+        String tekst = dp.getEditor().getText();
+        if (d == null && tekst != null && !tekst.isBlank()) {
+            throw new ValidacijaException(poruka);
+        }
+        return d;
+    }
+
+    /** Datum u obliku 01.10.2026.; pamti zadnji tekst koji nije bio ispravan datum. */
+    static final class DatumConverter extends StringConverter<LocalDate> {
+        private String neispravanTekst;
+
+        @Override
+        public String toString(LocalDate d) {
+            return datum(d);
+        }
+
+        @Override
+        public LocalDate fromString(String s) {
+            LocalDate d = parseDatum(s);
+            neispravanTekst = d == null && s != null && !s.isBlank() ? s : null;
+            return d;
+        }
+    }
+
+    /** "1.10.2026", "01.10.2026." -> datum; prazno, nepostojeći datum (31.02.2027.) ili drugi tekst -> null. */
+    static LocalDate parseDatum(String tekst) {
+        if (tekst == null || tekst.isBlank()) {
+            return null;
+        }
+        String t = tekst.strip();
+        try {
+            return LocalDate.parse(t.endsWith(".") ? t : t + ".", UNOS_DATUMA);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
     }
 }

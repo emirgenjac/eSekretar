@@ -53,8 +53,8 @@ public class HistorijaPromjenaController {
 
     @FXML
     private void initialize() {
-        dpOd.setConverter(UnosFormat.datumConverter());
-        dpDo.setConverter(UnosFormat.datumConverter());
+        UnosFormat.postaviDatum(dpOd);
+        UnosFormat.postaviDatum(dpDo);
 
         List<Opcija<PodrucjeAudita>> podrucja = new ArrayList<>();
         podrucja.add(new Opcija<>("Sva područja", null));

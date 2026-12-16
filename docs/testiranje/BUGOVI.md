@@ -48,27 +48,27 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 7. Nepostojeći datum se tiho ispravlja
 
-- [ ] Ručno upisan "31.02.2027" postaje 28.02.2027, a "31.04.2027" postaje 30.04.2027, bez greške. "1.10.2026" (bez nule) se odbija kao prazan datum.
+- [x] Ručno upisan "31.02.2027" postaje 28.02.2027, a "31.04.2027" postaje 30.04.2027, bez greške. "1.10.2026" (bez nule) se odbija kao prazan datum.
 
 **Očekivano:** nepostojeći datum daje poruku da datum nije ispravan. Dan i mjesec se mogu upisati i bez nule.
 
-**Gdje:** `UnosFormat.datumConverter` koristi `dd.MM.yyyy.` s podrazumijevanim ResolverStyle.SMART.
+**Gdje:** `UnosFormat.datumConverter` sada čita datum strogo (ResolverStyle.STRICT), dan i mjesec s nulom ili bez nje. Neispravan tekst ostaje u polju kad ono izgubi fokus (`UnosFormat.postaviDatum`), pa forma javlja da datum nije ispravan umjesto da ga tiho obriše. Forme akademske godine sada javljaju neispravan datum početka, završetka i odluke.
 
 ## 8. Akademska godina nema razumne granice
 
-- [ ] Mogu se napraviti AG 1900/1901 i 9998/9999, AG od jednog dana i AG koja obuhvata avgust i septembar (29.02.2028 – 28.02.2029). AG koja počinje 10.01.2031. dobije naziv 2031/2032 i tako blokira pravu AG 2031/2032.
+- [x] Mogu se napraviti AG 1900/1901 i 9998/9999, AG od jednog dana i AG koja obuhvata avgust i septembar (29.02.2028 – 28.02.2029). AG koja počinje 10.01.2031. dobije naziv 2031/2032 i tako blokira pravu AG 2031/2032.
 
-**Očekivano:** AG počinje u avgustu, septembru ili oktobru i završava najkasnije 31.07. sljedeće godine. Godina je u razumnom rasponu.
+**Očekivano:** AG počinje u avgustu, septembru ili oktobru i završava sljedeće godine, najkasnije 31.07. Godina početka je od 2000. do pet godina poslije tekuće. Inače dijalog javlja grešku kod datuma.
 
-**Gdje:** `AkademskaGodinaService.validiraj` i `AkademskaGodina.nazivZa`.
+**Gdje:** `AkademskaGodinaService.validiraj` provjerava mjesec i godinu početka i kraj AG. `AkademskaGodina.nazivZa` datumu od januara do jula daje naziv prethodne AG.
 
 ## 9. Dvije AG s preklapajućim periodom nastanu istovremeno
 
-- [ ] Kad se dvije AG kreiraju u isto vrijeme, obje prođu provjeru preklapanja (test: 2042/2043 i 2043/2044 se preklapaju od februara do oktobra 2043).
+- [x] Kad se dvije AG kreiraju u isto vrijeme, obje prođu provjeru preklapanja (test: 2042/2043 i 2043/2044 se preklapaju od februara do oktobra 2043).
 
-**Očekivano:** druga AG dobije poruku da se period preklapa.
+**Očekivano:** druga AG dobije poruku da se period preklapa ili da AG s tim nazivom već postoji.
 
-**Gdje:** `AkademskaGodinaService.upisi` čita sve AG bez zaključavanja. Baza ne čuva preklapanje.
+**Gdje:** `AkademskaGodinaService.upisi` sada u transakciji zaključa sve AG (`AkademskaGodinaDao.zakljucajSve`) prije provjere, pa druga AG čeka prvu i vidi je. Test: `AkademskaGodinaParalelnoIT`.
 
 ## 10. Uplata unaprijed ostaje poslije ranijeg razduženja
 
