@@ -25,7 +25,9 @@ import ba.sczenica.esekretar.model.Soba;
 import ba.sczenica.esekretar.model.Student;
 import ba.sczenica.esekretar.util.TransactionManager;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -50,11 +52,14 @@ class ExcelUvozServiceTest {
     @Mock AkademskaGodinaService godine;
     @Mock TransactionManager tx;
 
+    static final LocalDate DANAS = LocalDate.of(2026, 12, 15);
+
     ExcelUvozService servis;
 
     @BeforeEach
     void setUp() {
-        servis = new ExcelUvozService(studenti, prijave, smjestaj, uplate, sobaDao, pregledDao, godine, tx);
+        servis = new ExcelUvozService(studenti, prijave, smjestaj, uplate, sobaDao, pregledDao, godine, tx,
+                Clock.fixed(DANAS.atStartOfDay(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault()));
         Kanton zdk = new Kanton();
         zdk.setId(1L);
         zdk.setSifra("ZDK");
@@ -125,7 +130,8 @@ class ExcelUvozServiceTest {
         redoslijed.verify(studenti).kreiraj(any());
         redoslijed.verify(prijave).kreiraj(any());
         redoslijed.verify(smjestaj).zaduzi(eq(20L), eq(5L), eq(LocalDate.of(2026, 10, 5)), isNull(), isNull());
-        redoslijed.verify(smjestaj).razduzi(eq(20L), eq(godina.getDatumDo()),
+        // AG još traje, pa je datum razduženja današnji, ne kraj AG (razduženje ne smije u budućnost)
+        redoslijed.verify(smjestaj).razduzi(eq(20L), eq(DANAS),
                 eq(RazlogRazduzenja.KRAJ_GODINE), any());
         redoslijed.verify(uplate).evidentiraj(eq(20L), eq(10), eq(new BigDecimal("165.00")),
                 eq(LocalDate.of(2026, 10, 1)));

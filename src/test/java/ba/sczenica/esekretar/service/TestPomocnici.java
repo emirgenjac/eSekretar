@@ -55,8 +55,18 @@ final class TestPomocnici {
             this.folder = folder;
         }
 
-        @Override public Path mysqldumpPutanja() { return mysqldump; }
-        @Override public Path backupFolder() { return folder; }
+        @Override public Path mysqldumpPutanja() {
+            if (mysqldump == null) {
+                throw new IllegalStateException("Putanja do mysqldump nije postavljena u Postavkama.");
+            }
+            return mysqldump;
+        }
+        @Override public Path backupFolder() {
+            if (folder == null) {
+                throw new IllegalStateException("Folder backupa nije postavljen u Postavkama.");
+            }
+            return folder;
+        }
         @Override public int intervalDana() { return interval; }
         @Override public int upozorenjeNakonDana() { return upozorenje; }
     }

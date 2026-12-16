@@ -29,3 +29,123 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 ## 4. Provjera PDF formata custom upita sa sekretaricom
 
 - [ ] Trenutni PDF dijeli širok upit na dijelove stranice (A4 položeno, „Dio i od n“, prva kolona se ponavlja). Pitati sekretaricu da li joj ovakav format odgovara prije nego što se smatra konačnim.
+
+## 5. Iznos "1.500" se snima kao 1,50 KM
+
+- [x] Unos cijene ili uplate "1.500" ili "2.000" (tačka kao razdvajanje hiljada) snima se kao 1,50 odnosno 2,00 KM, bez greške. Cijena aktivne AG se poslije ne može ispraviti. Prolaze i "1e3" i "+165".
+
+**Očekivano:** "1.500" je 1500,00 KM. Tačka iza koje slijede tačno tri cifre je razdvajanje hiljada (1.500, 1.165,50), a tačka s jednom ili dvije cifre je decimalna (165.5). Prihvataju se samo brojevi oblika 165, 165,00, 1.500, 1.165,50 i 165.5, uz opcionalno "KM" na kraju. Sve ostalo ("1e3", "+165", "1.5000") daje poruku da iznos nije ispravan broj.
+
+**Gdje:** `UnosFormat.parseIznos` sada provjerava oblik broja prije pretvaranja (testovi u `UnosFormatTest`). Koriste ga ekran cijene (N-01) i unos uplate (N-04).
+
+## 6. Uplata različita od cijene mjeseca
+
+- [x] Uplata može biti bilo koji iznos od 0,01 do 9.999,99 KM. Uplata od 1 KM daje mjesec PLAĆENO (ćelija nije crvena) i gasi obavijest o neplaćenom mjesecu, a dug ostaje. Preplata od 9.999,99 za X daje negativan dug, pa student nije na Dugovanjima iako su XI i XII crveni. Dashboard, obavijest i Dugovanja tada pokazuju različite brojeve.
+
+**Očekivano:** bez rata (SRS): uplata za mjesec mora biti tačno cijena AG prijave. Drugi iznos se odbija s porukom koja kaže cijenu.
+
+**Gdje:** `UplataService` (evidentiraj i izmijeni) sada odbija iznos različit od cijene AG prijave, s porukom "Uplata za XI mora biti tačno 165,00 KM ...". `ObracunUplata` mjesec označava PLAĆENO tek kad uplata pokrije cijenu, pa stara manja uplata ostaje crvena. Isto pravilo važi i za uvoz uplata iz Excela. Testovi u `UplataServiceTest`, `ObracunUplataTest` i `UplataDaoIT`.
+
+## 7. Nepostojeći datum se tiho ispravlja
+
+- [x] Ručno upisan "31.02.2027" postaje 28.02.2027, a "31.04.2027" postaje 30.04.2027, bez greške. "1.10.2026" (bez nule) se odbija kao prazan datum.
+
+**Očekivano:** nepostojeći datum daje poruku da datum nije ispravan. Dan i mjesec se mogu upisati i bez nule.
+
+**Gdje:** `UnosFormat.datumConverter` sada čita datum strogo (ResolverStyle.STRICT), dan i mjesec s nulom ili bez nje. Neispravan tekst ostaje u polju kad ono izgubi fokus (`UnosFormat.postaviDatum`), pa forma javlja da datum nije ispravan umjesto da ga tiho obriše. Forme akademske godine sada javljaju neispravan datum početka, završetka i odluke.
+
+## 8. Akademska godina nema razumne granice
+
+- [x] Mogu se napraviti AG 1900/1901 i 9998/9999, AG od jednog dana i AG koja obuhvata avgust i septembar (29.02.2028 – 28.02.2029). AG koja počinje 10.01.2031. dobije naziv 2031/2032 i tako blokira pravu AG 2031/2032.
+
+**Očekivano:** AG počinje u avgustu, septembru ili oktobru i završava sljedeće godine, najkasnije 31.07. Godina početka je od 2000. do pet godina poslije tekuće. Inače dijalog javlja grešku kod datuma.
+
+**Gdje:** `AkademskaGodinaService.validiraj` provjerava mjesec i godinu početka i kraj AG. `AkademskaGodina.nazivZa` datumu od januara do jula daje naziv prethodne AG.
+
+## 9. Dvije AG s preklapajućim periodom nastanu istovremeno
+
+- [x] Kad se dvije AG kreiraju u isto vrijeme, obje prođu provjeru preklapanja (test: 2042/2043 i 2043/2044 se preklapaju od februara do oktobra 2043).
+
+**Očekivano:** druga AG dobije poruku da se period preklapa ili da AG s tim nazivom već postoji.
+
+**Gdje:** `AkademskaGodinaService.upisi` sada u transakciji zaključa sve AG (`AkademskaGodinaDao.zakljucajSve`) prije provjere, pa druga AG čeka prvu i vidi je. Test: `AkademskaGodinaParalelnoIT`.
+
+## 10. Uplata unaprijed ostaje poslije ranijeg razduženja
+
+- [x] Student plati VI unaprijed, pa bude razdužen 31.10. Uplata za VI ostaje PLAĆENO, dug je -165,00 KM i nigdje se ne vidi da novac treba vratiti.
+
+**Očekivano:** razduženje upozori da postoje uplate za mjesece poslije razduženja. Matrica i Dugovanja pokazuju preplatu. Popravljeno: dijalog razduženja upozori na uplate za mjesece poslije izabranog datuma (prvi klik na Razduži samo prikaže upozorenje ako ga još nije bilo). Takav mjesec je "za povrat": u Matrici je ljubičast, a u Dugovanjima je student s oznakom "povrat VI" (i kad je uključeno "samo aktivni"). Isto se vidi na kartici studenta i u PDF kartici. Preplata nestaje kad se uplata obriše.
+
+**Gdje:** `RazduzenjeDijalogController`, `ObracunUplata` (stanje `ZA_POVRAT`), `KarticaUplata`, `UplataService.getZaPovrat`, `UplateController`.
+
+## 11. Uplata i razduženje istovremeno
+
+- [x] Kad se uplata za XII i razduženje sa 31.10. pokrenu u isto vrijeme, oba prođu. Ostaje uplata za mjesec u kojem student nije bio u domu.
+
+**Očekivano:** jedno od ta dva čeka drugo. Uplata za XII se odbija jer student nije bio u domu.
+
+**Gdje:** `UplataService.evidentiraj` i zaduženje, premještaj i razduženje u `SmjestajService` prvo zaključaju red prijave (`PrijavaService.zakljucajZaIzmjenu`, `SELECT ... FOR UPDATE OF p`), pa tek onda čitaju smještaj. Test: `UplataRazduzenjeParalelnoIT`.
+
+## 12. Paralelna zaduženja probijaju kapacitet sobe i pravilo M/Ž
+
+- [x] Kad se ista soba zaduži iz dva mjesta u isto vrijeme, oba zaduženja prođu. Soba bude prepunjena (4/2, 3/1) ili u njoj budu i muškarci i žene. Isto važi za premještaj.
+
+**Očekivano:** drugo zaduženje (ili premještaj) čeka prvo i odbija se ako soba više nema mjesta ili u njoj stanuje drugi spol. Transakcije rade na READ COMMITTED, pa provjera poslije zaključavanja sobe vidi ono što je druga transakcija upravo snimila.
+
+**Gdje:** `TransactionManager.inTransaction` postavlja READ COMMITTED (prije je MySQL REPEATABLE READ zadržavao stari snimak i poslije `sobaDao.zakljucajZaIzmjenu`). Test: `SmjestajParalelnoIT`.
+
+## 13. Dijalozi smještaja biraju po tipu sobe, a ne po spolu stanara
+
+- [x] Sobe → Zaduži studenta nudi samo studente čiji spol odgovara tipu sobe, pa se studentica ne može zadužiti u praznu "mušku" sobu. Premještaj nudi samo sobe istog tipa, i to i one u kojima stanuje drugi spol. Kartica studenta → Zaduži sobu nudi "muške" sobe u kojima stanuje žena (zaduženje onda padne), a ne nudi prazne sobe drugog tipa. Tekst "spol = tip sobe" je zastario.
+
+**Očekivano:** svi dijalozi prate pravilo iz ESK-26: prazna soba je za oba spola, a soba sa stanarima samo za njihov spol.
+
+**Gdje:** `SmjestajService.getKandidati(godina, soba)` ponovo pročita sobu i nudi oba spola za praznu sobu, a samo spol stanara za zauzetu. Premještaj i Zaduži sobu s kartice koriste `SobaService.getSlobodneSobe(Spol)`. `PopunjenostSobe.prima` ne prima nikoga u sobu u kojoj su oba spola. Tekstovi u dijalozima i u `student-forma.fxml` više ne pominju tip sobe.
+
+## 14. Matrica uplata odsiječe iznose, a banner pomjera ekran
+
+- [x] Pri podrazumijevanoj veličini prozora matrica odsiječe i obične iznose ("165,00" se vidi kao "16…", zbir kao "1.65…"). Banner (fotografije, lista čekanja) se sam pojavljuje i nestaje i svaki put pomjeri ekran za 32–48 px, pa klik pogodi pogrešno dugme. Dugmad "Premj…" i "Razd…" u detaljima sobe su odsječena.
+
+**Očekivano:** iznosi se vide cijeli, banner ne pomjera sadržaj ispod sebe, tekst na dugmadima se vidi.
+
+**Gdje:** `UplateController` + nova `CelijaPunogTeksta`: kolona matrice je uvijek široka koliko najduži iznos (i zbir), a kad sve ne stane, matrica dobije horizontalni scroll. `main.fxml` / `MainController.toast`: obavijest lebdi u donjem desnom uglu iznad ekrana i ne pomjera sadržaj. `SobaDetaljiController` / `soba-detalji.fxml`: dugmad Premjesti/Razduži se ne skupljaju i vide se sva 3 stanara; isto za dugmad na pregledu soba (`sobe-pregled.fxml`).
+
+## 15. Bez postavki backupa nema nikakve obavijesti
+
+- [x] Na svježoj instalaciji folder backupa i putanja do mysqldump nisu postavljeni. Automatski backup tada nikad ne radi, a u zvoncetu nema ni "backup nije uspio" ni "još nije napravljen nijedan backup". Greška ide samo u log, a vidi se tek kad se otvori ekran Backup.
+
+**Očekivano:** obavijest u zvoncetu da backup nije podešen ili da još nije napravljen.
+
+**Gdje:** `BackupPostavke.nepodeseno` kaže šta od foldera i mysqldump nedostaje. `BackupNotifikacijaPravilo.provjeri` tada objavljuje "Backup nije podešen: ..." u zvoncu, a `AutomatskiBackup.provjeri` preskače backup umjesto da padne. Obavijest se pojavi pri prvoj provjeri, minut nakon pokretanja (testovi u `BackupNotifikacijaPraviloTest` i `AutomatskiBackupTest`).
+
+## 16. Matrica uplata se raspadne poslije snimljene uplate
+
+- [x] Poslije svake snimljene uplate kolona R.BR. zauzme cijelu širinu matrice, a ime, soba i mjeseci se skupe na par piksela. Ostaje tako dok se ne ode na drugi ekran i vrati.
+
+**Očekivano:** matrica poslije uplate izgleda isto kao prije.
+
+**Gdje:** `UplateController.napraviKoloneMatrice` je kolone dodavao jednu po jednu dok je tabela prikazana, pa je `CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN` prvoj koloni dao cijelu širinu. Sada se sve kolone postavljaju odjednom (`getColumns().setAll`).
+
+## 17. Fajl s budućim datumom zaustavi automatski backup
+
+- [x] Ako se u folderu backupa nađe fajl s datumom iz budućnosti u imenu (npr. kopiran s računara s pogrešnim satom), automatski backup i upozorenje o starom backupu stanu do tog datuma. Ekran Backup pokazuje "sljedeći automatski" u toj budućnosti.
+
+**Očekivano:** fajl iz budućnosti se ne uzima kao posljednji backup (ili se uzima vrijeme fajla), pa automatski backup radi normalno.
+
+**Gdje:** `BackupService.posljednjiBackup` (vrijeme iz imena fajla), `AutomatskiBackup.potreban`, `BackupNotifikacijaPravilo`.
+
+## 18. Odsječen natpis u razduženju i pogrešno dugme nazad
+
+- [x] U dijalogu razduženja natpis "Datum razduženja" je odsječen ("Datum razduženj…"). "Otvori studenta" iz dijaloga za ministarstvo (Izvještaji) otvori karticu čije dugme nazad vodi na Studente, a ne nazad na Izvještaje.
+
+**Očekivano:** natpis se vidi cijeli; nazad s kartice vraća na Izvještaje.
+
+**Gdje:** `razduzenje-dijalog.fxml`, `IzvjestajiController` / `MainController.prikaziStudenta`.
+
+## 19. Razduženje prima datum u budućnosti
+
+- [x] Razduženje (i premještaj) prima datum poslije današnjeg. Student odmah postaje ISELJEN i mjesto u sobi se oslobodi, a obaveza mu teče do tog budućeg datuma. Razduženje se unosi samo na dan stvarnog iseljenja.
+
+**Očekivano:** datum razduženja i premještaja ne može biti poslije današnjeg. Poruka kaže današnji datum, a kalendar u oba dijaloga ne nudi buduće dane. Uvoz Excela razdužene iz AG koja još traje razduži s današnjim datumom umjesto kraja AG.
+
+**Gdje:** `SmjestajService.razduzi` i `premjesti` provjeravaju i da datum nije poslije današnjeg (testovi u `SmjestajServiceTest`). `RazduzenjeDijalogController`, `PremjestajDijalogController` (`UnosFormat.bezBuducihDana`), `ExcelUvozService`.

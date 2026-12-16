@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -30,6 +31,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -65,6 +67,7 @@ class UplataServiceTest {
         p.setId(PRIJAVA);
         p.setAkademskaGodinaId(AG_ID);
         when(prijavaService.getPrijava(PRIJAVA)).thenReturn(p);
+        when(prijavaService.zakljucajZaIzmjenu(PRIJAVA)).thenReturn(p);
         when(godinaDao.findById(AG_ID)).thenReturn(Optional.of(ag));
         when(godinaDao.findAktivna()).thenReturn(Optional.of(ag));
         when(cijenaService.getCijena(AG_ID)).thenReturn(CIJENA);
@@ -99,6 +102,17 @@ class UplataServiceTest {
         assertEquals("PR-2026-0412", u.getBrojPriznanice());
         assertEquals(null, u.getNapomena());
         assertEquals(5L, u.getKorisnikId());
+    }
+
+    /** BUGOVI.md 11: prijava se zaključa prije čitanja boravka, pa istovremeno razduženje čeka ili je već vidljivo. */
+    @Test
+    void evidentirajZakljucavaPrijavuPrijeProvjereBoravka() {
+        servis.evidentiraj(PRIJAVA, 11, new BigDecimal("165"), DANAS);
+
+        InOrder redoslijed = inOrder(prijavaService, uplataDao);
+        redoslijed.verify(prijavaService).zakljucajZaIzmjenu(PRIJAVA);
+        redoslijed.verify(uplataDao).findBoravciPrijave(PRIJAVA);
+        redoslijed.verify(uplataDao).insert(any());
     }
 
     /** TC-FR12-02 (servis): druga uplata za isti mjesec se odbija s porukom. */
@@ -164,6 +178,17 @@ class UplataServiceTest {
         verify(uplataDao, never()).insert(any());
     }
 
+    /** BUGOVI 6: bez rata, uplata za mjesec je tačno cijena AG; drugi iznos se odbija s porukom koja kaže cijenu. */
+    @ParameterizedTest
+    @ValueSource(strings = {"1", "164.99", "165.01", "330", "9999.99"})
+    void uplataRazlicitaOdCijeneSeOdbija(String iznos) {
+        ValidacijaException e = assertThrows(ValidacijaException.class,
+                () -> servis.evidentiraj(PRIJAVA, 11, new BigDecimal(iznos), DANAS));
+        assertEquals("Uplata za XI mora biti tačno 165,00 KM (cijena smještaja za ovu akademsku godinu). "
+                + "Djelimične uplate i preplate se ne unose.", e.getGreske().get("iznos"));
+        verify(uplataDao, never()).insert(any());
+    }
+
     @Test
     void izmjenaNeMijenjaMjesec() {
         Uplata postojeca = new Uplata(PRIJAVA, 11, CIJENA, DANAS);
@@ -175,10 +200,25 @@ class UplataServiceTest {
         assertThrows(ValidacijaException.class, () -> servis.izmijeni(izmjena));
 
         izmjena.setMjesec(11);
-        izmjena.setIznos(new BigDecimal("150"));
+        izmjena.setDatumUplate(DANAS.minusDays(3));
+        izmjena.setBrojPriznanice("PR-7");
         servis.izmijeni(izmjena);
         verify(uplataDao).update(izmjena);
-        assertEquals(new BigDecimal("150.00"), izmjena.getIznos());
+        assertEquals(CIJENA, izmjena.getIznos());
+    }
+
+    /** BUGOVI 6: ni izmjena ne može ostaviti iznos različit od cijene AG. */
+    @Test
+    void izmjenaIznosaRazlicitogOdCijeneSeOdbija() {
+        Uplata postojeca = new Uplata(PRIJAVA, 11, CIJENA, DANAS);
+        postojeca.setId(1L);
+        when(uplataDao.findById(1L)).thenReturn(Optional.of(postojeca));
+        Uplata izmjena = new Uplata(PRIJAVA, 11, new BigDecimal("150"), DANAS);
+        izmjena.setId(1L);
+
+        ValidacijaException e = assertThrows(ValidacijaException.class, () -> servis.izmijeni(izmjena));
+        assertTrue(e.getMessage().contains("mora biti tačno 165,00 KM"), e.getMessage());
+        verify(uplataDao, never()).update(any());
     }
 
     @Test
@@ -199,6 +239,37 @@ class UplataServiceTest {
     }
 
     /** TC-FR18-01 (servis): ko je bio u domu u X i nije platio X, ide u obavijest; kad plati, obavijest nestaje. */
+    /** Bug 10: razduženi s uplatom poslije razduženja je u listi za povrat, a ne u dužnicima. */
+    @Test
+    void preplataPoslijeRazduzenjaJeZaPovrat() {
+        when(uplataDao.findBoravci(AG_ID)).thenReturn(List.of(
+                boravak(1L, LocalDate.of(2026, 10, 1), null),
+                boravak(2L, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31))));
+        when(uplataDao.findByGodina(AG_ID)).thenReturn(List.of(
+                new Uplata(2L, 10, CIJENA, DANAS), new Uplata(2L, 6, CIJENA, DANAS)));
+
+        List<KarticaUplata> povrat = servis.getZaPovrat(AG_ID, DANAS);
+
+        assertEquals(1, povrat.size());
+        assertEquals(2L, povrat.get(0).prijavaId());
+        assertEquals(CIJENA, povrat.get(0).zaPovrat());
+        assertTrue(servis.getDugovanja(AG_ID).stream().noneMatch(k -> k.prijavaId() == 2L));
+    }
+
+    /** Bug 10: dijalog razduženja dobije uplate za mjesece poslije datuma. */
+    @Test
+    void uplatePoslijeRazduzenjaZaDijalog() {
+        when(uplataDao.findByPrijava(PRIJAVA)).thenReturn(List.of(
+                new Uplata(PRIJAVA, 10, CIJENA, DANAS), new Uplata(PRIJAVA, 6, CIJENA, DANAS)));
+
+        assertEquals(List.of(6), servis.getUplatePoslijeRazduzenja(PRIJAVA, LocalDate.of(2026, 10, 31)).stream()
+                .map(m -> m.broj()).toList());
+        assertTrue(servis.getUplatePoslijeRazduzenja(PRIJAVA, LocalDate.of(2027, 6, 30)).isEmpty());
+
+        when(uplataDao.findBoravciPrijave(PRIJAVA)).thenReturn(List.of());
+        assertTrue(servis.getUplatePoslijeRazduzenja(PRIJAVA, LocalDate.of(2026, 10, 31)).isEmpty());
+    }
+
     @Test
     void obavijestONeplacenomPrethodnomMjesecu() {
         when(uplataDao.findBoravci(AG_ID)).thenReturn(List.of(

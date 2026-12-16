@@ -7,6 +7,7 @@ import ba.sczenica.esekretar.model.AkademskaGodina;
 import ba.sczenica.esekretar.model.AkcijaAudita;
 import ba.sczenica.esekretar.model.KandidatZaSmjestaj;
 import ba.sczenica.esekretar.model.PodrucjeAudita;
+import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.Prijava;
 import ba.sczenica.esekretar.model.RazlogRazduzenja;
 import ba.sczenica.esekretar.model.Smjestaj;
@@ -16,9 +17,14 @@ import ba.sczenica.esekretar.model.StatusPrijave;
 import ba.sczenica.esekretar.model.TipSobe;
 import ba.sczenica.esekretar.util.TransactionManager;
 
+import java.text.Collator;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -32,17 +38,25 @@ import java.util.function.Supplier;
  *       lista čekanja ide preko "Primi" (M-03), koji prvo postavi PRIMLJEN pa zove {@link #zaduzi};</li>
  *   <li>soba mora biti aktivna i imati slobodno mjesto; prazna prima oba spola,
  *       zauzeta samo spol onih koji već stanuju;</li>
- *   <li>datum je u periodu AG prijave; razduženje i premještaj ne mogu biti prije zaduženja;</li>
+ *   <li>datum je u periodu AG prijave; razduženje i premještaj ne mogu biti prije zaduženja
+ *       ni poslije današnjeg dana (unose se na dan stvarnog iseljenja/premještaja);</li>
  *   <li>premještaj = jedna transakcija (stari smještaj razlog PREMJESTAJ + novi), status ostaje PRIMLJEN;</li>
  *   <li>razduženje (iseljenje, kraj AG, ostalo) zatvara smještaj i prijavu prebacuje u ISELJEN.</li>
  * </ul>
  * Soba se zaključava (SELECT ... FOR UPDATE) prije provjere kapaciteta, pa dva istovremena
- * zaduženja ne mogu prepuniti sobu.
+ * zaduženja ne mogu prepuniti sobu. Prije sobe se zaključava prijava, pa promjene smještaja i uplate
+ * iste prijave idu jedna za drugom.
  */
 public class SmjestajService {
 
     private static final int MAX_NAPOMENA = 500;
     private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("dd.MM.yyyy.");
+    private static final Collator BOSANSKI = Collator.getInstance(Locale.forLanguageTag("bs"));
+    /** Isti red kao u upitu: prezime, ime, pa prijava. */
+    private static final Comparator<KandidatZaSmjestaj> PO_IMENU =
+            Comparator.comparing(KandidatZaSmjestaj::prezime, BOSANSKI)
+                    .thenComparing(KandidatZaSmjestaj::ime, BOSANSKI)
+                    .thenComparing(KandidatZaSmjestaj::prijavaId);
 
     private final SmjestajDao smjestajDao;
     private final SobaDao sobaDao;
@@ -51,6 +65,7 @@ public class SmjestajService {
     private final TransactionManager tx;
     private final Supplier<Long> trenutniKorisnik;
     private final Audit audit;
+    private final Clock sat;
 
     public SmjestajService(SmjestajDao smjestajDao, SobaDao sobaDao, AkademskaGodinaDao godinaDao,
                            PrijavaService prijavaService, TransactionManager tx, Supplier<Long> trenutniKorisnik) {
@@ -60,6 +75,12 @@ public class SmjestajService {
     public SmjestajService(SmjestajDao smjestajDao, SobaDao sobaDao, AkademskaGodinaDao godinaDao,
                            PrijavaService prijavaService, TransactionManager tx, Supplier<Long> trenutniKorisnik,
                            Audit audit) {
+        this(smjestajDao, sobaDao, godinaDao, prijavaService, tx, trenutniKorisnik, audit, Clock.systemDefaultZone());
+    }
+
+    public SmjestajService(SmjestajDao smjestajDao, SobaDao sobaDao, AkademskaGodinaDao godinaDao,
+                           PrijavaService prijavaService, TransactionManager tx, Supplier<Long> trenutniKorisnik,
+                           Audit audit, Clock sat) {
         this.smjestajDao = Objects.requireNonNull(smjestajDao);
         this.sobaDao = Objects.requireNonNull(sobaDao);
         this.godinaDao = Objects.requireNonNull(godinaDao);
@@ -67,6 +88,7 @@ public class SmjestajService {
         this.tx = Objects.requireNonNull(tx);
         this.trenutniKorisnik = Objects.requireNonNull(trenutniKorisnik);
         this.audit = Objects.requireNonNull(audit);
+        this.sat = Objects.requireNonNull(sat);
     }
 
     /** Zaduženje po UML-u. */
@@ -88,7 +110,7 @@ public class SmjestajService {
         String nap = napomena(napomena);
         String kartica = prazanUNull(brojKartice);
         return tx.inTransaction(() -> {
-            Prijava p = prijavaService.getPrijava(prijavaId);
+            Prijava p = prijavaService.zakljucajZaIzmjenu(prijavaId);
             provjeriDaSeMozeZaduziti(p);
             smjestajDao.findAktivni(prijavaId).ifPresent(s -> {
                 throw new PoslovnoPraviloException("Student je već zadužen u sobi " + brojSobe(s.getSobaId())
@@ -127,13 +149,15 @@ public class SmjestajService {
         }
         String nap = napomena(napomena);
         tx.inTransaction(() -> {
+            // Prvo prijava, pa sobe: isti red kao kod zaduženja, pa nema zaglavljivanja.
+            Prijava p = prijavaService.zakljucajZaIzmjenu(prijavaId);
             Smjestaj stari = aktivni(prijavaId);
             if (stari.getSobaId().equals(novaSobaId)) {
                 throw new ValidacijaException("Student je već u toj sobi. Izaberite drugu sobu.");
             }
-            Prijava p = prijavaService.getPrijava(prijavaId);
             provjeriDatumUAg(datum, p, "premještaja");
             provjeriNijePrijeZaduzenja(datum, stari, "premještaja");
+            provjeriNijeUBuducnosti(datum, "premještaja");
 
             // Obje sobe zaključavamo uvijek istim redom (manji id prvi), da se dva premještaja ne zaglave.
             Long prva = Math.min(stari.getSobaId(), novaSobaId);
@@ -171,10 +195,12 @@ public class SmjestajService {
         }
         String nap = napomena(napomena);
         tx.inTransaction(() -> {
+            // Uplata iste prijave čeka na ovo razduženje (BUGOVI.md 11).
+            Prijava p = prijavaService.zakljucajZaIzmjenu(prijavaId);
             Smjestaj s = aktivni(prijavaId);
-            Prijava p = prijavaService.getPrijava(prijavaId);
             provjeriNijePrijeZaduzenja(datum, s, "razduženja");
             provjeriDatumUAg(datum, p, "razduženja");
+            provjeriNijeUBuducnosti(datum, "razduženja");
             smjestajDao.razduzi(s.getId(), datum, razlog);
             audit.zabiljezi(AkcijaAudita.RAZDUZENJE, PodrucjeAudita.SMJESTAJ, s.getId(),
                     audit.studentPrijave(prijavaId) + ": soba " + brojSobe(s.getSobaId()) + ", "
@@ -210,6 +236,31 @@ public class SmjestajService {
     /** Stari ulaz preko tipa sobe. Zaduženje ga više ne koristi. */
     public List<KandidatZaSmjestaj> getKandidati(Long godinaId, TipSobe tip) {
         return getKandidati(godinaId, spolZa(Objects.requireNonNull(tip, "tip")));
+    }
+
+    /**
+     * Ko se može zadužiti u sobu u AG (izbor u dijalogu zaduženja). Prazna soba prima oba spola,
+     * soba sa stanarima samo njihov spol. Soba se čita ponovo, ne iz starog prikaza.
+     */
+    public List<KandidatZaSmjestaj> getKandidati(Long godinaId, Long sobaId) {
+        Objects.requireNonNull(godinaId, "godinaId");
+        Objects.requireNonNull(sobaId, "sobaId");
+        PopunjenostSobe soba = sobaDao.findPopunjenost(sobaId)
+                .orElseThrow(() -> new PoslovnoPraviloException("Soba više ne postoji u bazi."));
+        List<KandidatZaSmjestaj> kandidati = new ArrayList<>();
+        for (Spol spol : Spol.values()) {
+            if (soba.prima(spol)) {
+                kandidati.addAll(smjestajDao.findKandidati(godinaId, spol));
+            }
+        }
+        kandidati.sort(PO_IMENU);
+        return kandidati;
+    }
+
+    /** Spol studenta čija je prijava (npr. za izbor sobe kod premještaja). */
+    public Spol getSpolStudenta(Long prijavaId) {
+        return smjestajDao.findSpolStudenta(Objects.requireNonNull(prijavaId, "prijavaId"))
+                .orElseThrow(() -> new PoslovnoPraviloException("Prijava više ne postoji u bazi."));
     }
 
     public static Spol spolZa(TipSobe tip) {
@@ -261,6 +312,15 @@ public class SmjestajService {
         if (datum.isBefore(ag.getDatumOd()) || datum.isAfter(ag.getDatumDo())) {
             throw new ValidacijaException("Datum " + sta + " mora biti u periodu AG " + ag.getNaziv() + ": "
                     + DATUM.format(ag.getDatumOd()) + " – " + DATUM.format(ag.getDatumDo()) + ".");
+        }
+    }
+
+    /** Razduženje i premještaj se unose na dan kad su se desili, nikad unaprijed (bug 19). */
+    private void provjeriNijeUBuducnosti(LocalDate datum, String sta) {
+        LocalDate danas = LocalDate.now(sat);
+        if (datum.isAfter(danas)) {
+            throw new ValidacijaException("Datum " + sta + " ne može biti poslije današnjeg dana ("
+                    + DATUM.format(danas) + ").");
         }
     }
 

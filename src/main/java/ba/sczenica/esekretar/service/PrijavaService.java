@@ -197,6 +197,16 @@ public class PrijavaService {
                 .orElseThrow(() -> new PoslovnoPraviloException("Prijava više ne postoji u bazi."));
     }
 
+    /**
+     * Prijava zaključana do kraja tekuće transakcije (poziva se samo unutar {@code tx.inTransaction}).
+     * Uplata i razduženje iste prijave tako čekaju jedno drugo, a ono drugo vidi već potvrđenu promjenu
+     * (BUGOVI.md 11).
+     */
+    public Prijava zakljucajZaIzmjenu(Long prijavaId) {
+        return prijavaDao.zakljucajZaIzmjenu(prijavaId)
+                .orElseThrow(() -> new PoslovnoPraviloException("Prijava više ne postoji u bazi."));
+    }
+
     public Optional<Prijava> getPrijava(Long studentId, Long godinaId) {
         return prijavaDao.findByStudentAndGodina(studentId, godinaId);
     }

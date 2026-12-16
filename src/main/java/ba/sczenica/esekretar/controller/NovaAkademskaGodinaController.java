@@ -28,9 +28,9 @@ public class NovaAkademskaGodinaController {
 
     @FXML
     private void initialize() {
-        dpOd.setConverter(UnosFormat.datumConverter());
-        dpDo.setConverter(UnosFormat.datumConverter());
-        dpDatumOdluke.setConverter(UnosFormat.datumConverter());
+        UnosFormat.postaviDatum(dpOd);
+        UnosFormat.postaviDatum(dpDo);
+        UnosFormat.postaviDatum(dpDatumOdluke);
         dpOd.valueProperty().addListener((obs, stari, novi) -> {
             lblNaziv.setText(novi == null ? "" : AkademskaGodina.nazivZa(novi));
             if (novi != null && stari != null && dpDo.getValue() != null) {
@@ -48,7 +48,9 @@ public class NovaAkademskaGodinaController {
     }
 
     public AkademskaGodina getGodina() {
-        return new AkademskaGodina(null, UnosFormat.datumIz(dpOd), UnosFormat.datumIz(dpDo));
+        return new AkademskaGodina(null,
+                UnosFormat.datumIliGreska(dpOd, "Datum početka nije ispravan (npr. 01.10.2027.)."),
+                UnosFormat.datumIliGreska(dpDo, "Datum završetka nije ispravan (npr. 31.07.2028.)."));
     }
 
     /** @throws ba.sczenica.esekretar.service.ValidacijaException ako tekst nije broj */
@@ -61,7 +63,7 @@ public class NovaAkademskaGodinaController {
     }
 
     public LocalDate getDatumOdluke() {
-        return UnosFormat.datumIz(dpDatumOdluke);
+        return UnosFormat.datumIliGreska(dpDatumOdluke, "Datum odluke nije ispravan (npr. 15.09.2026.).");
     }
 
     public void prikaziGresku(String poruka) {

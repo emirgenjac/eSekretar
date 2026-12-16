@@ -29,6 +29,12 @@
     -fx-font-weight: bold;
 }
 
+.celija-povrat {
+    -fx-background-color: #ede9fe;
+    -fx-text-fill: #5b21b6;
+    -fx-font-weight: bold;
+}
+
 .red-ukupno .table-cell {
     -fx-font-weight: bold;
 }
@@ -66,6 +72,7 @@
 
 .bedz-dug1 { -fx-background-color: #fef9c3; -fx-border-color: #facc15; -fx-text-fill: #854d0e; }
 .bedz-dug2 { -fx-background-color: #fee2e2; -fx-border-color: #fca5a5; -fx-text-fill: #991b1b; }
+.bedz-povrat { -fx-background-color: #ede9fe; -fx-border-color: #c4b5fd; -fx-text-fill: #5b21b6; }
 
 .kartica-naslov {
     -fx-font-size: 11px;

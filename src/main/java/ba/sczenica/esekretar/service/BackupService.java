@@ -169,8 +169,16 @@ public class BackupService {
         return lista;
     }
 
+    /**
+     * Najnoviji backup koji nije iz budućnosti. Fajl s kasnijim datumom u imenu (npr. kopiran
+     * s računara s pogrešnim satom) ostaje u listi, ali se ne računa kao posljednji backup,
+     * inače bi automatski backup i upozorenje stali do tog datuma.
+     */
     public Optional<BackupFajl> posljednjiBackup() throws BackupException {
-        return listaBackupa().stream().findFirst();
+        LocalDateTime sada = LocalDateTime.now(sat);
+        return listaBackupa().stream()
+                .filter(b -> !b.kreiran().isAfter(sada))
+                .findFirst();
     }
 
     /** Kada je na redu sljedeći automatski backup (za prikaz na ekranu). */

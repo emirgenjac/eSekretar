@@ -21,11 +21,11 @@
     <HBox spacing="8" alignment="CENTER_LEFT">
         <ComboBox fx:id="spratFilter"/>
         <ComboBox fx:id="tipFilter"/>
-        <CheckBox fx:id="samoSlobodne" text="samo sa slobodnim mjestima"/>
+        <CheckBox fx:id="samoSlobodne" text="samo sa slobodnim mjestima" minWidth="-Infinity"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button fx:id="izveziPdf" text="Izvezi PDF" onAction="#izveziPdf"/>
-        <Button fx:id="izveziExcel" text="Izvezi Excel (.xlsx)" onAction="#izveziExcel"/>
-        <Button text="Nova soba" styleClass="dugme-glavno" onAction="#novaSoba"/>
+        <Button fx:id="izveziPdf" text="Izvezi PDF" onAction="#izveziPdf" minWidth="-Infinity"/>
+        <Button fx:id="izveziExcel" text="Izvezi Excel (.xlsx)" onAction="#izveziExcel" minWidth="-Infinity"/>
+        <Button text="Nova soba" styleClass="dugme-glavno" onAction="#novaSoba" minWidth="-Infinity"/>
     </HBox>
 
     <HBox spacing="24" alignment="CENTER_LEFT" styleClass="sazetak">

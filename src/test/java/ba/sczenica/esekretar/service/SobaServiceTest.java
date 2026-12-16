@@ -282,6 +282,23 @@ class SobaServiceTest {
             assertEquals(List.of("20", "24"), r.stream().map(p -> p.soba().getBroj()).toList());
         }
 
+        /** Bug 13: prazna ženska soba se nudi i muškarcu, soba u kojoj su oba spola nikome. */
+        @Test
+        void slobodneSobePoSpoluStanaraANePoTipu() {
+            Soba praznaZenska = soba(6L, "30", 2, TipSobe.ZENSKA, StatusSobe.AKTIVNA);
+            Soba stanaricaUMuskoj = soba(7L, "31", 3, TipSobe.MUSKA, StatusSobe.AKTIVNA);
+            Soba mjesovita = soba(8L, "32", 3, TipSobe.MUSKA, StatusSobe.AKTIVNA);
+            when(sobaDao.findPopunjenost()).thenReturn(List.of(
+                    new PopunjenostSobe(praznaZenska, 0, null),
+                    new PopunjenostSobe(stanaricaUMuskoj, 1, Spol.Z),
+                    new PopunjenostSobe(mjesovita, 2, null)));
+
+            assertEquals(List.of("30"), servis.getSlobodneSobe(Spol.M).stream()
+                    .map(p -> p.soba().getBroj()).toList());
+            assertEquals(List.of("30", "31"), servis.getSlobodneSobe(Spol.Z).stream()
+                    .map(p -> p.soba().getBroj()).toList());
+        }
+
         @Test
         void slobodneSobeZaZaduzenje() {
             when(sobaDao.findPopunjenost()).thenReturn(sobe);

@@ -245,6 +245,7 @@ public class KarticaStudentaPdf {
             // Isti tekst kao kolona "Uplaćeno" na tabu Uplate.
             String uplaceno = switch (m.stanje()) {
                 case PLACENO -> Formatiranje.iznos(m.uplaceno());
+                case ZA_POVRAT -> Formatiranje.iznos(m.uplaceno()) + " (za povrat)";
                 case NEPLACENO -> "0,00 (neplaćeno)";
                 case NIJE_DOSPJELO -> "nije dospjelo";
                 default -> m.uplata() == null ? "" : Formatiranje.iznos(m.uplaceno());
@@ -257,7 +258,10 @@ public class KarticaStudentaPdf {
         doc.add(t);
         String dug = "Dug na " + Formatiranje.datum(u.stanjeNa()) + ": " + Formatiranje.iznos(u.dug().max(BigDecimal.ZERO))
                 + " KM" + (u.neplaceniMjeseci().isEmpty() ? "" : " (neplaćeno: " + Mjeseci.lista(u.neplaceniMjeseci()) + ")");
-        if (u.dug().signum() < 0) {
+        if (u.imaZaPovrat()) {
+            dug += ", za povrat " + Formatiranje.iznos(u.zaPovrat()) + " KM (" + Mjeseci.lista(u.mjeseciZaPovrat())
+                    + ", uplata poslije razduženja)";
+        } else if (u.dug().signum() < 0) {
             dug += ", uplaćeno unaprijed " + Formatiranje.iznos(u.dug().negate()) + " KM";
         }
         doc.add(new Paragraph(dug).setFont(bold).setMargin(0).setMarginTop(3));

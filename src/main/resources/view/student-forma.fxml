@@ -249,7 +249,7 @@
                     <placeholder><Label text="Student nije bio zadužen u ovoj akademskoj godini."/></placeholder>
                 </TableView>
                 <Label wrapText="true" styleClass="stu-prigusen"
-                       text="Ista pravila kao na ekranu Sobe: prazna soba prima oba spola, zauzeta samo spol stanara, kapacitet i datum u periodu AG. Razduženje prebacuje prijavu u „iseljen“."/>
+                       text="FR-09: ista pravila kao na ekranu Sobe (prazna soba je za oba spola, soba sa stanarima samo za njihov spol, kapacitet, datum u periodu AG). Razduženje prebacuje prijavu u „iseljen“."/>
             </VBox>
         </Tab>
         <Tab fx:id="tabUplate" text="Uplate">

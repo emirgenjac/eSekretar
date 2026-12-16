@@ -37,6 +37,31 @@ public record KarticaUplata(
         return mjeseci.stream().filter(m -> m.stanje() == StanjeMjeseca.NEPLACENO).map(MjesecUplate::broj).toList();
     }
 
+    /** Mjeseci s uplatom u kojima student nije bio u domu (razdužen prije njih), npr. [6]. */
+    public List<Integer> mjeseciZaPovrat() {
+        return mjeseci.stream().filter(m -> m.stanje() == StanjeMjeseca.ZA_POVRAT).map(MjesecUplate::broj).toList();
+    }
+
+    /** Preplata koju treba vratiti: zbir uplata za mjesece poslije razduženja. */
+    public BigDecimal zaPovrat() {
+        return mjeseci.stream().filter(m -> m.stanje() == StanjeMjeseca.ZA_POVRAT).map(MjesecUplate::uplaceno)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public boolean imaZaPovrat() {
+        return zaPovrat().signum() > 0;
+    }
+
+    /**
+     * Uplate za mjesece koji počinju poslije datuma razduženja: kad se student razduži tog dana, te uplate
+     * postaju preplata (bug 10).
+     */
+    public List<MjesecUplate> uplatePoslije(LocalDate datumRazduzenja) {
+        return mjeseci.stream()
+                .filter(m -> m.uplata() != null && m.mjesec().atDay(1).isAfter(datumRazduzenja))
+                .toList();
+    }
+
     public MjesecUplate mjesec(int broj) {
         return mjeseci.stream().filter(m -> m.broj() == broj).findFirst().orElse(null);
     }

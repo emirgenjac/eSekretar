@@ -22,10 +22,13 @@ import java.util.stream.Collectors;
  * <ul>
  *   <li>mjesec ulazi u obavezu ako je student bio u domu bar jedan dan tog mjeseca, unutar perioda AG;
  *       premještaj u toku mjeseca ne duplira mjesec;</li>
- *   <li>obaveza po mjesecu = cijena AG (bez rata i bez dijela mjeseca);</li>
+ *   <li>obaveza po mjesecu = cijena AG (bez rata i bez dijela mjeseca); mjesec je plaćen tek kad uplata
+ *       za njega pokrije cijenu (manja uplata, npr. stari podatak, ostaje neplaćena);</li>
  *   <li>u dug ulaze mjeseci koji su počeli najkasnije na dan {@code stanjeNa} (uključujući tekući);</li>
  *   <li>dug = obaveza − sve uplate prijave; "dospjeli" dug računa samo završene mjesece.</li>
  * </ul>
+ * Uplata za mjesec u kojem student nije bio u domu (razdužen prije tog mjeseca) ostaje u uplaćenom, a mjesec je
+ * {@code ZA_POVRAT}: preplata koju treba vratiti (bug 10).
  * Za razliku od pogleda, dan obračuna se zadaje, pa se dug može vidjeti "na dan" (D06-07) i testirati.
  */
 public final class ObracunUplata {
@@ -86,7 +89,7 @@ public final class ObracunUplata {
             boolean poceo = !m.atDay(1).isAfter(stanjeNa);
             Uplata uplata = poMjesecu.get(m.getMonthValue());
             StanjeMjeseca stanje;
-            if (uplata != null) {
+            if (uplata != null && uplata.getIznos().compareTo(cijena) >= 0) {
                 stanje = StanjeMjeseca.PLACENO;
             } else if (boravio) {
                 stanje = poceo ? StanjeMjeseca.NEPLACENO : StanjeMjeseca.NIJE_DOSPJELO;
@@ -94,6 +97,9 @@ public final class ObracunUplata {
                 stanje = StanjeMjeseca.PRIJE_ZADUZENJA;
             } else {
                 stanje = StanjeMjeseca.POSLIJE_RAZDUZENJA;
+            }
+            if (uplata != null && !boravio) {
+                stanje = StanjeMjeseca.ZA_POVRAT;
             }
             BigDecimal obavezaMjeseca = boravio ? cijena : BigDecimal.ZERO;
             if (boravio && poceo) {

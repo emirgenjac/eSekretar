@@ -8,6 +8,8 @@ public enum StanjeMjeseca {
     POSLIJE_RAZDUZENJA,
     /** Postoji uplata. */
     PLACENO,
+    /** Postoji uplata, a student je razdužen prije ovog mjeseca: preplata koju treba vratiti. */
+    ZA_POVRAT,
     /** Mjesec je počeo, student je bio u domu, a uplate nema (crveno). */
     NEPLACENO,
     /** Mjesec još nije počeo (prazno, "nije dospjelo"). */

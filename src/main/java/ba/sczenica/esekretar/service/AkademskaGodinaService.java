@@ -24,6 +24,13 @@ import java.util.stream.Collectors;
 /** Akademske godine (FR-04, UC-05): kreiranje, aktivna AG, mjeseci obračuna. */
 public class AkademskaGodinaService {
 
+    /** AG počinje u avgustu, septembru ili oktobru (8-10). */
+    static final int PRVI_MJESEC_POCETKA = 8;
+    static final int ZADNJI_MJESEC_POCETKA = 10;
+    /** Razuman raspon godine početka: od 2000. do pet godina unaprijed. */
+    static final int NAJRANIJA_GODINA = 2000;
+    static final int NAJVISE_GODINA_UNAPRIJED = 5;
+
     private final AkademskaGodinaDao godinaDao;
     private final CijenaSmjestajaDao cijenaDao;
     private final CijenaService cijenaService;
@@ -99,7 +106,7 @@ public class AkademskaGodinaService {
         if (!greske.isEmpty()) {
             throw new ValidacijaException(greske);
         }
-        return upisi(g);
+        return tx.inTransaction(() -> upisi(g));
     }
 
     /** Kreira AG i odmah joj postavlja cijenu, u jednoj transakciji. */
@@ -183,25 +190,43 @@ public class AkademskaGodinaService {
 
     private Map<String, String> validiraj(AkademskaGodina g) {
         Map<String, String> greske = new LinkedHashMap<>();
-        if (g.getDatumOd() == null) {
+        LocalDate od = g.getDatumOd();
+        LocalDate kraj = g.getDatumDo();
+        if (od == null) {
             greske.put("datumOd", "Unesite datum početka.");
+        } else if (od.getMonthValue() < PRVI_MJESEC_POCETKA || od.getMonthValue() > ZADNJI_MJESEC_POCETKA) {
+            greske.put("datumOd", "Akademska godina počinje u avgustu, septembru ili oktobru.");
+        } else {
+            int najkasnije = LocalDate.now(clock).getYear() + NAJVISE_GODINA_UNAPRIJED;
+            if (od.getYear() < NAJRANIJA_GODINA || od.getYear() > najkasnije) {
+                greske.put("datumOd", "Godina početka mora biti između " + NAJRANIJA_GODINA
+                        + " i " + najkasnije + ".");
+            }
         }
-        if (g.getDatumDo() == null) {
+        if (kraj == null) {
             greske.put("datumDo", "Unesite datum kraja.");
-        }
-        if (g.getDatumOd() != null && g.getDatumDo() != null) {
-            if (!g.getDatumDo().isAfter(g.getDatumOd())) {
+        } else if (od != null) {
+            LocalDate najkasnijiKraj = LocalDate.of(od.getYear() + 1, 7, 31);
+            if (!kraj.isAfter(od)) {
                 greske.put("datumDo", "Kraj akademske godine mora biti poslije početka.");
-            } else if (g.getDatumDo().isAfter(g.getDatumOd().plusYears(1))) {
-                greske.put("datumDo", "Akademska godina ne može trajati duže od godinu dana.");
+            } else if (!greske.containsKey("datumOd")
+                    && (kraj.getYear() != najkasnijiKraj.getYear() || kraj.isAfter(najkasnijiKraj))) {
+                greske.put("datumDo", "Akademska godina završava " + najkasnijiKraj.getYear()
+                        + ". godine, najkasnije " + Izmjene.prikaz(najkasnijiKraj));
             }
         }
         return greske;
     }
 
+    /**
+     * Pozivati u transakciji. Prije provjere naziva i preklapanja zaključava sve AG, pa druga AG
+     * kreirana u isto vrijeme čeka i onda vidi ovu (BUGOVI.md 9). Tabela nikad nije prazna jer
+     * aktivna AG postoji od seeda i ne može se obrisati.
+     */
     private Long upisi(AkademskaGodina g) {
         g.setNaziv(AkademskaGodina.nazivZa(g.getDatumOd()));
         g.setAktivna(false);
+        godinaDao.zakljucajSve();
         if (godinaDao.findByNaziv(g.getNaziv()).isPresent()) {
             throw new PoslovnoPraviloException("Akademska godina " + g.getNaziv() + " već postoji.");
         }

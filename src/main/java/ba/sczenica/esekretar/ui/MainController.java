@@ -194,7 +194,12 @@ public class MainController {
     @FXML
     private void onIzvjestaji() {
         IzvjestajiController c = prikazi("/view/izvjestaji.fxml", navIzvjestaji);
-        c.setNaOtvoriStudenta(this::prikaziStudenta);
+        c.setNaOtvoriStudenta(id -> {
+            // Kartica otvorena iz izvještaja vraća se na izvještaje, ne na studente.
+            StudentFormaController k = prikazi("/view/student-forma.fxml", navIzvjestaji);
+            k.setOnNazad("Izvještaji", this::onIzvjestaji);
+            k.otvori(id);
+        });
     }
 
     @FXML
@@ -375,14 +380,12 @@ public class MainController {
     private void toast(String tekst) {
         lblToast.setText(tekst);
         lblToast.setVisible(true);
-        lblToast.setManaged(true);
         if (toastSakrivanje != null) {
             toastSakrivanje.stop();
         }
         toastSakrivanje = new PauseTransition(Duration.seconds(4));
         toastSakrivanje.setOnFinished(e -> {
             lblToast.setVisible(false);
-            lblToast.setManaged(false);
         });
         toastSakrivanje.play();
     }

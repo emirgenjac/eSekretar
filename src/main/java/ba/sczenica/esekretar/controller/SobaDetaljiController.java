@@ -21,6 +21,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -241,12 +242,26 @@ public class SobaDetaljiController {
                 razduzi.getStyleClass().add("dugme-opasno");
                 premjesti.setOnAction(e -> premjesti(getTableView().getItems().get(getIndex())));
                 razduzi.setOnAction(e -> razduzi(getTableView().getItems().get(getIndex())));
+                // dugmad se ne skupljaju u "Premj…" / "Razd…"
+                premjesti.setMinWidth(Region.USE_PREF_SIZE);
+                razduzi.setMinWidth(Region.USE_PREF_SIZE);
+                box.setMinWidth(Region.USE_PREF_SIZE);
             }
 
             @Override
             protected void updateItem(Void v, boolean prazno) {
                 super.updateItem(v, prazno);
                 setGraphic(prazno ? null : box);
+            }
+
+            @Override
+            protected void layoutChildren() {
+                super.layoutChildren();
+                // kolona je uvijek dovoljno široka za oba dugmeta (font i skaliranje ekrana)
+                double potrebno = Math.ceil(box.prefWidth(-1) + snappedLeftInset() + snappedRightInset());
+                if (getTableColumn() != null && potrebno > getTableColumn().getMinWidth()) {
+                    getTableColumn().setMinWidth(potrebno);
+                }
             }
         };
     }
