@@ -152,8 +152,8 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 20. Dugmad u potvrdama su na engleskom
 
-- [ ] Potvrde i obavijesti (npr. prvi korak vraćanja backupa, potvrde preko `AlertUtil`) imaju dugmad "Cancel" i "OK", a neki dijalozi "Cancel" ili "Close".
+- [x] Potvrde i obavijesti (npr. prvi korak vraćanja backupa, potvrde preko `AlertUtil`) imaju dugmad "Cancel" i "OK", a neki dijalozi "Cancel" ili "Close".
 
 **Očekivano:** sva dugmad su na bosanskom ("U redu", "Odustani", "Zatvori").
 
-**Gdje:** `ui/AlertUtil`, `BackupController` (prva potvrda vraćanja, obavijesti), dijalozi u `AkademskeGodineController`, `KorisniciController`, `UplateController`.
+**Gdje:** `AlertUtil` ima dugmad `U_REDU`, `ODUSTANI`, `ZATVORI` i metodu `alert(...)` koja ih stavlja umjesto JavaFX zadanih. Koriste ih `AlertUtil.confirm/info/warn/error`, `BackupController` (prva potvrda vraćanja, obavijest o završenom vraćanju, greška) i dijalozi u `AkademskeGodineController`, `KorisniciController`, `UplateController`.
