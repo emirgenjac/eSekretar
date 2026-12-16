@@ -276,6 +276,8 @@ public class UnosUplateDijalogController {
                 uplaceno.getStyleClass().add("sazetak-sitno");
             } else if (mu.stanje() == StanjeMjeseca.NEPLACENO) {
                 uplaceno.getStyleClass().add("celija-dug");
+            } else if (mu.stanje() == StanjeMjeseca.ZA_POVRAT) {
+                uplaceno.getStyleClass().add("celija-povrat");
             }
             if (mu.mjesec().equals(mjesecPolje.getValue())) {
                 for (Label l : List.of(mj, obaveza, uplaceno)) {

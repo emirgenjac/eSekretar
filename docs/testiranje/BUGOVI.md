@@ -40,11 +40,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 6. Uplata različita od cijene mjeseca
 
-- [ ] Uplata može biti bilo koji iznos od 0,01 do 9.999,99 KM. Uplata od 1 KM daje mjesec PLAĆENO (ćelija nije crvena) i gasi obavijest o neplaćenom mjesecu, a dug ostaje. Preplata od 9.999,99 za X daje negativan dug, pa student nije na Dugovanjima iako su XI i XII crveni. Dashboard, obavijest i Dugovanja tada pokazuju različite brojeve.
+- [x] Uplata može biti bilo koji iznos od 0,01 do 9.999,99 KM. Uplata od 1 KM daje mjesec PLAĆENO (ćelija nije crvena) i gasi obavijest o neplaćenom mjesecu, a dug ostaje. Preplata od 9.999,99 za X daje negativan dug, pa student nije na Dugovanjima iako su XI i XII crveni. Dashboard, obavijest i Dugovanja tada pokazuju različite brojeve.
 
 **Očekivano:** bez rata (SRS): uplata za mjesec mora biti tačno cijena AG prijave. Drugi iznos se odbija s porukom koja kaže cijenu.
 
-**Gdje:** `UplataService.validiraj` (evidentiraj i izmijeni) ne poredi iznos s cijenom AG. `ObracunUplata` mjesec s bilo kojom uplatom označava PLAĆENO.
+**Gdje:** `UplataService` (evidentiraj i izmijeni) sada odbija iznos različit od cijene AG prijave, s porukom "Uplata za XI mora biti tačno 165,00 KM ...". `ObracunUplata` mjesec označava PLAĆENO tek kad uplata pokrije cijenu, pa stara manja uplata ostaje crvena. Isto pravilo važi i za uvoz uplata iz Excela. Testovi u `UplataServiceTest`, `ObracunUplataTest` i `UplataDaoIT`.
 
 ## 7. Nepostojeći datum se tiho ispravlja
 
@@ -72,19 +72,19 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 10. Uplata unaprijed ostaje poslije ranijeg razduženja
 
-- [ ] Student plati VI unaprijed, pa bude razdužen 31.10. Uplata za VI ostaje PLAĆENO, dug je -165,00 KM i nigdje se ne vidi da novac treba vratiti.
+- [x] Student plati VI unaprijed, pa bude razdužen 31.10. Uplata za VI ostaje PLAĆENO, dug je -165,00 KM i nigdje se ne vidi da novac treba vratiti.
 
-**Očekivano:** razduženje upozori da postoje uplate za mjesece poslije razduženja. Matrica i Dugovanja pokazuju preplatu.
+**Očekivano:** razduženje upozori da postoje uplate za mjesece poslije razduženja. Matrica i Dugovanja pokazuju preplatu. Popravljeno: dijalog razduženja upozori na uplate za mjesece poslije izabranog datuma (prvi klik na Razduži samo prikaže upozorenje ako ga još nije bilo). Takav mjesec je "za povrat": u Matrici je ljubičast, a u Dugovanjima je student s oznakom "povrat VI" (i kad je uključeno "samo aktivni"). Isto se vidi na kartici studenta i u PDF kartici. Preplata nestaje kad se uplata obriše.
 
-**Gdje:** `RazduzenjeDijalogController` (upozorenje o dugu), `ObracunUplata`.
+**Gdje:** `RazduzenjeDijalogController`, `ObracunUplata` (stanje `ZA_POVRAT`), `KarticaUplata`, `UplataService.getZaPovrat`, `UplateController`.
 
 ## 11. Uplata i razduženje istovremeno
 
-- [ ] Kad se uplata za XII i razduženje sa 31.10. pokrenu u isto vrijeme, oba prođu. Ostaje uplata za mjesec u kojem student nije bio u domu.
+- [x] Kad se uplata za XII i razduženje sa 31.10. pokrenu u isto vrijeme, oba prođu. Ostaje uplata za mjesec u kojem student nije bio u domu.
 
 **Očekivano:** jedno od ta dva čeka drugo. Uplata za XII se odbija jer student nije bio u domu.
 
-**Gdje:** `UplataService.evidentiraj` ne zaključava prijavu ni smještaj.
+**Gdje:** `UplataService.evidentiraj` i zaduženje, premještaj i razduženje u `SmjestajService` prvo zaključaju red prijave (`PrijavaService.zakljucajZaIzmjenu`, `SELECT ... FOR UPDATE OF p`), pa tek onda čitaju smještaj. Test: `UplataRazduzenjeParalelnoIT`.
 
 ## 12. Paralelna zaduženja probijaju kapacitet sobe i pravilo M/Ž
 

@@ -61,6 +61,11 @@ public class JdbcPrijavaDao extends JdbcBaseDao<Prijava> implements PrijavaDao {
     }
 
     @Override
+    public Optional<Prijava> zakljucajZaIzmjenu(Long prijavaId) {
+        return queryOne(SELECT + "WHERE p.id = ? FOR UPDATE OF p", prijavaId);
+    }
+
+    @Override
     public List<Prijava> findAll() {
         return query(SELECT + "ORDER BY ag.datum_od DESC, p.id");
     }

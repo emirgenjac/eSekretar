@@ -16,6 +16,12 @@ public interface PrijavaDao extends CrudDao<Prijava, Long> {
 
     List<Prijava> findByGodinaAndStatus(Long godinaId, StatusPrijave status);
 
+    /**
+     * SELECT ... FOR UPDATE samo nad redom prijave (AG se ne zaključava); poziva se samo unutar transakcije.
+     * Uplate i promjene smještaja jedne prijave tako idu jedna za drugom.
+     */
+    Optional<Prijava> zakljucajZaIzmjenu(Long prijavaId);
+
     void updateStatus(Long prijavaId, StatusPrijave status);
 
     /** Oznaka "primljen sa liste čekanja" (FR-10); status se mijenja posebno, preko updateStatus. */

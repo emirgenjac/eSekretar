@@ -23,6 +23,7 @@ import ba.sczenica.esekretar.service.PrijavaService;
 import ba.sczenica.esekretar.service.SmjestajService;
 import ba.sczenica.esekretar.service.StudentService;
 import ba.sczenica.esekretar.service.UplataService;
+import ba.sczenica.esekretar.service.ValidacijaException;
 import ba.sczenica.esekretar.util.TransactionManager;
 import com.zaxxer.hikari.HikariDataSource;
 import java.math.BigDecimal;
@@ -201,8 +202,12 @@ class UplataDaoIT {
                     .compareTo(CIJENA) >= 0);
 
             u.setIznos(new BigDecimal("150.00"));
+            assertThrows(ValidacijaException.class, () -> uplataService.izmijeni(u));
+            u.setIznos(CIJENA);
+            u.setBrojPriznanice("PR-2026-0413");
             uplataService.izmijeni(u);
-            assertEquals(new BigDecimal("180.00"), uplataService.getKartica(p, DAN_18_11).dug());
+            assertEquals("PR-2026-0413", uplataDao.findById(id).orElseThrow().getBrojPriznanice());
+            assertEquals(new BigDecimal("165.00"), uplataService.getKartica(p, DAN_18_11).dug());
             uplataService.obrisi(id);
             assertEquals(List.of(), uplataDao.findByPrijava(p));
         });

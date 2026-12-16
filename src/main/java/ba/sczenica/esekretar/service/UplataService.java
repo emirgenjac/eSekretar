@@ -36,7 +36,8 @@ import java.util.stream.Collectors;
  * NOT pravilo "neplaćen prethodni mjesec" (FR-18).
  *
  * <p>Pravila: jedna uplata po mjesecu (bez rata), samo mjeseci X..VII, samo mjesec u kojem je student bio
- * (ili će biti) u domu; iznos se predlaže iz cijene AG, ali se može promijeniti. Obračun: {@link ObracunUplata}.
+ * (ili će biti) u domu; iznos uplate mora biti tačno cijena AG prijave (bez djelimičnih uplata i preplata).
+ * Obračun: {@link ObracunUplata}.
  */
 public class UplataService {
 
@@ -124,6 +125,23 @@ public class UplataService {
                 .toList();
     }
 
+    /** Razduženi s uplatama za mjesece poslije razduženja (preplata za povrat), po prezimenu i imenu. */
+    public List<KarticaUplata> getZaPovrat(Long godinaId, LocalDate stanjeNa) {
+        return getMatrica(godinaId, stanjeNa).stream()
+                .filter(KarticaUplata::imaZaPovrat)
+                .sorted(Comparator.comparing(KarticaUplata::punoIme))
+                .toList();
+    }
+
+    /**
+     * Uplate koje bi postale preplata kad bi se student razdužio na {@code datumRazduzenja}: uplate za mjesece
+     * koji počinju poslije tog dana. Prazno ako prijava nema smještaj.
+     */
+    public List<MjesecUplate> getUplatePoslijeRazduzenja(Long prijavaId, LocalDate datumRazduzenja) {
+        Objects.requireNonNull(datumRazduzenja, "datumRazduzenja");
+        return getKarticaAkoImaSmjestaj(prijavaId).map(k -> k.uplatePoslije(datumRazduzenja)).orElse(List.of());
+    }
+
     /** Kartice na vrhu ekrana dugovanja; "naplaćeno" = uplate s datumom u mjesecu dana {@code stanjeNa}. */
     public SazetakDugovanja getSazetak(Long godinaId, List<KarticaUplata> duznici, LocalDate stanjeNa) {
         YearMonth mjesec = YearMonth.from(stanjeNa);
@@ -178,12 +196,15 @@ public class UplataService {
         u.setNapomena(prazanUNull(napomena));
         validiraj(u);
         Long id = tx.inTransaction(() -> {
+            // Razduženje iste prijave čeka (ili mi čekamo njega), pa boravak ispod je uvijek potvrđeno stanje.
+            prijavaService.zakljucajZaIzmjenu(prijavaId);
             KarticaUplata kartica = getKartica(prijavaId, danas());
             MjesecUplate m = kartica.mjesec(mjesec);
             if (m == null || !m.imaObavezu()) {
                 throw new PoslovnoPraviloException("Student nije bio u domu u mjesecu " + Mjeseci.rimski(mjesec)
                         + boravakOpis(kartica) + ", pa se za taj mjesec ne unosi uplata.");
             }
+            provjeriCijenu(u, kartica.cijena());
             uplataDao.findByPrijavaAndMjesec(prijavaId, mjesec).ifPresent(postojeca -> {
                 throw new PoslovnoPraviloException("Za " + Mjeseci.rimski(mjesec) + " već postoji uplata ("
                         + postojeca.getIznos().toPlainString().replace('.', ',') + " KM, "
@@ -214,6 +235,7 @@ public class UplataService {
                     || !postojeca.getPrijavaId().equals(izmjena.getPrijavaId())) {
                 throw new ValidacijaException("Student i mjesec uplate se ne mijenjaju. Obrišite uplatu i unesite novu.");
             }
+            provjeriCijenu(izmjena, getPredlozeniIznos(postojeca.getPrijavaId()));
             izmjena.setKorisnikId(trenutniKorisnik.get());
             uplataDao.update(izmjena);
             audit.zabiljezi(AkcijaAudita.IZMJENA, PodrucjeAudita.UPLATA, izmjena.getId(), new Izmjene()
@@ -334,6 +356,15 @@ public class UplataService {
         }
         if (iznos != null) {
             u.setIznos(iznos.setScale(2));
+        }
+    }
+
+    /** Bez rata (SRS): uplata za mjesec je tačno cijena AG prijave, ni manje ni više. */
+    private static void provjeriCijenu(Uplata u, BigDecimal cijena) {
+        if (u.getIznos().compareTo(cijena) != 0) {
+            throw new ValidacijaException(Map.of("iznos", "Uplata za " + Mjeseci.rimski(u.getMjesec())
+                    + " mora biti tačno " + Izmjene.prikaz(cijena) + " KM (cijena smještaja za ovu akademsku "
+                    + "godinu). Djelimične uplate i preplate se ne unose."));
         }
     }
 
