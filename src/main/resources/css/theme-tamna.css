@@ -35,9 +35,15 @@
 
 .toast {
     -fx-background-color: #0f172a;
+    -fx-background-radius: 6;
     -fx-text-fill: #f8fafc;
-    -fx-padding: 8 16 8 16;
+    -fx-padding: 10 14 10 14;
     -fx-font-size: 13px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 12, 0, 0, 3);
+}
+
+.tamna .toast {
+    -fx-background-color: #334155;
 }
 
 /*

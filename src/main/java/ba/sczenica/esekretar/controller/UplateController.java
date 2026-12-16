@@ -115,6 +115,7 @@ public class UplateController {
             }
         });
         samoDuznici.selectedProperty().addListener((o, a, b) -> prikaziMatricu());
+        CelijaPunogTeksta.pripremi(matrica);
         UnosFormat.postaviDatum(stanjeNaPolje);
         stanjeNaPolje.setValue(uplataService.danas());
         stanjeNaPolje.valueProperty().addListener((o, a, b) -> osvjeziDugovanja());
@@ -187,7 +188,8 @@ public class UplateController {
         dug.setPrefWidth(88);
         dug.setSortable(false);
         dug.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().dug()));
-        dug.setCellFactory(k -> new TableCell<>() {
+        CelijaPunogTeksta.tekstZaSirinu(dug, r -> r.dug() == null ? null : UnosFormat.iznos(r.dug()));
+        dug.setCellFactory(k -> new CelijaPunogTeksta<>() {
             @Override
             protected void updateItem(BigDecimal d, boolean prazno) {
                 super.updateItem(d, prazno);
@@ -229,8 +231,9 @@ public class UplateController {
         k.setPrefWidth(62);
         k.setSortable(false);
         k.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
+        CelijaPunogTeksta.tekstZaSirinu(k, r -> tekstZaSirinu(r, mjesec));
         k.setCellFactory(kol -> {
-            TableCell<RedMatrice, RedMatrice> celija = new TableCell<>() {
+            TableCell<RedMatrice, RedMatrice> celija = new CelijaPunogTeksta<>() {
                 @Override
                 protected void updateItem(RedMatrice r, boolean prazno) {
                     super.updateItem(r, prazno);
@@ -278,6 +281,13 @@ public class UplateController {
             return celija;
         });
         return k;
+    }
+
+    /** Najduži tekst koji ćelija mjeseca može prikazati u tom redu (zbir, uplata ili "0,00"). */
+    private static String tekstZaSirinu(RedMatrice r, int mjesec) {
+        BigDecimal iznos = r.ukupno() ? r.zbir().get(mjesec)
+                : r.kartica().mjesec(mjesec) == null ? null : r.kartica().mjesec(mjesec).uplaceno();
+        return iznos == null ? null : UnosFormat.iznos(iznos);
     }
 
     private void prikaziMatricu() {
@@ -531,6 +541,14 @@ public class UplateController {
         k.setPrefWidth(sirina);
         k.setSortable(false);
         k.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(vrijednost.apply(c.getValue())));
+        CelijaPunogTeksta.tekstZaSirinu(k, vrijednost);
+        k.setCellFactory(kol -> new CelijaPunogTeksta<>() {
+            @Override
+            protected void updateItem(String tekst, boolean prazno) {
+                super.updateItem(tekst, prazno);
+                setText(prazno ? null : tekst);
+            }
+        });
         return k;
     }
 }

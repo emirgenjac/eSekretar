@@ -104,11 +104,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 14. Matrica uplata odsiječe iznose, a banner pomjera ekran
 
-- [ ] Pri podrazumijevanoj veličini prozora matrica odsiječe i obične iznose ("165,00" se vidi kao "16…", zbir kao "1.65…"). Banner (fotografije, lista čekanja) se sam pojavljuje i nestaje i svaki put pomjeri ekran za 32–48 px, pa klik pogodi pogrešno dugme. Dugmad "Premj…" i "Razd…" u detaljima sobe su odsječena.
+- [x] Pri podrazumijevanoj veličini prozora matrica odsiječe i obične iznose ("165,00" se vidi kao "16…", zbir kao "1.65…"). Banner (fotografije, lista čekanja) se sam pojavljuje i nestaje i svaki put pomjeri ekran za 32–48 px, pa klik pogodi pogrešno dugme. Dugmad "Premj…" i "Razd…" u detaljima sobe su odsječena.
 
 **Očekivano:** iznosi se vide cijeli, banner ne pomjera sadržaj ispod sebe, tekst na dugmadima se vidi.
 
-**Gdje:** `uplate.fxml` / `UplateController` (širine kolona), `main.fxml` (banner), `soba-detalji.fxml`.
+**Gdje:** `UplateController` + nova `CelijaPunogTeksta`: kolona matrice je uvijek široka koliko najduži iznos (i zbir), a kad sve ne stane, matrica dobije horizontalni scroll. `main.fxml` / `MainController.toast`: obavijest lebdi u donjem desnom uglu iznad ekrana i ne pomjera sadržaj. `SobaDetaljiController` / `soba-detalji.fxml`: dugmad Premjesti/Razduži se ne skupljaju i vide se sva 3 stanara; isto za dugmad na pregledu soba (`sobe-pregled.fxml`).
 
 ## 15. Bez postavki backupa nema nikakve obavijesti
 
