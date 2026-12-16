@@ -2,8 +2,8 @@ package ba.sczenica.esekretar.controller;
 
 import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.Soba;
+import ba.sczenica.esekretar.model.Spol;
 import ba.sczenica.esekretar.model.StanarSobe;
-import ba.sczenica.esekretar.model.TipSobe;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import ba.sczenica.esekretar.service.SmjestajService;
 import ba.sczenica.esekretar.service.SobaService;
@@ -28,7 +28,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Dijalog "Premještaj" (FR-09): nova soba istog tipa sa slobodnim mjestom i datum. Servis u jednoj transakciji
+ * Dijalog "Premještaj" (FR-09): nova soba sa slobodnim mjestom i datum. Prazna prima oba spola,
+ * zauzeta samo spol stanara. Servis u jednoj transakciji
  * razduži staru sobu (PREMJESTAJ) i zaduži novu.
  */
 public class PremjestajDijalogController {
@@ -62,7 +63,9 @@ public class PremjestajDijalogController {
             throw new UncheckedIOException(e);
         }
         PremjestajDijalogController c = loader.getController();
-        List<PopunjenostSobe> sobe = sobaService.getSlobodneSobe(trenutna.getTip()).stream()
+        Spol spol = sobaService.getPopunjenost(trenutna.getId()).map(PopunjenostSobe::spolStanara).orElse(null);
+        List<PopunjenostSobe> sobe = (spol == null ? sobaService.getPopunjenost().stream()
+                .filter(PopunjenostSobe::imaSlobodnih) : sobaService.getSlobodneSobe(spol).stream())
                 .filter(p -> !p.soba().getId().equals(trenutna.getId()))
                 .toList();
         c.postavi(stanar, trenutna, sobe);
@@ -110,10 +113,9 @@ public class PremjestajDijalogController {
         this.stanar = stanar;
         dialogPane.setHeaderText("Premještaj — " + stanar.getPunoIme() + ", iz sobe " + trenutna.getBroj());
         sobaPolje.getItems().setAll(sobe);
-        boolean muska = trenutna.getTip() == TipSobe.MUSKA;
         sobeNapomena.setText(sobe.isEmpty()
-                ? "Nema drugih " + (muska ? "muških" : "ženskih") + " soba sa slobodnim mjestom."
-                : "Samo aktivne " + (muska ? "muške" : "ženske") + " sobe sa slobodnim mjestom.");
+                ? "Nema druge sobe sa slobodnim mjestom u koju ovaj spol može."
+                : "Prazna soba prima oba spola. U zauzetu ide samo isti spol kao stanari.");
         datumNapomena.setText("Ne može biti prije zaduženja (" + UnosFormat.datum(stanar.datumZaduzenja()) + ").");
         LocalDate danas = LocalDate.now();
         datumPolje.setValue(danas.isBefore(stanar.datumZaduzenja()) ? stanar.datumZaduzenja() : danas);

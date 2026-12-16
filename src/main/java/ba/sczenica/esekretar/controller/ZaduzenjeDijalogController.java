@@ -33,7 +33,7 @@ import java.util.Locale;
 
 /**
  * Dijalog "Zaduženje — soba N" (mockup D06-03, FR-09). Nudi samo prijave aktivne AG koje se mogu zadužiti
- * (PRIJAVLJEN/PRIMLJEN bez aktivnog smještaja, spol = tip sobe). Greške servisa ostaju u dijalogu.
+ * (PRIJAVLJEN/PRIMLJEN bez aktivnog smještaja). Prazna soba prima oba spola, zauzeta samo spol stanara.
  */
 public class ZaduzenjeDijalogController {
 
@@ -132,15 +132,21 @@ public class ZaduzenjeDijalogController {
         this.soba = p.soba();
         this.godina = godina;
         this.cijena = cijena;
-        dialogPane.setHeaderText("Zaduženje — soba " + soba.getBroj() + " (" + soba.getTip().getNaziv() + ", "
+        String ko = p.spolStanara() == null ? "prazna, prima oba spola"
+                : "stanari " + p.spolStanara().getOznaka();
+        dialogPane.setHeaderText("Zaduženje — soba " + soba.getBroj() + " (" + ko + ", "
                 + p.zauzeto() + "/" + soba.getKapacitet() + ")");
 
-        svi = smjestajService.getKandidati(godina.getId(), soba.getTip());
+        svi = smjestajService.getKandidati(godina.getId(), p.spolStanara());
         studentPolje.getItems().setAll(svi);
+        String spolTekst = p.spolStanara() == null ? "oba spola" : p.spolStanara().getOznaka();
         kandidatiNapomena.setText(svi.isEmpty()
                 ? "Nema studenata za zaduženje: u AG " + godina.getNaziv() + " nema prijavljenih ni primljenih ("
-                        + SmjestajService.spolZa(soba.getTip()).getOznaka() + ") bez sobe."
-                : "Prijavljeni i primljeni bez sobe u AG " + godina.getNaziv() + "; spol = tip sobe. "
+                        + spolTekst + ") bez sobe."
+                : "Prijavljeni i primljeni bez sobe u AG " + godina.getNaziv() + ". "
+                        + (p.spolStanara() == null
+                        ? "Soba je prazna i prima oba spola. "
+                        : "U sobi su već stanari spola " + p.spolStanara().getOznaka() + ", drugi spol ne može. ")
                         + "Lista čekanja ide preko „Primi“.");
 
         periodLabel.setText("U periodu AG: " + UnosFormat.datum(godina.getDatumOd()) + " – "

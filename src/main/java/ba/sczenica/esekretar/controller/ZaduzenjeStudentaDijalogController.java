@@ -102,7 +102,7 @@ public class ZaduzenjeStudentaDijalogController {
                 "Zaduži sobu", spol, brojKartice,
                 status == StatusPrijave.PRIJAVLJEN ? "Status: prijavljen → primljen." : "Status ostaje primljen.",
                 "Zadužiti se može kad se mjesto oslobodi ili preko premještaja.",
-                godina, cijena, sobaService.getSlobodneSobe(SmjestajService.tipZa(spol)),
+                godina, cijena, sobaService.getSlobodneSobe(spol),
                 (soba, datum, kartica, napomena) -> smjestajService.zaduzi(prijavaId, soba, datum, kartica,
                         napomena)));
     }
@@ -151,10 +151,9 @@ public class ZaduzenjeStudentaDijalogController {
         ((Button) dialogPane.lookupButton(snimiTip)).setText(p.dugme());
 
         sobaPolje.getItems().setAll(p.sobe());
-        String vrsta = p.spol() == Spol.M ? "muške" : "ženske";
         sobeNapomena.setText(p.sobe().isEmpty()
-                ? "Nema " + vrsta + " sobe sa slobodnim mjestom. " + p.bezSoba()
-                : "Samo " + vrsta + " sobe sa slobodnim mjestom (spol = tip sobe).");
+                ? "Nema sobe sa slobodnim mjestom za ovaj spol. " + p.bezSoba()
+                : "Prazna soba prima oba spola. U zauzetu ide samo isti spol kao stanari.");
         if (p.sobe().size() == 1) {
             sobaPolje.setValue(p.sobe().getFirst());
         }

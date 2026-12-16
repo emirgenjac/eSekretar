@@ -25,7 +25,8 @@ public class JdbcSmjestajDao extends JdbcBaseDao<Smjestaj> implements SmjestajDa
             "SELECT p.id AS prijava_id, st.ime, st.prezime, st.ime_roditelja, st.spol, p.status, "
             + "p.fakultet, p.godina_studija_ciklus, p.broj_kartice "
             + "FROM prijava p JOIN student st ON st.id = p.student_id "
-            + "WHERE p.akademska_godina_id = ? AND st.spol = ? AND p.status IN ('PRIJAVLJEN', 'PRIMLJEN') "
+            + "WHERE p.akademska_godina_id = ? AND (? IS NULL OR st.spol = ?) "
+            + "AND p.status IN ('PRIJAVLJEN', 'PRIMLJEN') "
             + "AND NOT EXISTS (SELECT 1 FROM smjestaj sm WHERE sm.prijava_id = p.id AND sm.datum_razduzenja IS NULL) "
             + "ORDER BY st.prezime, st.ime, p.id";
 
@@ -150,6 +151,7 @@ public class JdbcSmjestajDao extends JdbcBaseDao<Smjestaj> implements SmjestajDa
 
     @Override
     public List<KandidatZaSmjestaj> findKandidati(Long godinaId, Spol spol) {
-        return queryMap(KANDIDATI, JdbcSmjestajDao::mapKandidat, godinaId, spol.name());
+        String oznaka = spol == null ? null : spol.name();
+        return queryMap(KANDIDATI, JdbcSmjestajDao::mapKandidat, godinaId, oznaka, oznaka);
     }
 }

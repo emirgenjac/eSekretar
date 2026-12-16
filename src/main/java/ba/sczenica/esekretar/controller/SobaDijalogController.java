@@ -2,7 +2,6 @@ package ba.sczenica.esekretar.controller;
 
 import ba.sczenica.esekretar.model.Soba;
 import ba.sczenica.esekretar.model.StatusSobe;
-import ba.sczenica.esekretar.model.TipSobe;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import ba.sczenica.esekretar.service.SobaService;
 import ba.sczenica.esekretar.service.ValidacijaException;
@@ -108,9 +107,6 @@ public class SobaDijalogController {
         } catch (ValidacijaException e) {
             prikaziGresku(e.getMessage());
             return false;
-        }
-        if (s.getTip() == null) {
-            s.setTip(TipSobe.MUSKA);
         }
         s.setStatus(statusPolje.getValue());
         s.setNapomena(napomenaPolje.getText());
