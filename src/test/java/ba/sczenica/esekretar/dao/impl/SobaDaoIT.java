@@ -200,9 +200,9 @@ class SobaDaoIT {
         uTransakciji(() -> {
             soba("910", 2, TipSobe.MUSKA);
             soba("92", 2, TipSobe.MUSKA);
-            soba("9", 2, TipSobe.MUSKA);
+            soba("88", 2, TipSobe.MUSKA);
 
-            assertEquals(List.of("9", "92", "910"),
+            assertEquals(List.of("88", "92", "910"),
                     sobaDao.findBySprat(SPRAT).stream().map(Soba::getBroj).toList());
             assertTrue(sobaDao.findBySprat(SPRAT).stream().allMatch(s -> s.getSprat() == SPRAT));
         });

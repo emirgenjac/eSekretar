@@ -60,7 +60,7 @@ public class SobaService {
             provjeriJedinstvenBroj(nova.getBroj(), null);
             Long id = sobaDao.insert(nova);
             audit.zabiljezi(AkcijaAudita.DODAVANJE, PodrucjeAudita.SOBA, id, "Dodana soba " + nova.getBroj()
-                    + " (" + nova.getTip() + ", " + nova.getKapacitet() + " mjesta, sprat " + nova.getSprat() + ")");
+                    + " (" + nova.getKapacitet() + " mjesta, sprat " + nova.getSprat() + ")");
             return id;
         });
     }
@@ -80,9 +80,6 @@ public class SobaService {
                     throw new PoslovnoPraviloException("Soba " + stara.getBroj() + " ima " + stanara
                             + " stanara. Kapacitet ne može biti manji od " + stanara + ".");
                 }
-                if (izmjena.getTip() != stara.getTip()) {
-                    throw new PoslovnoPraviloException("Tip sobe se ne može mijenjati dok u sobi ima stanara.");
-                }
                 if (!izmjena.getStatus().uUpotrebi()) {
                     throw new PoslovnoPraviloException("Soba " + stara.getBroj() + " ima stanare. Prije stavljanja "
                             + "van upotrebe treba ih razdužiti ili premjestiti.");
@@ -93,7 +90,6 @@ public class SobaService {
                     .polje("broj", stara.getBroj(), izmjena.getBroj())
                     .polje("sprat", stara.getSprat(), izmjena.getSprat())
                     .polje("kapacitet", stara.getKapacitet(), izmjena.getKapacitet())
-                    .polje("tip", stara.getTip(), izmjena.getTip())
                     .polje("status", stara.getStatus(), izmjena.getStatus())
                     .tekst("napomena", stara.getNapomena(), izmjena.getNapomena())
                     .opis("Izmijenjena soba " + izmjena.getBroj()));
@@ -136,7 +132,7 @@ public class SobaService {
         return sobaDao.findPopunjenost(sobaId);
     }
 
-    /** Aktivne sobe datog tipa sa bar jednim slobodnim mjestom. Tip je stara kolona, zaduženje je ne koristi. */
+    /** Aktivne sobe čija stara kolona tip odgovara. Zaduženje je ne koristi; spol vežu stanari. */
     public List<PopunjenostSobe> getSlobodneSobe(TipSobe tip) {
         return getPopunjenost(new SobaFilter(null, Objects.requireNonNull(tip), true));
     }
@@ -208,9 +204,6 @@ public class SobaService {
         }
         if (s.getSprat() < MIN_SPRAT || s.getSprat() > MAX_SPRAT) {
             throw new ValidacijaException("Sprat mora biti od " + MIN_SPRAT + " do " + MAX_SPRAT + ".");
-        }
-        if (s.getTip() == null) {
-            throw new ValidacijaException("Tip sobe (muška/ženska) je obavezan.");
         }
         if (s.getNapomena() != null && s.getNapomena().length() > MAX_NAPOMENA) {
             throw new ValidacijaException("Napomena može imati najviše " + MAX_NAPOMENA + " znakova.");

@@ -112,9 +112,15 @@ class SobaServiceTest {
         }
 
         @Test
-        void bezTipaOdbijeno() {
-            assertThrows(ValidacijaException.class,
-                    () -> servis.kreiraj(soba(null, "40", 2, null, StatusSobe.AKTIVNA)));
+        void sobaBezTipaSeUpisuje() {
+            when(sobaDao.findByBroj("40")).thenReturn(Optional.empty());
+            when(sobaDao.insert(any())).thenReturn(40L);
+
+            servis.kreiraj(soba(null, "40", 2, null, StatusSobe.AKTIVNA));
+
+            ArgumentCaptor<Soba> c = ArgumentCaptor.forClass(Soba.class);
+            verify(sobaDao).insert(c.capture());
+            assertNull(c.getValue().getTip());
         }
 
         @Test
@@ -163,11 +169,12 @@ class SobaServiceTest {
         }
 
         @Test
-        void promjenaTipaSaStanarimaOdbijena() {
+        void promjenaTipaNeUticeNaStanare() {
             stanara(1);
             Soba s = stara.kopija();
             s.setTip(TipSobe.ZENSKA);
-            assertThrows(PoslovnoPraviloException.class, () -> servis.izmijeni(s));
+            servis.izmijeni(s);
+            verify(sobaDao).update(any());
         }
 
         @Test

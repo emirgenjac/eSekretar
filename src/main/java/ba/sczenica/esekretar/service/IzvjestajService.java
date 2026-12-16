@@ -432,8 +432,8 @@ public class IzvjestajService {
         b.istaknutRed("Sobe (stanje danas)", null, null);
         b.red("   mjesta u sobama u upotrebi", sobe.mjesta(), null);
         b.red("   zauzeto", sobe.zauzeto(), sobe.popunjenostProcenat() + " %");
-        b.red("   slobodno u muškim sobama", sobe.slobodnoMuska(), null);
-        b.red("   slobodno u ženskim sobama", sobe.slobodnoZenska(), null);
+        b.red("   slobodno za muškarce", sobe.slobodnoMuska(), null);
+        b.red("   slobodno za žene", sobe.slobodnoZenska(), null);
 
         try {
             List<KarticaUplata> kartice = uplataService.getMatrica(ag.getId(), danas());

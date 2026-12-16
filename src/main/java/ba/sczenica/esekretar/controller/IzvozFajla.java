@@ -31,7 +31,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Zajednički izvoz izvještaja (i PDF kartice) s bilo kojeg ekrana (D-07 §9): FileChooser s predloženim nazivom u
  * posljednjem folderu izvoza, ekstenzija se doda sama, snimanje u pozadini (NFR-04) uz neaktivna dugmad,
- * pa obavijest "Izvještaj je snimljen" s dugmetom "Otvori folder".
+ * pa obavijest "Izvještaj je snimljen" s dugmetom "Otvori fajl".
  */
 public final class IzvozFajla {
 
@@ -127,7 +127,7 @@ public final class IzvozFajla {
     /** Toast u donjem desnom uglu prozora, nestaje sam poslije 6 sekundi. */
     private static void obavijest(Window vlasnik, String poruka, Path fajl) {
         Label tekst = new Label(poruka + ": " + fajl.getFileName());
-        Button otvori = new Button("Otvori folder");
+        Button otvori = new Button("Otvori fajl");
         HBox box = new HBox(12, tekst, otvori);
         box.setAlignment(Pos.CENTER_LEFT);
         box.setStyle("-fx-background-color: #0f172a; -fx-background-radius: 6; -fx-padding: 10 14 10 14;");
@@ -137,7 +137,7 @@ public final class IzvozFajla {
         popup.setAutoHide(true);
         otvori.setOnAction(e -> {
             popup.hide();
-            otvoriFolder(fajl.getParent());
+            otvoriFajl(fajl);
         });
         if (vlasnik == null) {
             return;
@@ -152,17 +152,17 @@ public final class IzvozFajla {
         p.play();
     }
 
-    private static void otvoriFolder(Path folder) {
+    private static void otvoriFajl(Path fajl) {
         Thread nit = new Thread(() -> {
             try {
-                if (!Desktop.isDesktopSupported() || !Files.isDirectory(folder)) {
-                    throw new UnsupportedOperationException("Otvaranje foldera nije podržano.");
+                if (!Desktop.isDesktopSupported() || !Files.isRegularFile(fajl)) {
+                    throw new UnsupportedOperationException("Otvaranje fajla nije podržano.");
                 }
-                Desktop.getDesktop().open(folder.toFile());
+                Desktop.getDesktop().open(fajl.toFile());
             } catch (Exception ex) {
-                Platform.runLater(() -> AlertUtil.info("Izvoz", "Fajl je u folderu: " + folder));
+                Platform.runLater(() -> AlertUtil.info("Izvoz", "Fajl je snimljen: " + fajl));
             }
-        }, "otvori-folder");
+        }, "otvori-fajl");
         nit.setDaemon(true);
         nit.start();
     }

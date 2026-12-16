@@ -30,6 +30,6 @@ public interface SmjestajDao extends CrudDao<Smjestaj, Long> {
     /** Različiti spolovi studenata koji trenutno stanuju u sobi. Prazno ako je soba prazna. */
     List<Spol> findSpoloviStanara(Long sobaId);
 
-    /** PRIJAVLJEN/PRIMLJEN prijave AG bez aktivnog smještaja, datog spola, po prezimenu i imenu. */
+    /** PRIJAVLJEN/PRIMLJEN prijave AG bez aktivnog smještaja. spol null = oba spola. */
     List<KandidatZaSmjestaj> findKandidati(Long godinaId, Spol spol);
 }

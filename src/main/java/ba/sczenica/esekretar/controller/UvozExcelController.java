@@ -4,6 +4,7 @@ import ba.sczenica.esekretar.config.AppContext;
 import ba.sczenica.esekretar.excel.ExcelKolone;
 import ba.sczenica.esekretar.excel.ExcelRed;
 import ba.sczenica.esekretar.model.AkademskaGodina;
+import ba.sczenica.esekretar.model.Student;
 import ba.sczenica.esekretar.report.FormatIzvoza;
 import ba.sczenica.esekretar.service.ExcelUvozService;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
@@ -21,10 +22,14 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
 import javafx.stage.FileChooser;
 
 /** Uvoz Excela i izvoz „Pregled kao Excel“ (FR-21, mockup 04). */
@@ -128,6 +133,9 @@ public class UvozExcelController {
             redovi = uvoz.ucitaj(fajl, godina);
             tabela.setItems(FXCollections.observableArrayList(redovi));
             osvjeziSazetak();
+            if (redovi.stream().anyMatch(r -> !r.ispravan())) {
+                prikaziGreske();
+            }
         } catch (ValidacijaException | PoslovnoPraviloException e) {
             AlertUtil.warn("Uvoz Excel", e.getMessage());
         }
@@ -136,18 +144,25 @@ public class UvozExcelController {
     @FXML
     private void onUvezi() {
         AkademskaGodina godina = cbGodina.getValue();
-        long ispravnih = redovi.stream().filter(ExcelRed::ispravan).count();
-        if (godina == null || ispravnih == 0) {
-            AlertUtil.warn("Uvoz Excel", "Nema ispravnih redova za uvoz.");
+        if (godina == null || redovi.isEmpty()) {
+            AlertUtil.warn("Uvoz Excel", "Nema redova za uvoz.");
             return;
         }
-        if (!AlertUtil.confirm("Uvoz Excel",
-                "Uvesti " + ispravnih + " ispravnih redova u " + godina.getNaziv() + "?")) {
+        long greske = redovi.stream().filter(r -> !r.ispravan()).count();
+        String pitanje = greske == 0
+                ? "Uvesti " + redovi.size() + " redova u " + godina.getNaziv() + "?"
+                : "Uvesti redove u " + godina.getNaziv() + "? Redova s greškom: " + greske
+                + ". Studenti koji se mogu upisati ulaze, a za svaku grešku ide obavijest.";
+        if (!AlertUtil.confirm("Uvoz Excel", pitanje)) {
             return;
         }
         try {
             int broj = uvoz.uvezi(godina, redovi);
-            AlertUtil.info("Uvoz Excel", "Uvezeno redova: " + broj + ".");
+            String poruka = "Uvezeno redova: " + broj + ".";
+            if (greske > 0) {
+                poruka += " Greške su u obavijestima.";
+            }
+            AlertUtil.info("Uvoz Excel", poruka);
         } catch (ValidacijaException | PoslovnoPraviloException e) {
             AlertUtil.warn("Uvoz Excel", e.getMessage());
         }
@@ -159,8 +174,36 @@ public class UvozExcelController {
             AlertUtil.warn("Uvoz Excel", "Nema redova s greškom.");
             return;
         }
-        IzvozFajla.snimi(tabela.getScene().getWindow(), FormatIzvoza.XLSX, "greske-uvoza",
-                putanja -> uvoz.izveziGreske(redovi, putanja), "Izvještaj grešaka je snimljen", List.of(btnGreske));
+        prikaziGreske();
+    }
+
+    /** Greške odmah u prozoru, bez snimanja .xlsx samo da se pročitaju. */
+    private void prikaziGreske() {
+        List<ExcelRed> lose = redovi.stream().filter(r -> !r.ispravan()).toList();
+        StringBuilder tekst = new StringBuilder();
+        for (ExcelRed red : lose) {
+            if (!tekst.isEmpty()) {
+                tekst.append("\n\n");
+            }
+            String ime = Student.punoIme(red.prezime(), red.imeRoditelja(), red.ime());
+            tekst.append("Red ").append(red.brojReda());
+            if (!ime.isBlank()) {
+                tekst.append(" — ").append(ime);
+            }
+            tekst.append(" (").append(red.razduzeniSheet() ? "razduženi" : "aktivni").append(")\n");
+            tekst.append(String.join("; ", red.greske()));
+        }
+        TextArea polje = new TextArea(tekst.toString());
+        polje.setEditable(false);
+        polje.setWrapText(true);
+        polje.setPrefSize(560, 320);
+        Dialog<ButtonType> prozor = new Dialog<>();
+        prozor.initOwner(tabela.getScene().getWindow());
+        prozor.setTitle("Greške uvoza");
+        prozor.setHeaderText(lose.size() + (lose.size() == 1 ? " red ima grešku" : " redova ima grešku"));
+        prozor.getDialogPane().setContent(polje);
+        prozor.getDialogPane().getButtonTypes().add(new ButtonType("Zatvori", ButtonBar.ButtonData.CANCEL_CLOSE));
+        prozor.showAndWait();
     }
 
     @FXML
@@ -191,7 +234,7 @@ public class UvozExcelController {
                 + "   Ispravnih: " + (redovi.size() - greske)
                 + "   Grešaka: " + greske
                 + "   Sheet razduženi: " + razduzeni);
-        btnUvezi.setDisable(redovi.stream().noneMatch(ExcelRed::ispravan));
+        btnUvezi.setDisable(redovi.isEmpty());
         btnGreske.setDisable(greske == 0);
     }
 

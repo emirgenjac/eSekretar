@@ -36,7 +36,7 @@
             </GridPane>
             <Label fx:id="greskaLabel" wrapText="true" minHeight="-Infinity" styleClass="greska"/>
             <Label wrapText="true" minHeight="-Infinity" styleClass="sazetak-sitno"
-                   text="Sprat 0 = prizemlje. Zauzeta soba ne može promijeniti tip, ići van upotrebe ni dobiti manji kapacitet od broja stanara."/>
+                   text="Sprat 0 = prizemlje, 1–4 = I–IV sprat. Zauzeta soba ne može ići van upotrebe ni dobiti manji kapacitet od broja stanara. Spol sobe nije fiksiran: prazna prima oba spola, zauzeta samo spol stanara."/>
         </VBox>
     </content>
     <buttonTypes>

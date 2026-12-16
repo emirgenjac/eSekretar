@@ -225,6 +225,20 @@ public class SmjestajService {
     }
 
     /**
+     * Ko se može zadužiti u sobu. {@code spol} je spol trenutnih stanara; null znači prazna soba
+     * i prima oba spola.
+     */
+    public List<KandidatZaSmjestaj> getKandidati(Long godinaId, Spol spol) {
+        Objects.requireNonNull(godinaId, "godinaId");
+        return smjestajDao.findKandidati(godinaId, spol);
+    }
+
+    /** Stari ulaz preko tipa sobe. Zaduženje ga više ne koristi. */
+    public List<KandidatZaSmjestaj> getKandidati(Long godinaId, TipSobe tip) {
+        return getKandidati(godinaId, spolZa(Objects.requireNonNull(tip, "tip")));
+    }
+
+    /**
      * Ko se može zadužiti u sobu u AG (izbor u dijalogu zaduženja). Prazna soba prima oba spola,
      * soba sa stanarima samo njihov spol. Soba se čita ponovo, ne iz starog prikaza.
      */

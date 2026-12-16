@@ -280,7 +280,7 @@ public final class AppContext implements AutoCloseable {
         if (excelUvozService == null) {
             excelUvozService = new ExcelUvozService(studentService(), prijavaService(), smjestajService(),
                     uplataService(), sobaDao(), new JdbcExcelPregledDao(transactionManager),
-                    akademskaGodinaService(), transactionManager);
+                    akademskaGodinaService(), transactionManager, notifikacijaService());
         }
         return excelUvozService;
     }

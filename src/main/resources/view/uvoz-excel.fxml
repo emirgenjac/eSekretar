@@ -30,8 +30,8 @@
     <Label fx:id="lblSazetak" text="Redova: 0"/>
 
     <HBox spacing="8" alignment="CENTER_LEFT">
-        <Button fx:id="btnUvezi" text="Uvezi ispravne" onAction="#onUvezi" disable="true"/>
-        <Button fx:id="btnGreske" text="Izvještaj grešaka" onAction="#onGreske" disable="true"/>
+        <Button fx:id="btnUvezi" text="Uvezi" onAction="#onUvezi" disable="true"/>
+        <Button fx:id="btnGreske" text="Prikaži greške" onAction="#onGreske" disable="true"/>
         <Button text="Pregled kao Excel" onAction="#onPregled"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Button text="Otkaži" onAction="#onOtkazi" cancelButton="true"/>

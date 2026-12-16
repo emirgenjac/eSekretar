@@ -59,7 +59,7 @@ public class JdbcSobaDao extends JdbcBaseDao<Soba> implements SobaDao {
                 rs.getString("broj"),
                 rs.getInt("sprat"),
                 rs.getInt("kapacitet"),
-                TipSobe.valueOf(rs.getString("tip")),
+                tipIz(rs.getString("tip")),
                 StatusSobe.valueOf(rs.getString("status")),
                 rs.getString("napomena"));
         Timestamp k = rs.getTimestamp("kreirano");
@@ -117,13 +117,13 @@ public class JdbcSobaDao extends JdbcBaseDao<Soba> implements SobaDao {
     public Long insert(Soba s) {
         return insertAndGetId(
                 "INSERT INTO soba (broj, sprat, kapacitet, tip, status, napomena) VALUES (?, ?, ?, ?, ?, ?)",
-                s.getBroj(), s.getSprat(), s.getKapacitet(), s.getTip().name(), s.getStatus().name(), s.getNapomena());
+                s.getBroj(), s.getSprat(), s.getKapacitet(), tip(s), s.getStatus().name(), s.getNapomena());
     }
 
     @Override
     public void update(Soba s) {
         update("UPDATE soba SET broj = ?, sprat = ?, kapacitet = ?, tip = ?, status = ?, napomena = ? WHERE id = ?",
-                s.getBroj(), s.getSprat(), s.getKapacitet(), s.getTip().name(), s.getStatus().name(), s.getNapomena(),
+                s.getBroj(), s.getSprat(), s.getKapacitet(), tip(s), s.getStatus().name(), s.getNapomena(),
                 s.getId());
     }
 
@@ -165,5 +165,13 @@ public class JdbcSobaDao extends JdbcBaseDao<Soba> implements SobaDao {
         return queryMap(STANARI + "AND sm.datum_razduzenja IS NOT NULL "
                         + "ORDER BY sm.datum_razduzenja DESC, sm.id DESC",
                 JdbcSobaDao::mapStanar, sobaId);
+    }
+
+    private static TipSobe tipIz(String tip) {
+        return tip == null ? null : TipSobe.valueOf(tip);
+    }
+
+    private static String tip(Soba s) {
+        return s.getTip() == null ? null : s.getTip().name();
     }
 }
