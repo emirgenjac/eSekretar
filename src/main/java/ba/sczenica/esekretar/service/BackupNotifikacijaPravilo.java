@@ -10,7 +10,8 @@ import java.util.Optional;
 
 /**
  * NOT pravilo (FR-18): upozorenje kad je posljednji backup stariji od N dana
- * (N iz Postavki, npr. 7), ili kad backup još nije napravljen.
+ * (N iz Postavki, npr. 7), kad backup još nije napravljen, ili kad backup nije podešen
+ * u Postavkama (nema foldera ili putanje do mysqldump).
  */
 public class BackupNotifikacijaPravilo {
 
@@ -32,6 +33,12 @@ public class BackupNotifikacijaPravilo {
 
     /** Objavljuje ili uklanja notifikaciju. Vraća {@code true} ako je upozorenje aktivno. */
     public boolean provjeri() throws BackupException {
+        Optional<String> nepodeseno = postavke.nepodeseno();
+        if (nepodeseno.isPresent()) {
+            notifikacije.objavi(KLJUC, "Backup", "Backup nije podešen: " + nepodeseno.get()
+                    + " Automatski backup ne radi dok se to ne postavi.");
+            return true;
+        }
         int dana = postavke.upozorenjeNakonDana();
         Optional<BackupFajl> posljednji = backupService.posljednjiBackup();
         LocalDateTime sada = LocalDateTime.now(sat);

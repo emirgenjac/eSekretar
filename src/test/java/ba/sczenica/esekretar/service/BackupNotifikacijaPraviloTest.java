@@ -68,4 +68,22 @@ class BackupNotifikacijaPraviloTest {
 
         assertTrue(pravilo.provjeri());
     }
+
+    @Test
+    void upozoravaKadFolderBackupaNijePostavljen() throws Exception {
+        postavke.folder = null;
+
+        assertTrue(pravilo.provjeri());
+        String poruka = notifikacije.aktivne.get(BackupNotifikacijaPravilo.KLJUC);
+        assertTrue(poruka.contains("nije podešen"));
+        assertTrue(poruka.contains("Folder backupa"));
+    }
+
+    @Test
+    void upozoravaKadMysqldumpNijePostavljen() throws Exception {
+        postavke.mysqldump = null;
+
+        assertTrue(pravilo.provjeri());
+        assertTrue(notifikacije.aktivne.get(BackupNotifikacijaPravilo.KLJUC).contains("mysqldump"));
+    }
 }

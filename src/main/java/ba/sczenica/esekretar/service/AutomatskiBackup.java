@@ -81,6 +81,12 @@ public class AutomatskiBackup implements AutoCloseable {
     Optional<BackupFajl> provjeri() throws BackupException {
         Optional<BackupFajl> napravljen = Optional.empty();
         try {
+            Optional<String> nepodeseno = postavke.nepodeseno();
+            if (nepodeseno.isPresent()) {
+                // Nema foldera ili mysqldump; obavijest o tome objavljuje NOT pravilo u finally.
+                LOG.log(System.Logger.Level.WARNING, "Automatski backup preskočen: " + nepodeseno.get());
+                return napravljen;
+            }
             if (potreban()) {
                 napravljen = Optional.of(backupService.napraviBackup(VrstaBackupa.AUTOMATSKI));
                 notifikacije.ukloni(KLJUC_GRESKE);

@@ -5,13 +5,16 @@ import atlantafx.base.theme.PrimerLight;
 import ba.sczenica.esekretar.config.AppContext;
 import ba.sczenica.esekretar.model.Tema;
 import javafx.application.Application;
+import javafx.collections.ListChangeListener;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.Objects;
 
 public final class SceneNavigator {
@@ -24,6 +27,12 @@ public final class SceneNavigator {
         this.stage = Objects.requireNonNull(stage, "stage");
         this.appContext = Objects.requireNonNull(appContext, "appContext");
         Application.setUserAgentStylesheet(new PrimerLight().getUserAgentStylesheet());
+        // Dijalozi i iskačući prozori imaju svoju scenu; i oni dobiju tamnu temu čim se otvore.
+        Window.getWindows().addListener((ListChangeListener<Window>) promjena -> {
+            while (promjena.next()) {
+                promjena.getAddedSubList().forEach(this::oznaciProzor);
+            }
+        });
     }
 
     public Stage stage() {
@@ -72,12 +81,24 @@ public final class SceneNavigator {
     }
 
     private void oznaciTemu() {
-        if (stage.getScene() == null || stage.getScene().getRoot() == null) {
+        List.copyOf(Window.getWindows()).forEach(this::oznaciProzor);
+    }
+
+    /** Klasa "tamna" na korijenu scene; pravila za nju su u theme-tamna.css. */
+    private void oznaciProzor(Window prozor) {
+        Scene scena = prozor.getScene();
+        if (scena == null || scena.getRoot() == null) {
             return;
         }
-        stage.getScene().getRoot().getStyleClass().remove("tamna");
+        if (prozor != stage) {
+            URL tamna = getClass().getResource("/css/theme-tamna.css");
+            if (tamna != null && !scena.getStylesheets().contains(tamna.toExternalForm())) {
+                scena.getStylesheets().add(tamna.toExternalForm());
+            }
+        }
+        scena.getRoot().getStyleClass().remove("tamna");
         if (tema == Tema.TAMNA) {
-            stage.getScene().getRoot().getStyleClass().add("tamna");
+            scena.getRoot().getStyleClass().add("tamna");
         }
     }
 
