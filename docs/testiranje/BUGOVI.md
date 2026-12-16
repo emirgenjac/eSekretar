@@ -149,3 +149,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 **Očekivano:** datum razduženja i premještaja ne može biti poslije današnjeg. Poruka kaže današnji datum, a kalendar u oba dijaloga ne nudi buduće dane. Uvoz Excela razdužene iz AG koja još traje razduži s današnjim datumom umjesto kraja AG.
 
 **Gdje:** `SmjestajService.razduzi` i `premjesti` provjeravaju i da datum nije poslije današnjeg (testovi u `SmjestajServiceTest`). `RazduzenjeDijalogController`, `PremjestajDijalogController` (`UnosFormat.bezBuducihDana`), `ExcelUvozService`.
+
+## 20. Dugmad u potvrdama su na engleskom
+
+- [ ] Potvrde i obavijesti (npr. prvi korak vraćanja backupa, potvrde preko `AlertUtil`) imaju dugmad "Cancel" i "OK", a neki dijalozi "Cancel" ili "Close".
+
+**Očekivano:** sva dugmad su na bosanskom ("U redu", "Odustani", "Zatvori").
+
+**Gdje:** `ui/AlertUtil`, `BackupController` (prva potvrda vraćanja, obavijesti), dijalozi u `AkademskeGodineController`, `KorisniciController`, `UplateController`.
