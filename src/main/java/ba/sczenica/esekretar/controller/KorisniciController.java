@@ -140,7 +140,7 @@ public class KorisniciController {
             }
             dialog.getDialogPane().setContent(forma);
             ButtonType sacuvaj = new ButtonType("Sačuvaj", ButtonType.OK.getButtonData());
-            dialog.getDialogPane().getButtonTypes().addAll(sacuvaj, ButtonType.CANCEL);
+            dialog.getDialogPane().getButtonTypes().addAll(sacuvaj, AlertUtil.ODUSTANI);
             Button ok = (Button) dialog.getDialogPane().lookupButton(sacuvaj);
             ok.addEventFilter(ActionEvent.ACTION, e -> {
                 try {

@@ -147,7 +147,7 @@ public class AkademskeGodineController {
         }
         dialog.getDialogPane().setContent(forma);
         ButtonType kreiraj = new ButtonType("Kreiraj", ButtonType.OK.getButtonData());
-        dialog.getDialogPane().getButtonTypes().addAll(kreiraj, ButtonType.CANCEL);
+        dialog.getDialogPane().getButtonTypes().addAll(kreiraj, AlertUtil.ODUSTANI);
 
         Long[] novaId = new Long[1];
         Button ok = (Button) dialog.getDialogPane().lookupButton(kreiraj);

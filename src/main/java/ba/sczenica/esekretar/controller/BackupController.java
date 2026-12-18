@@ -6,6 +6,7 @@ import ba.sczenica.esekretar.service.BackupException;
 import ba.sczenica.esekretar.service.BackupService;
 import ba.sczenica.esekretar.service.ExcelBackupIzvoz;
 import ba.sczenica.esekretar.service.OdjavaKorisnika;
+import ba.sczenica.esekretar.ui.AlertUtil;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.concurrent.Task;
@@ -134,7 +135,7 @@ public class BackupController {
             return;
         }
         pokreni("Vraćam bazu…", () -> backupService.vratiBackup(odabrani, potvrda.get()), sigurnosni -> {
-            Alert info = new Alert(Alert.AlertType.INFORMATION,
+            Alert info = AlertUtil.alert(Alert.AlertType.INFORMATION,
                     "Baza je vraćena na stanje iz " + odabrani.imeFajla() + ".\n"
                             + "Stanje prije vraćanja je sačuvano u " + sigurnosni.imeFajla() + ".\n"
                             + "Potrebna je ponovna prijava.");
@@ -146,13 +147,13 @@ public class BackupController {
     }
 
     private boolean prvaPotvrda(BackupFajl b) {
-        Alert a = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert a = AlertUtil.alert(Alert.AlertType.CONFIRMATION, null);
         a.initOwner(prozor());
         a.setTitle("Vraćanje baze");
         a.setHeaderText("Vraćanje baze — korak 1 od 2");
         a.setContentText("Želite li vratiti bazu na stanje iz " + b.imeFajla()
                 + " (" + PRIKAZ.format(b.kreiran()) + ")?");
-        return a.showAndWait().filter(ButtonType.OK::equals).isPresent();
+        return a.showAndWait().filter(AlertUtil.U_REDU::equals).isPresent();
     }
 
     private Optional<String> drugaPotvrda(BackupFajl b) {
@@ -238,7 +239,7 @@ public class BackupController {
 
     private void greska(Throwable e) {
         poruka("");
-        Alert a = new Alert(Alert.AlertType.ERROR, e == null ? "Nepoznata greška" : e.getMessage());
+        Alert a = AlertUtil.alert(Alert.AlertType.ERROR, e == null ? "Nepoznata greška" : e.getMessage());
         a.setHeaderText("Backup / restore");
         a.initOwner(prozor());
         a.show();

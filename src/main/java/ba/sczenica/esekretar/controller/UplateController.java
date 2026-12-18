@@ -13,6 +13,7 @@ import ba.sczenica.esekretar.service.IzvjestajService;
 import ba.sczenica.esekretar.service.ObracunUplata;
 import ba.sczenica.esekretar.service.PoslovnoPraviloException;
 import ba.sczenica.esekretar.service.UplataService;
+import ba.sczenica.esekretar.ui.AlertUtil;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -519,7 +520,7 @@ public class UplateController {
         d.getDialogPane().getStylesheets().addAll(matrica.getScene().getRoot().getStylesheets());
         d.getDialogPane().getStylesheets().add(getClass().getResource("/css/uplate.css").toExternalForm());
         d.getDialogPane().setContent(g);
-        d.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        d.getDialogPane().getButtonTypes().add(AlertUtil.ZATVORI);
         d.showAndWait();
     }
 
