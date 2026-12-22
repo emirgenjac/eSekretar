@@ -57,7 +57,7 @@ public class UplataService {
     private final PrijavaService prijavaService;
     private final TransactionManager tx;
     private final Supplier<Long> trenutniKorisnik;
-    private final NotifikacijaObjava notifikacije;
+    private final ObjavaBezPonavljanja notifikacije;
     private final Clock sat;
     private final Audit audit;
 
@@ -77,7 +77,8 @@ public class UplataService {
         this.prijavaService = Objects.requireNonNull(prijavaService);
         this.tx = Objects.requireNonNull(tx);
         this.trenutniKorisnik = Objects.requireNonNull(trenutniKorisnik);
-        this.notifikacije = Objects.requireNonNull(notifikacije);
+        // Provjera ide poslije svake uplate; ista poruka se ne objavljuje ponovo (BUGOVI.md 25).
+        this.notifikacije = new ObjavaBezPonavljanja(notifikacije);
         this.sat = Objects.requireNonNull(sat);
         this.audit = Objects.requireNonNull(audit);
     }
@@ -303,6 +304,11 @@ public class UplataService {
                 + (imena.size() == 1 ? "student" : "studenata") + ": " + spisak + ". Detalji: Uplate → Dugovanja.";
         notifikacije.objavi(KLJUC_NEPLACEN, "Neplaćen prethodni mjesec", poruka);
         return imena.size();
+    }
+
+    /** Poslije vraćanja backupa: sljedeća provjera ponovo upiše ili ukloni obavijest u vraćenoj bazi. */
+    public void zaboraviObjavljeno() {
+        notifikacije.zaboravi();
     }
 
     /** Poslije izmjene uplata: greška obavijesti ne smije pokvariti snimljenu uplatu. */

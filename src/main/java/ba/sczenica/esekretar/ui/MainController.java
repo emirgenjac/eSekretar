@@ -212,6 +212,9 @@ public class MainController {
             } else {
                 appContext.navigator().showMain();
             }
+        }, appContext.automatskiBackup()::osvjeziUpozorenje, () -> {
+            appContext.uplataService().zaboraviObjavljeno();
+            appContext.automatskiBackup().poslijeVracanja();
         });
     }
 

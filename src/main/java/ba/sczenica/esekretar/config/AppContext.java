@@ -330,7 +330,7 @@ public final class AppContext implements AutoCloseable {
     public synchronized KorisnikService korisnikService() {
         if (korisnikService == null) {
             korisnikService = new KorisnikService(new JdbcKorisnikDao(transactionManager), new PasswordUtil(), session,
-                    auditService());
+                    auditService(), transactionManager);
         }
         return korisnikService;
     }

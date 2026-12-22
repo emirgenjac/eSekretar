@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,6 +50,31 @@ class BackupNotifikacijaPraviloTest {
         sat.pomjeri(Duration.ofHours(1));
         assertTrue(pravilo.provjeri());
         assertTrue(notifikacije.aktivne.get(BackupNotifikacijaPravilo.KLJUC).contains("7 dana"));
+    }
+
+    /** BUGOVI.md 26: provjera svakih sat vremena s istom porukom ne pravi novu obavijest ni toast. */
+    @Test
+    void istoUpozorenjeSeNeObjavljujeSvakogSata() throws Exception {
+        pravilo.provjeri();
+        sat.pomjeri(Duration.ofHours(1));
+        pravilo.provjeri();
+        sat.pomjeri(Duration.ofHours(1));
+        pravilo.provjeri();
+
+        assertEquals(1, notifikacije.brojObjava);
+    }
+
+    /** BUGOVI.md 26: vraćena baza sadrži staro upozorenje; mora se ukloniti iako je već bilo uklonjeno. */
+    @Test
+    void poslijeVracanjaBazeUklanjaStaroUpozorenje() throws Exception {
+        AutomatskiBackup automatski = new AutomatskiBackup(servis, postavke, pravilo, notifikacije, sat);
+        servis.napraviBackup(VrstaBackupa.RUCNI);
+        automatski.osvjeziUpozorenje();
+        notifikacije.aktivne.put(BackupNotifikacijaPravilo.KLJUC, "Upozorenje iz vraćene baze");
+
+        automatski.poslijeVracanja();
+
+        assertTrue(notifikacije.aktivne.isEmpty());
     }
 
     @Test

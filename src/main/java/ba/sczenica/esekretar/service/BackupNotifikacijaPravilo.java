@@ -20,19 +20,25 @@ public class BackupNotifikacijaPravilo {
 
     private final BackupService backupService;
     private final BackupPostavke postavke;
-    private final NotifikacijaObjava notifikacije;
+    private final ObjavaBezPonavljanja notifikacije;
     private final Clock sat;
 
     public BackupNotifikacijaPravilo(BackupService backupService, BackupPostavke postavke,
                                      NotifikacijaObjava notifikacije, Clock sat) {
         this.backupService = Objects.requireNonNull(backupService);
         this.postavke = Objects.requireNonNull(postavke);
-        this.notifikacije = Objects.requireNonNull(notifikacije);
+        // Provjera ide svakih sat vremena; ista poruka se ne objavljuje ponovo (BUGOVI.md 26).
+        this.notifikacije = new ObjavaBezPonavljanja(notifikacije);
         this.sat = Objects.requireNonNull(sat);
     }
 
+    /** Poslije vraćanja backupa: obavijesti u bazi više nisu one koje je pravilo objavilo. */
+    public synchronized void zaboraviObjavljeno() {
+        notifikacije.zaboravi();
+    }
+
     /** Objavljuje ili uklanja notifikaciju. Vraća {@code true} ako je upozorenje aktivno. */
-    public boolean provjeri() throws BackupException {
+    public synchronized boolean provjeri() throws BackupException {
         Optional<String> nepodeseno = postavke.nepodeseno();
         if (nepodeseno.isPresent()) {
             notifikacije.objavi(KLJUC, "Backup", "Backup nije podešen: " + nepodeseno.get()

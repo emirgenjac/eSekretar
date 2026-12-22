@@ -65,12 +65,26 @@ public class BackupController {
     private BackupService backupService;
     private ExcelBackupIzvoz excelIzvoz;
     private OdjavaKorisnika odjava;
+    private Runnable poslijeBackupa = () -> { };
+    private Runnable poslijeVracanja = () -> { };
 
     /**
      * Postavlja zavisnosti nakon učitavanja FXML-a.
      * {@code excelIzvoz} može biti {@code null} dok E-06 nije gotov; dugme je tada isključeno.
      */
     public void postavi(BackupService backupService, ExcelBackupIzvoz excelIzvoz, OdjavaKorisnika odjava) {
+        postavi(backupService, excelIzvoz, odjava, () -> { }, () -> { });
+    }
+
+    /**
+     * Kao gore; {@code poslijeBackupa} se pozove u pozadini poslije uspješnog ručnog backupa, da se
+     * upozorenje o starom backupu odmah skloni, a {@code poslijeVracanja} poslije uspješnog vraćanja
+     * baze, da se obavijesti usklade s vraćenom bazom (BUGOVI.md 26).
+     */
+    public void postavi(BackupService backupService, ExcelBackupIzvoz excelIzvoz, OdjavaKorisnika odjava,
+                        Runnable poslijeBackupa, Runnable poslijeVracanja) {
+        this.poslijeBackupa = poslijeBackupa == null ? () -> { } : poslijeBackupa;
+        this.poslijeVracanja = poslijeVracanja == null ? () -> { } : poslijeVracanja;
         this.backupService = backupService;
         this.excelIzvoz = excelIzvoz;
         this.odjava = odjava;
@@ -94,8 +108,11 @@ public class BackupController {
 
     @FXML
     private void onNapraviBackup() {
-        pokreni("Pravim backup…", () -> backupService.napraviBackup(VrstaBackupa.RUCNI),
-                b -> poruka("Backup napravljen: " + b.imeFajla()));
+        pokreni("Pravim backup…", () -> {
+            BackupFajl b = backupService.napraviBackup(VrstaBackupa.RUCNI);
+            poslijeBackupa.run();
+            return b;
+        }, b -> poruka("Backup napravljen: " + b.imeFajla()));
     }
 
     @FXML
@@ -137,7 +154,11 @@ public class BackupController {
         if (potvrda.isEmpty()) {
             return;
         }
-        pokreni("Vraćam bazu…", () -> backupService.vratiBackup(odabrani, potvrda.get()), sigurnosni -> {
+        pokreni("Vraćam bazu…", () -> {
+            BackupFajl b = backupService.vratiBackup(odabrani, potvrda.get());
+            poslijeVracanja.run();
+            return b;
+        }, sigurnosni -> {
             Alert info = AlertUtil.alert(Alert.AlertType.INFORMATION,
                     "Baza je vraćena na stanje iz " + odabrani.imeFajla() + ".\n"
                             + "Stanje prije vraćanja je sačuvano u " + sigurnosni.imeFajla() + ".\n"

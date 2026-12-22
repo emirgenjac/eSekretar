@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -110,6 +112,23 @@ class KorisnikServiceTest {
                 assertThrows(PoslovnoPraviloException.class,
                         () -> servis.sacuvaj(1L, "admin@sczenica.ba", "Administrator", "", "", false)).getMessage());
         verify(korisnikDao, never()).updateNalog(admin);
+    }
+
+    /** BUGOVI.md 24: provjera ostalih aktivnih naloga ide tek poslije zaključavanja svih naloga. */
+    @Test
+    void deaktivacijaPrvoZakljucaNalogePaProvjerava() {
+        Korisnik drugi = nalog(2L, "sekretarica@sczenica.ba", true);
+        when(korisnikDao.findById(2L)).thenReturn(Optional.of(drugi));
+        when(korisnikDao.findAll()).thenReturn(List.of(admin, drugi));
+        when(korisnikDao.findByEmail("sekretarica@sczenica.ba")).thenReturn(Optional.of(drugi));
+
+        servis.sacuvaj(2L, "sekretarica@sczenica.ba", "Sekretarica", "", "", false);
+
+        InOrder redoslijed = inOrder(korisnikDao);
+        redoslijed.verify(korisnikDao).zakljucajSve();
+        redoslijed.verify(korisnikDao).findAll();
+        redoslijed.verify(korisnikDao).updateNalog(drugi);
+        assertFalse(drugi.isAktivan());
     }
 
     @Test

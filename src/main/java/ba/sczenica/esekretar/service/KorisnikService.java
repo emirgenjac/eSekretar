@@ -5,11 +5,13 @@ import ba.sczenica.esekretar.model.AkcijaAudita;
 import ba.sczenica.esekretar.model.Korisnik;
 import ba.sczenica.esekretar.model.PodrucjeAudita;
 import ba.sczenica.esekretar.util.PasswordUtil;
+import ba.sczenica.esekretar.util.TransactionManager;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 /**
@@ -26,16 +28,24 @@ public class KorisnikService {
     private final PasswordUtil lozinke;
     private final Session session;
     private final Audit audit;
+    /** {@code null} samo u testovima bez baze; tada se snima bez transakcije. */
+    private final TransactionManager tx;
 
     public KorisnikService(KorisnikDao korisnikDao, PasswordUtil lozinke, Session session) {
-        this(korisnikDao, lozinke, session, Audit.NISTA);
+        this(korisnikDao, lozinke, session, Audit.NISTA, null);
     }
 
     public KorisnikService(KorisnikDao korisnikDao, PasswordUtil lozinke, Session session, Audit audit) {
+        this(korisnikDao, lozinke, session, audit, null);
+    }
+
+    public KorisnikService(KorisnikDao korisnikDao, PasswordUtil lozinke, Session session, Audit audit,
+                           TransactionManager tx) {
         this.korisnikDao = Objects.requireNonNull(korisnikDao, "korisnikDao");
         this.lozinke = Objects.requireNonNull(lozinke, "lozinke");
         this.session = Objects.requireNonNull(session, "session");
         this.audit = Objects.requireNonNull(audit, "audit");
+        this.tx = tx;
     }
 
     public List<Korisnik> lista() {
@@ -80,8 +90,21 @@ public class KorisnikService {
         if (!aktivan && id != null && id.equals(session.korisnikId())) {
             throw new PoslovnoPraviloException("Ne možeš deaktivirati nalog kojim si prijavljen.");
         }
-        if (!aktivan && (postojeci == null || postojeci.isAktivan()) && nemaDrugogAktivnog(id)) {
-            throw new PoslovnoPraviloException("Mora ostati bar jedan aktivan nalog.");
+        Korisnik zaSnimanje = postojeci;
+        return uTransakciji(() -> snimi(zaSnimanje, adresa, ime, nova, aktivan));
+    }
+
+    /**
+     * Provjera "bar jedan aktivan nalog" i upis u istoj transakciji. Kod deaktivacije se prvo zaključaju
+     * svi nalozi, pa druga istovremena deaktivacija čeka i vidi ovu (BUGOVI.md 24).
+     */
+    private Korisnik snimi(Korisnik postojeci, String adresa, String ime, String nova, boolean aktivan) {
+        Long id = postojeci == null ? null : postojeci.getId();
+        if (!aktivan && (postojeci == null || postojeci.isAktivan())) {
+            korisnikDao.zakljucajSve();
+            if (nemaDrugogAktivnog(id)) {
+                throw new PoslovnoPraviloException("Mora ostati bar jedan aktivan nalog.");
+            }
         }
 
         Optional<Korisnik> istiEmail = korisnikDao.findByEmail(adresa);
@@ -195,6 +218,10 @@ public class KorisnikService {
         if (!nova.equals(ponovljena)) {
             greske.put("ponovo", "Lozinke se ne podudaraju.");
         }
+    }
+
+    private <R> R uTransakciji(Supplier<R> posao) {
+        return tx == null ? posao.get() : tx.inTransaction(posao);
     }
 
     private boolean nemaDrugogAktivnog(Long id) {

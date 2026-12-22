@@ -14,6 +14,12 @@ public interface KorisnikDao {
 
     List<Korisnik> findAll();
 
+    /**
+     * SELECT ... FOR UPDATE nad svim nalozima; poziva se samo unutar transakcije. Dvije istovremene
+     * deaktivacije tako ne mogu obje proći provjeru "mora ostati bar jedan aktivan nalog" (BUGOVI.md 24).
+     */
+    void zakljucajSve();
+
     Long insert(Korisnik korisnik);
 
     /** E-mail, ime, aktivan i, ako je promijenjena, lozinka. */
