@@ -205,3 +205,13 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 **Očekivano:** ista poruka se ne objavljuje ponovo; poslije ručnog backupa ili vraćanja backupa upozorenje se odmah osvježi.
 
 **Gdje:** `BackupNotifikacijaPravilo`, `AutomatskiBackup`, `BackupController`.
+
+## 27. Log se ne piše (logs/esekretar.log ne nastaje)
+
+- [ ] Aplikacija ne pravi `logs/esekretar.log`, ni na Windowsu (zip v0.9.1) ni u razvoju. Pri pokretanju SLF4J javlja "Failed to load class org.slf4j.impl.StaticLoggerBinder" i prelazi na NOP, pa se greške nigdje ne zapisuju.
+
+**Uzrok:** HikariCP povuče `slf4j-api` 1.7.36, a Maven ga izabere umjesto 2.0.x koju traži logback 1.5.18.
+
+**Očekivano:** log se piše u `logs/esekretar.log` kako je podešeno u `logback.xml`.
+
+**Gdje:** `pom.xml`.
