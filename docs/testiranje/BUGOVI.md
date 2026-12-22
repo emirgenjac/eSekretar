@@ -208,7 +208,7 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 27. Log se ne piše (logs/esekretar.log ne nastaje)
 
-- [ ] Aplikacija ne pravi `logs/esekretar.log`, ni na Windowsu (zip v0.9.1) ni u razvoju. Pri pokretanju SLF4J javlja "Failed to load class org.slf4j.impl.StaticLoggerBinder" i prelazi na NOP, pa se greške nigdje ne zapisuju.
+- [x] Aplikacija ne pravi `logs/esekretar.log`, ni na Windowsu (zip v0.9.1) ni u razvoju. Pri pokretanju SLF4J javlja "Failed to load class org.slf4j.impl.StaticLoggerBinder" i prelazi na NOP, pa se greške nigdje ne zapisuju.
 
 **Uzrok:** HikariCP povuče `slf4j-api` 1.7.36, a Maven ga izabere umjesto 2.0.x koju traži logback 1.5.18.
 
