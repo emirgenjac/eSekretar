@@ -218,8 +218,8 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 28. Jedna pogrešna uplata zaustavi cijeli uvoz Excela
 
-- [ ] Ako je kod jednog studenta u Excelu iznos drugačiji od cijene akademske godine (npr. 100 umjesto 165 KM), ili je uplata upisana za mjesec kad student nije bio u domu, ne uveze se niko. Pregled prije uvoza za taj red piše "OK", a poruka pri uvozu ne kaže koji je red i student.
+- [x] Ako je kod jednog studenta u Excelu iznos drugačiji od cijene akademske godine (npr. 100 umjesto 165 KM), ili je uplata upisana za mjesec kad student nije bio u domu, ne uveze se niko. Pregled prije uvoza za taj red piše "OK", a poruka pri uvozu ne kaže koji je red i student.
 
 **Očekivano:** pogrešna uplata je greška tog reda i vidi se već u pregledu. Pri uvozu se preskoči samo ta uplata, a student, njegove ostale uplate i svi drugi redovi se uvezu.
 
-**Gdje:** `ExcelUvozService`.
+**Gdje:** `ExcelUvozService.provjeriUplate`, `ExcelRed`, `UplataService.getCijena`. Provjereno u `ExcelUvozServiceTest`.

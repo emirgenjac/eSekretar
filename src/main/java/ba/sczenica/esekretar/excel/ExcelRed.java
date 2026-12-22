@@ -3,9 +3,11 @@ package ba.sczenica.esekretar.excel;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Jedan red iz Excela sekretarice, sa sheetom i greškama validacije. */
 public final class ExcelRed {
@@ -42,6 +44,7 @@ public final class ExcelRed {
     private String drzava;
     private String brojPasosa;
     private final Map<Integer, BigDecimal> uplate = new LinkedHashMap<>();
+    private final Set<Integer> pogresneUplate = new HashSet<>();
 
     public ExcelRed(int brojReda, boolean razduzeniSheet) {
         this.brojReda = brojReda;
@@ -290,5 +293,15 @@ public final class ExcelRed {
 
     public Map<Integer, BigDecimal> uplate() {
         return uplate;
+    }
+
+    /** Uplata se vidi u pregledu, ali se pri uvozu preskače. */
+    public void pogresnaUplata(int mjesec, String poruka) {
+        pogresneUplate.add(mjesec);
+        greska(poruka);
+    }
+
+    public boolean jePogresnaUplata(int mjesec) {
+        return pogresneUplate.contains(mjesec);
     }
 }

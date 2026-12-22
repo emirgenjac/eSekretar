@@ -176,6 +176,11 @@ public class UplataService {
         return cijenaService.getCijena(prijavaService.getPrijava(prijavaId).getAkademskaGodinaId());
     }
 
+    /** Cijena AG po mjesecu; uvoz Excela njome provjerava uplate prije upisa. */
+    public BigDecimal getCijena(Long godinaId) {
+        return cijenaService.getCijena(godinaId);
+    }
+
     public Optional<Uplata> getUplata(Long prijavaId, int mjesec) {
         return uplataDao.findByPrijavaAndMjesec(prijavaId, mjesec);
     }

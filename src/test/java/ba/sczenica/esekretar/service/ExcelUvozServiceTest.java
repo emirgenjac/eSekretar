@@ -204,6 +204,78 @@ class ExcelUvozServiceTest {
         verify(obavijesti).objavi(eq("UVOZ_JMBG"), eq("Uvoz: nema JMBG"), contains("Red 2"));
     }
 
+    /** BUGOVI.md 28: pogrešan iznos ili mjesec van boravka je greška reda i ne zaustavlja uvoz. */
+    @Test
+    void pogresnaUplataSePreskaceAOstaloSeUvozi() {
+        when(tx.inTransaction(org.mockito.ArgumentMatchers.<Supplier<Integer>>any()))
+                .thenAnswer(poziv -> poziv.<Supplier<Integer>>getArgument(0).get());
+        when(studenti.kreiraj(any())).thenReturn(10L, 11L);
+        when(prijave.kreiraj(any())).thenReturn(20L, 21L);
+        Soba soba = soba("19");
+        when(sobaDao.findAll()).thenReturn(List.of(soba));
+        when(sobaDao.findByBroj("19")).thenReturn(Optional.of(soba));
+        when(uplate.getCijena(3L)).thenReturn(new BigDecimal("165.00"));
+        NotifikacijaObjava obavijesti = mock(NotifikacijaObjava.class);
+        ExcelUvozService saObavijestima = new ExcelUvozService(studenti, prijave, smjestaj, uplate,
+                sobaDao, pregledDao, godine, tx, obavijesti);
+        ExcelRed pogresan = redUSobi(2, false, "1234567890123", LocalDate.of(2026, 11, 5));
+        pogresan.uplate().put(10, new BigDecimal("165"));
+        pogresan.uplate().put(11, new BigDecimal("100"));
+        pogresan.uplate().put(12, new BigDecimal("165"));
+        ExcelRed dobar = redUSobi(3, false, "1234567890124", LocalDate.of(2026, 10, 1));
+        dobar.uplate().put(10, new BigDecimal("165"));
+        AkademskaGodina godina = godina();
+
+        saObavijestima.validiraj(List.of(pogresan, dobar), godina);
+
+        assertEquals(List.of("uplata za mjesec 10, a student tada nije bio u domu",
+                "uplata za mjesec 11 nije tačno 165,00 KM"), pogresan.greske());
+        assertTrue(dobar.ispravan(), dobar.status());
+        assertEquals(2, saObavijestima.uvezi(godina, List.of(pogresan, dobar)));
+        verify(smjestaj).zaduzi(eq(20L), any(), any(), any(), any());
+        verify(uplate, never()).evidentiraj(eq(20L), eq(10), any(), any());
+        verify(uplate, never()).evidentiraj(eq(20L), eq(11), any(), any());
+        verify(uplate).evidentiraj(eq(20L), eq(12), any(), any());
+        verify(uplate).evidentiraj(eq(21L), eq(10), any(), any());
+        verify(obavijesti).objavi(eq("UVOZ_UPLATA_BORAVAK_10"), any(), contains("Red 2"));
+        verify(obavijesti).objavi(eq("UVOZ_UPLATA_IZNOS_11"),
+                eq("Uvoz: uplata za mjesec 11 nije tačno 165,00 KM"), contains("Red 2"));
+        verify(obavijesti).ukloni("UVOZ_UPLATA_IZNOS_10");
+    }
+
+    @Test
+    void razduzeniNemaUplatuZaMjesecPoslijeUvoza() {
+        Soba soba = soba("19");
+        when(sobaDao.findAll()).thenReturn(List.of(soba));
+        when(uplate.getCijena(3L)).thenReturn(new BigDecimal("165.00"));
+        ExcelRed red = redUSobi(2, true, "1234567890123", LocalDate.of(2026, 10, 1));
+        red.uplate().put(12, new BigDecimal("165.00"));
+        red.uplate().put(1, new BigDecimal("165.00"));
+
+        servis.validiraj(List.of(red), godina());
+
+        assertEquals(List.of("uplata za mjesec 1, a student tada nije bio u domu"), red.greske());
+    }
+
+    private static Soba soba(String broj) {
+        Soba soba = new Soba();
+        soba.setId(5L);
+        soba.setBroj(broj);
+        soba.setKapacitet(3);
+        return soba;
+    }
+
+    private static ExcelRed redUSobi(int brojReda, boolean razduzeni, String jmbg, LocalDate zaduzen) {
+        ExcelRed red = new ExcelRed(brojReda, razduzeni);
+        red.prezime("Test");
+        red.ime("Dino");
+        red.spol("M");
+        red.jmbg(jmbg);
+        red.soba("19");
+        red.datumZaduzenja(zaduzen);
+        return red;
+    }
+
     private static AkademskaGodina godina() {
         AkademskaGodina godina = new AkademskaGodina("2026/2027",
                 LocalDate.of(2026, 10, 1), LocalDate.of(2027, 7, 15));
