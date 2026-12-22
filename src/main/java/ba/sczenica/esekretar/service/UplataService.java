@@ -57,7 +57,7 @@ public class UplataService {
     private final PrijavaService prijavaService;
     private final TransactionManager tx;
     private final Supplier<Long> trenutniKorisnik;
-    private final NotifikacijaObjava notifikacije;
+    private final ObjavaBezPonavljanja notifikacije;
     private final Clock sat;
     private final Audit audit;
 
@@ -304,6 +304,11 @@ public class UplataService {
                 + (imena.size() == 1 ? "student" : "studenata") + ": " + spisak + ". Detalji: Uplate → Dugovanja.";
         notifikacije.objavi(KLJUC_NEPLACEN, "Neplaćen prethodni mjesec", poruka);
         return imena.size();
+    }
+
+    /** Poslije vraćanja backupa: sljedeća provjera ponovo upiše ili ukloni obavijest u vraćenoj bazi. */
+    public void zaboraviObjavljeno() {
+        notifikacije.zaboravi();
     }
 
     /** Poslije izmjene uplata: greška obavijesti ne smije pokvariti snimljenu uplatu. */

@@ -38,4 +38,12 @@ public final class ObjavaBezPonavljanja implements NotifikacijaObjava {
         objava.ukloni(kljuc);
         objavljeno.put(kljuc, null);
     }
+
+    /**
+     * Zaboravi šta je objavljeno, pa sljedeća provjera opet upiše stanje u bazu. Poziva se poslije vraćanja
+     * backupa, jer su obavijesti u bazi tada one iz backupa.
+     */
+    public synchronized void zaboravi() {
+        objavljeno.clear();
+    }
 }

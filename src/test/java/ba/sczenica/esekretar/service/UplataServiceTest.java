@@ -307,6 +307,19 @@ class UplataServiceTest {
         verify(notifikacije, times(2)).objavi(eq(UplataService.KLJUC_NEPLACEN), anyString(), anyString());
     }
 
+    /** Poslije vraćanja backupa isti spisak se opet objavi, jer ga u vraćenoj bazi možda nema. */
+    @Test
+    void poslijeVracanjaBazeSeObavijestOpetObjavi() {
+        when(uplataDao.findBoravci(AG_ID)).thenReturn(List.of(boravak(1L, LocalDate.of(2026, 10, 1), null)));
+        when(uplataDao.findByGodina(AG_ID)).thenReturn(List.of());
+
+        servis.provjeriNeplacenPrethodniMjesec();
+        servis.zaboraviObjavljeno();
+        servis.provjeriNeplacenPrethodniMjesec();
+
+        verify(notifikacije, times(2)).objavi(eq(UplataService.KLJUC_NEPLACEN), anyString(), anyString());
+    }
+
     @Test
     void uSeptembruNemaObavijesti() {
         UplataService oktobar = new UplataService(uplataDao, godinaDao, cijenaService, prijavaService, tx, () -> 5L,

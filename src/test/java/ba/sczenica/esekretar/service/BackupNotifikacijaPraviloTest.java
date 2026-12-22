@@ -64,6 +64,19 @@ class BackupNotifikacijaPraviloTest {
         assertEquals(1, notifikacije.brojObjava);
     }
 
+    /** BUGOVI.md 26: vraćena baza sadrži staro upozorenje; mora se ukloniti iako je već bilo uklonjeno. */
+    @Test
+    void poslijeVracanjaBazeUklanjaStaroUpozorenje() throws Exception {
+        AutomatskiBackup automatski = new AutomatskiBackup(servis, postavke, pravilo, notifikacije, sat);
+        servis.napraviBackup(VrstaBackupa.RUCNI);
+        automatski.osvjeziUpozorenje();
+        notifikacije.aktivne.put(BackupNotifikacijaPravilo.KLJUC, "Upozorenje iz vraćene baze");
+
+        automatski.poslijeVracanja();
+
+        assertTrue(notifikacije.aktivne.isEmpty());
+    }
+
     @Test
     void noviBackupUklanjaUpozorenje() throws Exception {
         pravilo.provjeri();

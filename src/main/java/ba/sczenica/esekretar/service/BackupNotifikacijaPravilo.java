@@ -20,7 +20,7 @@ public class BackupNotifikacijaPravilo {
 
     private final BackupService backupService;
     private final BackupPostavke postavke;
-    private final NotifikacijaObjava notifikacije;
+    private final ObjavaBezPonavljanja notifikacije;
     private final Clock sat;
 
     public BackupNotifikacijaPravilo(BackupService backupService, BackupPostavke postavke,
@@ -30,6 +30,11 @@ public class BackupNotifikacijaPravilo {
         // Provjera ide svakih sat vremena; ista poruka se ne objavljuje ponovo (BUGOVI.md 26).
         this.notifikacije = new ObjavaBezPonavljanja(notifikacije);
         this.sat = Objects.requireNonNull(sat);
+    }
+
+    /** Poslije vraćanja backupa: obavijesti u bazi više nisu one koje je pravilo objavilo. */
+    public synchronized void zaboraviObjavljeno() {
+        notifikacije.zaboravi();
     }
 
     /** Objavljuje ili uklanja notifikaciju. Vraća {@code true} ako je upozorenje aktivno. */

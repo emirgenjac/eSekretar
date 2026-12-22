@@ -29,7 +29,7 @@ public class AutomatskiBackup implements AutoCloseable {
     private final BackupService backupService;
     private final BackupPostavke postavke;
     private final BackupNotifikacijaPravilo pravilo;
-    private final NotifikacijaObjava notifikacije;
+    private final ObjavaBezPonavljanja notifikacije;
     private final Clock sat;
     private ScheduledExecutorService izvrsilac;
 
@@ -110,6 +110,16 @@ public class AutomatskiBackup implements AutoCloseable {
         } catch (RuntimeException e) {
             LOG.log(System.Logger.Level.WARNING, "NOT pravilo za backup: " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * Poslije vraćanja backupa: baza sadrži obavijesti iz backupa, pa se upozorenje provjeri iz početka
+     * i odmah osvježi (BUGOVI.md 26).
+     */
+    public void poslijeVracanja() {
+        notifikacije.zaboravi();
+        pravilo.zaboraviObjavljeno();
+        osvjeziUpozorenje();
     }
 
     private void osvjeziPravilo() {
