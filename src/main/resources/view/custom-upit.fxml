@@ -4,6 +4,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.FlowPane?>
@@ -23,27 +24,33 @@
         <Label fx:id="lblGodina" styleClass="stu-prigusen"/>
     </HBox>
 
-    <Label text="Kolone"/>
-    <FlowPane fx:id="kolone" hgap="6" vgap="6"/>
+    <!-- Kolone i filteri se skrolaju kad je prozor mali, da rezultat uvijek ima mjesta. -->
+    <ScrollPane fx:id="gornjiDio" VBox.vgrow="SOMETIMES" fitToWidth="true" hbarPolicy="NEVER" styleClass="edge-to-edge" minHeight="90">
+        <VBox fx:id="izborUpita" spacing="10">
+            <Label text="Kolone"/>
+            <FlowPane fx:id="kolone" hgap="6" vgap="6"/>
 
-    <HBox spacing="8" alignment="CENTER_LEFT">
-        <Label text="Filteri"/>
-        <Region HBox.hgrow="ALWAYS"/>
-        <Button text="Dodaj filter" onAction="#onDodajFilter"/>
-    </HBox>
-    <VBox fx:id="filteri" spacing="6"/>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Filteri"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Dodaj filter" onAction="#onDodajFilter"/>
+            </HBox>
+            <VBox fx:id="filteri" spacing="6"/>
+        </VBox>
+    </ScrollPane>
 
-    <HBox spacing="8" alignment="CENTER_LEFT">
-        <Button text="Pokreni" onAction="#onPokreni" defaultButton="true"/>
+    <!-- FlowPane prelama dugmad u novi red umjesto da ih odsiječe na manjem prozoru. -->
+    <FlowPane hgap="8" vgap="6" alignment="CENTER_LEFT">
+        <Button text="Pokreni" onAction="#onPokreni" defaultButton="true" minWidth="-Infinity"/>
         <TextField fx:id="txtNaziv" prefWidth="220" promptText="Naziv šablona"/>
-        <Button text="Sačuvaj šablon" onAction="#onSacuvaj"/>
+        <Button text="Sačuvaj šablon" onAction="#onSacuvaj" minWidth="-Infinity"/>
         <ComboBox fx:id="cbSablon" prefWidth="240" promptText="Šablon"/>
-        <Button text="Učitaj" onAction="#onUcitaj"/>
-        <Button text="Obriši šablon" onAction="#onObrisi"/>
-    </HBox>
+        <Button text="Učitaj" onAction="#onUcitaj" minWidth="-Infinity"/>
+        <Button text="Obriši šablon" onAction="#onObrisi" minWidth="-Infinity"/>
+    </FlowPane>
 
     <Label text="Rezultat"/>
-    <TableView fx:id="tabela" VBox.vgrow="ALWAYS">
+    <TableView fx:id="tabela" VBox.vgrow="ALWAYS" minHeight="170" prefHeight="170">
         <columnResizePolicy><TableView fx:constant="UNCONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
         <placeholder><Label text="Pokrenite upit da vidite rezultat."/></placeholder>
     </TableView>

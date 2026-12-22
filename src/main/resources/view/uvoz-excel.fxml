@@ -25,7 +25,9 @@
         <Button text="Učitaj i pregledaj" onAction="#onUcitaj" defaultButton="true"/>
     </HBox>
 
-    <TableView fx:id="tabela" VBox.vgrow="ALWAYS"/>
+    <TableView fx:id="tabela" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="Odaberite fajl i kliknite „Učitaj i pregledaj“."/></placeholder>
+    </TableView>
 
     <Label fx:id="lblSazetak" text="Redova: 0"/>
 

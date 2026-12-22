@@ -16,6 +16,8 @@
     <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
 
     <Label text="Backup / restore" styleClass="naslov"/>
+    <Label fx:id="upozorenjeLabel" styleClass="upozorenje-traka" wrapText="true" maxWidth="Infinity"
+           minHeight="-Infinity"/>
 
     <HBox spacing="16">
         <VBox styleClass="kartica" spacing="4" HBox.hgrow="ALWAYS">
@@ -41,14 +43,14 @@
     </TableView>
 
     <HBox spacing="10" alignment="CENTER_LEFT">
-        <Button fx:id="napraviButton" text="Napravi backup sada" onAction="#onNapraviBackup" defaultButton="true"/>
-        <Button fx:id="excelButton" text="Excel backup (.xlsx)" onAction="#onExcelBackup" styleClass="secondary"/>
-        <Button fx:id="otvoriFolderButton" text="Otvori folder" onAction="#onOtvoriFolder" styleClass="secondary"/>
-        <Button fx:id="vratiButton" text="Vrati odabrani…" onAction="#onVrati" styleClass="danger"/>
+        <Button fx:id="napraviButton" text="Napravi backup sada" onAction="#onNapraviBackup" defaultButton="true" minWidth="-Infinity"/>
+        <Button fx:id="excelButton" text="Excel backup (.xlsx)" onAction="#onExcelBackup" styleClass="secondary" minWidth="-Infinity"/>
+        <Button fx:id="otvoriFolderButton" text="Otvori folder" onAction="#onOtvoriFolder" styleClass="secondary" minWidth="-Infinity"/>
+        <Button fx:id="vratiButton" text="Vrati odabrani…" onAction="#onVrati" styleClass="danger" minWidth="-Infinity"/>
         <ProgressIndicator fx:id="napredak" prefWidth="22" prefHeight="22"/>
-        <Label fx:id="porukaLabel" styleClass="muted"/>
+        <Label fx:id="porukaLabel" styleClass="muted" minWidth="0"/>
     </HBox>
 
-    <Label wrapText="true" styleClass="note"
+    <Label wrapText="true" styleClass="note" minHeight="-Infinity"
            text="Backup se pravi preko mysqldump i uključuje fotografije. Folder, interval i upozorenje nakon N dana mijenjaju se u Postavkama."/>
 </VBox>
