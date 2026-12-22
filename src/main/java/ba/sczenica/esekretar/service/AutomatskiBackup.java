@@ -38,7 +38,7 @@ public class AutomatskiBackup implements AutoCloseable {
         this.backupService = Objects.requireNonNull(backupService);
         this.postavke = Objects.requireNonNull(postavke);
         this.pravilo = Objects.requireNonNull(pravilo);
-        this.notifikacije = Objects.requireNonNull(notifikacije);
+        this.notifikacije = new ObjavaBezPonavljanja(notifikacije);
         this.sat = Objects.requireNonNull(sat);
     }
 
@@ -98,6 +98,18 @@ public class AutomatskiBackup implements AutoCloseable {
             osvjeziPravilo();
         }
         return napravljen;
+    }
+
+    /**
+     * Odmah osvježi upozorenje o backupu, npr. poslije ručnog backupa, da ne ostane do sljedeće
+     * provjere za sat vremena (BUGOVI.md 26).
+     */
+    public void osvjeziUpozorenje() {
+        try {
+            osvjeziPravilo();
+        } catch (RuntimeException e) {
+            LOG.log(System.Logger.Level.WARNING, "NOT pravilo za backup: " + e.getMessage(), e);
+        }
     }
 
     private void osvjeziPravilo() {

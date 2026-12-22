@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,6 +50,18 @@ class BackupNotifikacijaPraviloTest {
         sat.pomjeri(Duration.ofHours(1));
         assertTrue(pravilo.provjeri());
         assertTrue(notifikacije.aktivne.get(BackupNotifikacijaPravilo.KLJUC).contains("7 dana"));
+    }
+
+    /** BUGOVI.md 26: provjera svakih sat vremena s istom porukom ne pravi novu obavijest ni toast. */
+    @Test
+    void istoUpozorenjeSeNeObjavljujeSvakogSata() throws Exception {
+        pravilo.provjeri();
+        sat.pomjeri(Duration.ofHours(1));
+        pravilo.provjeri();
+        sat.pomjeri(Duration.ofHours(1));
+        pravilo.provjeri();
+
+        assertEquals(1, notifikacije.brojObjava);
     }
 
     @Test

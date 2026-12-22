@@ -65,12 +65,23 @@ public class BackupController {
     private BackupService backupService;
     private ExcelBackupIzvoz excelIzvoz;
     private OdjavaKorisnika odjava;
+    private Runnable poslijeBackupa = () -> { };
 
     /**
      * Postavlja zavisnosti nakon učitavanja FXML-a.
      * {@code excelIzvoz} može biti {@code null} dok E-06 nije gotov; dugme je tada isključeno.
      */
     public void postavi(BackupService backupService, ExcelBackupIzvoz excelIzvoz, OdjavaKorisnika odjava) {
+        postavi(backupService, excelIzvoz, odjava, () -> { });
+    }
+
+    /**
+     * Kao gore; {@code poslijeBackupa} se pozove u pozadini poslije uspješnog ručnog backupa, da se
+     * upozorenje o starom backupu odmah skloni (BUGOVI.md 26).
+     */
+    public void postavi(BackupService backupService, ExcelBackupIzvoz excelIzvoz, OdjavaKorisnika odjava,
+                        Runnable poslijeBackupa) {
+        this.poslijeBackupa = poslijeBackupa == null ? () -> { } : poslijeBackupa;
         this.backupService = backupService;
         this.excelIzvoz = excelIzvoz;
         this.odjava = odjava;
@@ -94,8 +105,11 @@ public class BackupController {
 
     @FXML
     private void onNapraviBackup() {
-        pokreni("Pravim backup…", () -> backupService.napraviBackup(VrstaBackupa.RUCNI),
-                b -> poruka("Backup napravljen: " + b.imeFajla()));
+        pokreni("Pravim backup…", () -> {
+            BackupFajl b = backupService.napraviBackup(VrstaBackupa.RUCNI);
+            poslijeBackupa.run();
+            return b;
+        }, b -> poruka("Backup napravljen: " + b.imeFajla()));
     }
 
     @FXML

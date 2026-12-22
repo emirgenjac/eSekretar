@@ -184,7 +184,7 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 24. Dva korisnika istovremeno deaktiviraju jedan drugog
 
-- [ ] Kad dva prijavljena korisnika u isto vrijeme deaktiviraju jedan drugog (a drugih aktivnih naloga nema), obje izmjene prođu i ne ostane nijedan aktivan nalog. Niko se više ne može prijaviti.
+- [x] Kad dva prijavljena korisnika u isto vrijeme deaktiviraju jedan drugog (a drugih aktivnih naloga nema), obje izmjene prođu i ne ostane nijedan aktivan nalog. Niko se više ne može prijaviti.
 
 **Očekivano:** uvijek ostaje bar jedan aktivan nalog; druga izmjena dobije poruku "Mora ostati bar jedan aktivan nalog."
 
@@ -192,7 +192,7 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 25. Obavijest "Neplaćen prethodni mjesec" se vraća poslije svake uplate
 
-- [ ] Poslije svake snimljene uplate obavijest "Neplaćen prethodni mjesec" se ponovo objavi i iskoči toast, i kad ju je sekretarica obrisala ili pročitala, i kad uplata nema veze s tim mjesecom (spisak dužnika se nije promijenio).
+- [x] Poslije svake snimljene uplate obavijest "Neplaćen prethodni mjesec" se ponovo objavi i iskoči toast, i kad ju je sekretarica obrisala ili pročitala, i kad uplata nema veze s tim mjesecom (spisak dužnika se nije promijenio).
 
 **Očekivano:** obavijest se ponovo objavi samo kad se spisak promijeni; obrisana ili pročitana obavijest s istim tekstom se ne vraća.
 
@@ -200,7 +200,7 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 26. Upozorenje o starom backupu iskače svaki sat
 
-- [ ] Upozorenje "Backup" (nije podešen, nema backupa, posljednji je star N dana) se objavljuje sa toastom pri svakoj provjeri automatskog backupa, svakih sat vremena, i vraća se i kad je obrisano. Poslije ručnog backupa upozorenje ostaje do sljedeće provjere (do 1 h).
+- [x] Upozorenje "Backup" (nije podešen, nema backupa, posljednji je star N dana) se objavljuje sa toastom pri svakoj provjeri automatskog backupa, svakih sat vremena, i vraća se i kad je obrisano. Poslije ručnog backupa upozorenje ostaje do sljedeće provjere (do 1 h).
 
 **Očekivano:** ista poruka se ne objavljuje ponovo; poslije ručnog backupa ili vraćanja backupa upozorenje se odmah osvježi.
 

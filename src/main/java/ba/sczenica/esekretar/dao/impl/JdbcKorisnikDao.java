@@ -57,6 +57,11 @@ public class JdbcKorisnikDao extends JdbcBaseDao<Korisnik> implements KorisnikDa
     }
 
     @Override
+    public void zakljucajSve() {
+        query("SELECT " + KOLONE + " FROM korisnik FOR UPDATE");
+    }
+
+    @Override
     public Long insert(Korisnik k) {
         Long id = insertAndGetId("""
                 INSERT INTO korisnik (email, prikazno_ime, lozinka_hash, aktivan, mora_promijeniti_lozinku)

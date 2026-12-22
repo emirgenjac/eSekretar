@@ -77,7 +77,8 @@ public class UplataService {
         this.prijavaService = Objects.requireNonNull(prijavaService);
         this.tx = Objects.requireNonNull(tx);
         this.trenutniKorisnik = Objects.requireNonNull(trenutniKorisnik);
-        this.notifikacije = Objects.requireNonNull(notifikacije);
+        // Provjera ide poslije svake uplate; ista poruka se ne objavljuje ponovo (BUGOVI.md 25).
+        this.notifikacije = new ObjavaBezPonavljanja(notifikacije);
         this.sat = Objects.requireNonNull(sat);
         this.audit = Objects.requireNonNull(audit);
     }

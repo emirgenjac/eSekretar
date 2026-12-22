@@ -102,7 +102,12 @@ final class TestPomocnici {
     static final class Notifikacije implements NotifikacijaObjava {
         final Map<String, String> aktivne = new LinkedHashMap<>();
 
-        @Override public void objavi(String kljuc, String naslov, String poruka) { aktivne.put(kljuc, poruka); }
+        int brojObjava;
+
+        @Override public void objavi(String kljuc, String naslov, String poruka) {
+            aktivne.put(kljuc, poruka);
+            brojObjava++;
+        }
         @Override public void ukloni(String kljuc) { aktivne.remove(kljuc); }
     }
 

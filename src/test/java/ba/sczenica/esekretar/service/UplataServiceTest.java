@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -285,6 +286,25 @@ class UplataServiceTest {
         when(uplataDao.findByGodina(AG_ID)).thenReturn(List.of(new Uplata(1L, 10, CIJENA, DANAS)));
         assertEquals(0, servis.provjeriNeplacenPrethodniMjesec());
         verify(notifikacije).ukloni(UplataService.KLJUC_NEPLACEN);
+    }
+
+    /** BUGOVI.md 25: poslije uplate koja ne mijenja spisak dužnika obavijest se ne objavljuje ponovo. */
+    @Test
+    void istiSpisakDuznikaSeNeObjavljujePonovo() {
+        when(uplataDao.findBoravci(AG_ID)).thenReturn(List.of(
+                boravak(1L, LocalDate.of(2026, 10, 1), null),
+                boravak(2L, LocalDate.of(2026, 11, 4), null)));
+        when(uplataDao.findByGodina(AG_ID)).thenReturn(List.of());
+
+        servis.provjeriNeplacenPrethodniMjesec();
+        servis.provjeriNeplacenPrethodniMjesec();
+        verify(notifikacije, times(1)).objavi(eq(UplataService.KLJUC_NEPLACEN), anyString(), anyString());
+
+        when(uplataDao.findBoravci(AG_ID)).thenReturn(List.of(
+                boravak(1L, LocalDate.of(2026, 10, 1), null),
+                boravak(2L, LocalDate.of(2026, 10, 1), null)));
+        servis.provjeriNeplacenPrethodniMjesec();
+        verify(notifikacije, times(2)).objavi(eq(UplataService.KLJUC_NEPLACEN), anyString(), anyString());
     }
 
     @Test

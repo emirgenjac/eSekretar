@@ -212,7 +212,7 @@ public class MainController {
             } else {
                 appContext.navigator().showMain();
             }
-        });
+        }, appContext.automatskiBackup()::osvjeziUpozorenje);
     }
 
     @FXML
