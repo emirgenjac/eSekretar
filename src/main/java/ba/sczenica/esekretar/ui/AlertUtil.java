@@ -16,12 +16,28 @@ public final class AlertUtil {
     private AlertUtil() {
     }
 
-    /** Alert s dugmadi na bosanskom: potvrda ima "U redu" i "Odustani", ostali samo "U redu". */
+    /**
+     * Alert s dugmadi i naslovom na bosanskom: potvrda ima "U redu" i "Odustani", ostali samo "U redu".
+     * Naslov prozora je zadano "Greška", "Upozorenje", "Obavještenje" ili "Potvrda" umjesto JavaFX
+     * "Error", "Warning", "Information" i "Confirmation"; pozivalac ga može promijeniti.
+     */
     public static Alert alert(Alert.AlertType type, String message) {
         Alert alert = type == Alert.AlertType.CONFIRMATION
                 ? new Alert(type, message, U_REDU, ODUSTANI)
                 : new Alert(type, message, U_REDU);
+        alert.setTitle(naslov(type));
         return alert;
+    }
+
+    /** Zadani naslov prozora za vrstu poruke. */
+    static String naslov(Alert.AlertType type) {
+        return switch (type) {
+            case ERROR -> "Greška";
+            case WARNING -> "Upozorenje";
+            case CONFIRMATION -> "Potvrda";
+            case INFORMATION -> "Obavještenje";
+            case NONE -> "";
+        };
     }
 
     public static void info(String title, String message) {

@@ -22,6 +22,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -47,6 +48,10 @@ public class CustomUpitController {
 
     @FXML
     private Label lblGodina;
+    @FXML
+    private ScrollPane gornjiDio;
+    @FXML
+    private VBox izborUpita;
     @FXML
     private FlowPane kolone;
     @FXML
@@ -79,6 +84,9 @@ public class CustomUpitController {
             kolone.getChildren().add(dugme);
             koloneDugmad.add(dugme);
         }
+        // Dio s kolonama i filterima traži onoliko visine koliko mu stvarno treba za trenutnu širinu;
+        // kad nema mjesta, skrola se, a ostatak prostora dobija tabela rezultata.
+        gornjiDio.prefViewportHeightProperty().bind(izborUpita.heightProperty());
         osvjeziGodinu();
         osvjeziSablone(null);
     }

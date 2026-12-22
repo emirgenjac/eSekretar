@@ -60,6 +60,7 @@ public class BackupController {
     @FXML private Button vratiButton;
     @FXML private ProgressIndicator napredak;
     @FXML private Label porukaLabel;
+    @FXML private Label upozorenjeLabel;
 
     private BackupService backupService;
     private ExcelBackupIzvoz excelIzvoz;
@@ -87,6 +88,8 @@ public class BackupController {
                 tabela.getSelectionModel().selectedItemProperty().isNull(), napredak.visibleProperty()));
         napraviButton.disableProperty().bind(napredak.visibleProperty());
         napredak.setVisible(false);
+        upozorenjeLabel.managedProperty().bind(upozorenjeLabel.visibleProperty());
+        upozorenjeLabel.setVisible(false);
     }
 
     @FXML
@@ -113,8 +116,8 @@ public class BackupController {
 
     @FXML
     private void onOtvoriFolder() {
-        Path folder = backupService.folderBackupa();
         pokreni(null, () -> {
+            Path folder = backupService.folderBackupa();
             Files.createDirectories(folder);
             if (!Desktop.isDesktopSupported()) {
                 throw new BackupException("Otvaranje foldera nije podržano na ovom računaru: " + folder);
@@ -195,11 +198,33 @@ public class BackupController {
             }
         };
         t.setOnSucceeded(e -> prikazi(t.getValue()));
-        t.setOnFailed(e -> greska(t.getException()));
+        t.setOnFailed(e -> {
+            if (t.getException() instanceof IllegalStateException nepodeseno) {
+                prikaziNepodeseno(nepodeseno.getMessage());
+            } else {
+                greska(t.getException());
+            }
+        });
         pokreniNit(t);
     }
 
+    /**
+     * Backup još nije podešen u Postavkama (npr. svježa instalacija): poruka ostaje na ekranu
+     * umjesto prozora s greškom pri svakom otvaranju.
+     */
+    private void prikaziNepodeseno(String razlog) {
+        upozorenjeLabel.setText("Backup još nije podešen. " + razlog
+                + " Tamo unesite i putanju do mysqldump.");
+        upozorenjeLabel.setVisible(true);
+        tabela.getItems().clear();
+        posljednjiLabel.setText("—");
+        posljednjiStatusLabel.setText("backup nije podešen");
+        sljedeciLabel.setText("—");
+        intervalLabel.setText("—");
+    }
+
     private void prikazi(Stanje s) {
+        upozorenjeLabel.setVisible(false);
         tabela.getItems().setAll(s.backupi());
         if (s.backupi().isEmpty()) {
             posljednjiLabel.setText("—");
@@ -240,6 +265,7 @@ public class BackupController {
     private void greska(Throwable e) {
         poruka("");
         Alert a = AlertUtil.alert(Alert.AlertType.ERROR, e == null ? "Nepoznata greška" : e.getMessage());
+        a.setTitle("Greška");
         a.setHeaderText("Backup / restore");
         a.initOwner(prozor());
         a.show();

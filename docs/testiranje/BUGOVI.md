@@ -160,7 +160,7 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 21. Ekran Backup bez podešenog foldera iskače grešku
 
-- [ ] Na svježoj instalaciji (folder backupa nije podešen) svako otvaranje ekrana Backup iskoči prozor s greškom "Folder backupa nije postavljen u Postavkama.", a prozor ima naslov "Error" na engleskom. Poslije neuspjelog "Napravi backup sada" iskoče dva prozora.
+- [x] Na svježoj instalaciji (folder backupa nije podešen) svako otvaranje ekrana Backup iskoči prozor s greškom "Folder backupa nije postavljen u Postavkama.", a prozor ima naslov "Error" na engleskom. Poslije neuspjelog "Napravi backup sada" iskoče dva prozora.
 
 **Očekivano:** ekran se otvori bez iskačućeg prozora i na sebi kaže da backup nije podešen i gdje se podešava. Prozori s greškom imaju naslov na bosanskom.
 
@@ -168,7 +168,7 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 22. Custom upit ne stane u početni prozor
 
-- [ ] Pri početnoj veličini prozora (1100x700) dugmad su odsječena ("Pokr…", "Sačuvaj šab…", "Uči…", "Obriši šabl…"), a s dva filtera tabela rezultata nema mjesta: vidi se samo zaglavlje i "Redova: 5".
+- [x] Pri početnoj veličini prozora (1100x700) dugmad su odsječena ("Pokr…", "Sačuvaj šab…", "Uči…", "Obriši šabl…"), a s dva filtera tabela rezultata nema mjesta: vidi se samo zaglavlje i "Redova: 5".
 
 **Očekivano:** dugmad se vide cijela, a rezultat ima mjesta za redove i kad je prozor mali (kolone i filteri se tada skrolaju).
 
@@ -176,7 +176,7 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 23. Prazna tabela uvoza piše "No content in table"
 
-- [ ] Na ekranu Uvoz Excel prazna tabela prije učitavanja fajla piše "No content in table" na engleskom.
+- [x] Na ekranu Uvoz Excel prazna tabela prije učitavanja fajla piše "No content in table" na engleskom.
 
 **Očekivano:** poruka na bosanskom, npr. "Odaberite fajl i kliknite „Učitaj i pregledaj“."
 

@@ -62,3 +62,11 @@
 .radio-button {
     -fx-background-color: transparent;
 }
+
+/* Traka upozorenja na ekranima koji ne učitavaju uplate.css (npr. Backup nije podešen). */
+.upozorenje-traka {
+    -fx-background-color: #fffbeb;
+    -fx-border-color: #fcd34d;
+    -fx-text-fill: #92400e;
+    -fx-padding: 8 12;
+}
