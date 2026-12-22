@@ -49,7 +49,7 @@ public class IzvjestajiController {
             "Uplate po mjesecima X–VII, uplaćeno i dug na današnji dan (isti obračun kao ekran Uplate).",
             VrstaIzvjestaja.STATISTIKA,
             "Prijave po statusu, smješteni po spolu, kantonu i fakultetu, popunjenost soba i uplate.",
-            VrstaIzvjestaja.MINISTARSTVO, "Kolone tačno po SRS §8.5, format D-07; strani studenti ne ulaze. "
+            VrstaIzvjestaja.MINISTARSTVO, "Spisak smještenih studenata za ministarstvo; strani studenti ne ulaze. "
                     + "Prije izvoza se provjerava da li nekome fale podaci.");
 
     private final IzvjestajService izvjestajService;
@@ -139,7 +139,7 @@ public class IzvjestajiController {
         chipovi.getChildren().forEach(n -> ((ToggleButton) n).setSelected(n.getUserData() == v));
         godinaPolje.setDisable(!v.zavisiOdGodine());
         obuhvatPolje.setDisable(!v.imaObuhvat());
-        napomena.setText(NAPOMENE.get(v) + " Svaki izvještaj se izvozi u PDF i .xlsx; izvoz radi u pozadini.");
+        napomena.setText(NAPOMENE.get(v) + " Izvještaj se može izvesti u PDF i Excel.");
         prikazi();
     }
 
