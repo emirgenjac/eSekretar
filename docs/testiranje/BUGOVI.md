@@ -241,3 +241,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 **Očekivano:** prozor se poveća za poruku i sva dugmad se vide. Kad poruka nestane, vrati se na početnu visinu.
 
 **Gdje:** `UnosUplateDijalogController.prilagodiProzor`. Provjereno u `UplatePrikazTest`.
+
+## 31. Poruka o grešci odsiječe dugmad i u drugim prozorima
+
+- [ ] U "Primi i zaduži sobu" klik na "Primi i zaduži sobu" bez izabrane sobe pokaže poruku "Izaberite sobu.", ali prozor ostane iste visine, pa je donji dio dugmadi odsječen. Isto se desi u zaduženju, premještaju i razduženju, a uz dužu poruku i u "Nova soba" i "Odbij".
+
+**Očekivano:** prozor se poveća za poruku i sva dugmad se vide.
+
+**Gdje:** dijalozi u `controller` koji imaju `greskaLabel`.
