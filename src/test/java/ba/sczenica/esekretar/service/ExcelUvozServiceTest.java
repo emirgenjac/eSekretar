@@ -21,9 +21,11 @@ import ba.sczenica.esekretar.dao.SobaDao;
 import ba.sczenica.esekretar.excel.ExcelRed;
 import ba.sczenica.esekretar.model.AkademskaGodina;
 import ba.sczenica.esekretar.model.Kanton;
+import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.Prijava;
 import ba.sczenica.esekretar.model.RazlogRazduzenja;
 import ba.sczenica.esekretar.model.Soba;
+import ba.sczenica.esekretar.model.Spol;
 import ba.sczenica.esekretar.model.StatusSobe;
 import ba.sczenica.esekretar.model.Student;
 import ba.sczenica.esekretar.util.TransactionManager;
@@ -292,9 +294,10 @@ class ExcelUvozServiceTest {
         assertEquals(4, servis.uvezi(godina(), redovi));
         ArgumentCaptor<Prijava> prijava = ArgumentCaptor.forClass(Prijava.class);
         verify(prijave, times(4)).kreiraj(prijava.capture());
-        assertNull(prijava.getAllValues().get(0).getBrojUgovora());
+        // Prvi se uvozi razduženi, pa ostali redom iz fajla
+        assertNull(prijava.getAllValues().get(1).getBrojUgovora());
         assertEquals("UG-2", prijava.getAllValues().get(3).getBrojUgovora());
-        verify(smjestaj).zaduzi(eq(20L), any(), any(), any(), any());
+        verify(smjestaj).zaduzi(eq(21L), any(), any(), any(), any());
         verify(smjestaj).zaduzi(eq(23L), any(), any(), any(), any());
         verify(smjestaj, times(2)).zaduzi(any(), any(), any(), any(), any());
         verify(uplate, never()).evidentiraj(any(), org.mockito.ArgumentMatchers.anyInt(), any(), any());
@@ -308,6 +311,48 @@ class ExcelUvozServiceTest {
         servis.validiraj(List.of(red), godina());
 
         assertTrue(red.ispravan(), red.status());
+    }
+
+    /** BUGOVI.md 33: iseljeni ne zauzima mjesto onima koji su poslije njega popunili sobu. */
+    @Test
+    void razduzeniSeUvoziPrijeAktivnihIzIsteSobe() {
+        when(tx.inTransaction(org.mockito.ArgumentMatchers.<Supplier<Integer>>any()))
+                .thenAnswer(poziv -> poziv.<Supplier<Integer>>getArgument(0).get());
+        when(studenti.kreiraj(any())).thenReturn(10L, 11L);
+        when(prijave.kreiraj(any())).thenReturn(20L, 21L);
+        when(uplate.getCijena(3L)).thenReturn(new BigDecimal("165.00"));
+        Soba soba = soba("19");
+        soba.setKapacitet(1);
+        when(sobaDao.findAll()).thenReturn(List.of(soba));
+        when(sobaDao.findByBroj("19")).thenReturn(Optional.of(soba));
+        ExcelRed aktivni = redUSobi(2, false, "1234567890123", LocalDate.of(2026, 11, 1));
+        ExcelRed iseljena = redUSobi(2, true, "1234567890124", LocalDate.of(2026, 10, 1));
+        iseljena.spol("Z");
+        iseljena.uplate().put(10, new BigDecimal("165"));
+        List<ExcelRed> redovi = List.of(aktivni, iseljena);
+
+        servis.validiraj(redovi, godina());
+
+        assertTrue(aktivni.ispravan(), aktivni.status());
+        assertTrue(iseljena.ispravan(), iseljena.status());
+        assertEquals(2, servis.uvezi(godina(), redovi));
+        InOrder redoslijed = inOrder(smjestaj, uplate);
+        redoslijed.verify(smjestaj).zaduzi(eq(20L), any(), eq(LocalDate.of(2026, 10, 1)), any(), any());
+        redoslijed.verify(smjestaj).razduzi(eq(20L), eq(DANAS), any(), any());
+        redoslijed.verify(uplate).evidentiraj(eq(20L), eq(10), any(), any());
+        redoslijed.verify(smjestaj).zaduzi(eq(21L), any(), eq(LocalDate.of(2026, 11, 1)), any(), any());
+    }
+
+    @Test
+    void razduzeniNeUlaziUSobuKojaJeVecPunaUBazi() {
+        Soba soba = soba("19");
+        when(sobaDao.findAll()).thenReturn(List.of(soba));
+        when(sobaDao.findPopunjenost()).thenReturn(List.of(new PopunjenostSobe(soba, 3, Spol.M)));
+        ExcelRed red = redUSobi(2, true, "1234567890123", LocalDate.of(2026, 10, 1));
+
+        servis.validiraj(List.of(red), godina());
+
+        assertEquals(List.of("soba je puna"), red.greske());
     }
 
     private static Soba soba(String broj) {

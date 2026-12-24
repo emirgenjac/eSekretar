@@ -257,3 +257,11 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 **Očekivano:** to je greška tog reda i vidi se već u pregledu. Student se uveze bez broja ugovora, odnosno bez sobe i uplata, a svi drugi redovi se uvezu cijeli.
 
 **Gdje:** `ExcelUvozService.validiraj` i `provjeriSobu`, `PrijavaService.postojiUgovor`. Provjereno u `ExcelUvozServiceTest`.
+
+## 33. Iseljeni student se uveze bez sobe i uplata ako mu je soba kasnije popunjena
+
+- [x] U Excelu je student u sheetu "razduzeni", a njegovu sobu su poslije popunili drugi iz sheeta "aktivni". Pregled prijavi "soba je puna" (ili "u sobi je drugi spol"), pa se iseljeni uveze bez sobe i bez uplata.
+
+**Očekivano:** iseljeni ne zauzima mjesto onima koji su sada u sobi. Uveze se sa svojom sobom i uplatama, i vodi se kao razdužen.
+
+**Gdje:** `ExcelUvozService.uvezi` (razduženi se uvoze prvi) i `validiraj`. Provjereno u `ExcelUvozServiceTest`.
