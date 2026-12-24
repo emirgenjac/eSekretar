@@ -252,8 +252,8 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 32. Uvoz Excela cijeli stane i zbog ugovora, sobe ili datuma jednog studenta
 
-- [ ] Ako u Excelu jedan student ima broj ugovora koji već postoji u bazi za tu akademsku godinu, sobu koja nije u upotrebi, ili je razdužen a datum zaduženja mu je poslije današnjeg dana, ne uveze se niko. Pregled prije uvoza za taj red piše "OK".
+- [x] Ako u Excelu jedan student ima broj ugovora koji već postoji u bazi za tu akademsku godinu, sobu koja nije u upotrebi, ili je razdužen a datum zaduženja mu je poslije današnjeg dana, ne uveze se niko. Pregled prije uvoza za taj red piše "OK".
 
 **Očekivano:** to je greška tog reda i vidi se već u pregledu. Student se uveze bez broja ugovora, odnosno bez sobe i uplata, a svi drugi redovi se uvezu cijeli.
 
-**Gdje:** `ExcelUvozService`.
+**Gdje:** `ExcelUvozService.validiraj` i `provjeriSobu`, `PrijavaService.postojiUgovor`. Provjereno u `ExcelUvozServiceTest`.

@@ -220,6 +220,11 @@ public class PrijavaService {
         return historijaDao.findByPrijava(prijavaId);
     }
 
+    /** Da li je broj ugovora već zauzet u toj AG; uvoz Excela time provjerava redove prije upisa. */
+    public boolean postojiUgovor(Long godinaId, String brojUgovora) {
+        return prijavaDao.existsBrojUgovora(godinaId, brojUgovora, null);
+    }
+
     private void provjeriUgovor(Prijava p) {
         if (p.getBrojUgovora() != null
                 && prijavaDao.existsBrojUgovora(p.getAkademskaGodinaId(), p.getBrojUgovora(), p.getId())) {

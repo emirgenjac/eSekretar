@@ -12,6 +12,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -20,8 +21,10 @@ import ba.sczenica.esekretar.dao.SobaDao;
 import ba.sczenica.esekretar.excel.ExcelRed;
 import ba.sczenica.esekretar.model.AkademskaGodina;
 import ba.sczenica.esekretar.model.Kanton;
+import ba.sczenica.esekretar.model.Prijava;
 import ba.sczenica.esekretar.model.RazlogRazduzenja;
 import ba.sczenica.esekretar.model.Soba;
+import ba.sczenica.esekretar.model.StatusSobe;
 import ba.sczenica.esekretar.model.Student;
 import ba.sczenica.esekretar.util.TransactionManager;
 import java.math.BigDecimal;
@@ -255,6 +258,56 @@ class ExcelUvozServiceTest {
         servis.validiraj(List.of(red), godina());
 
         assertEquals(List.of("uplata za mjesec 1, a student tada nije bio u domu"), red.greske());
+    }
+
+    /** BUGOVI.md 32: zauzet ugovor, soba van upotrebe i budući datum su greške reda, a ne prekid uvoza. */
+    @Test
+    void ugovorSobaIDatumSuGreskeRedaAOstaloSeUvozi() {
+        when(tx.inTransaction(org.mockito.ArgumentMatchers.<Supplier<Integer>>any()))
+                .thenAnswer(poziv -> poziv.<Supplier<Integer>>getArgument(0).get());
+        when(studenti.kreiraj(any())).thenReturn(10L, 11L, 12L, 13L);
+        when(prijave.kreiraj(any())).thenReturn(20L, 21L, 22L, 23L);
+        when(prijave.postojiUgovor(3L, "UG-1")).thenReturn(true);
+        Soba soba = soba("19");
+        Soba neaktivna = soba("20");
+        neaktivna.setStatus(StatusSobe.RENOVIRANJE);
+        when(sobaDao.findAll()).thenReturn(List.of(soba, neaktivna));
+        when(sobaDao.findByBroj("19")).thenReturn(Optional.of(soba));
+        ExcelRed ugovor = redUSobi(2, false, "1234567890123", LocalDate.of(2026, 10, 1));
+        ugovor.brojUgovora("UG-1");
+        ExcelRed vanUpotrebe = redUSobi(3, false, "1234567890124", LocalDate.of(2026, 10, 1));
+        vanUpotrebe.soba("20");
+        vanUpotrebe.uplate().put(10, new BigDecimal("165"));
+        ExcelRed buduci = redUSobi(2, true, "1234567890125", DANAS.plusDays(1));
+        ExcelRed dobar = redUSobi(4, false, "1234567890126", LocalDate.of(2026, 10, 1));
+        dobar.brojUgovora("UG-2");
+        List<ExcelRed> redovi = List.of(ugovor, vanUpotrebe, buduci, dobar);
+
+        servis.validiraj(redovi, godina());
+
+        assertEquals(List.of("broj ugovora već postoji u bazi"), ugovor.greske());
+        assertEquals(List.of("soba nije u upotrebi"), vanUpotrebe.greske());
+        assertEquals(List.of("razduženi student ima datum zaduženja u budućnosti"), buduci.greske());
+        assertTrue(dobar.ispravan(), dobar.status());
+        assertEquals(4, servis.uvezi(godina(), redovi));
+        ArgumentCaptor<Prijava> prijava = ArgumentCaptor.forClass(Prijava.class);
+        verify(prijave, times(4)).kreiraj(prijava.capture());
+        assertNull(prijava.getAllValues().get(0).getBrojUgovora());
+        assertEquals("UG-2", prijava.getAllValues().get(3).getBrojUgovora());
+        verify(smjestaj).zaduzi(eq(20L), any(), any(), any(), any());
+        verify(smjestaj).zaduzi(eq(23L), any(), any(), any(), any());
+        verify(smjestaj, times(2)).zaduzi(any(), any(), any(), any(), any());
+        verify(uplate, never()).evidentiraj(any(), org.mockito.ArgumentMatchers.anyInt(), any(), any());
+    }
+
+    @Test
+    void razduzenNaDanUvozaJeIspravan() {
+        when(sobaDao.findAll()).thenReturn(List.of(soba("19")));
+        ExcelRed red = redUSobi(2, true, "1234567890123", DANAS);
+
+        servis.validiraj(List.of(red), godina());
+
+        assertTrue(red.ispravan(), red.status());
     }
 
     private static Soba soba(String broj) {
