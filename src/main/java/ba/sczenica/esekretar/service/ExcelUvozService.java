@@ -55,7 +55,8 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
             "UVOZ_UGOVOR", "UVOZ_UGOVOR_DUZINA", "UVOZ_SOBA", "UVOZ_SOBA_PUNA", "UVOZ_SOBA_SPOL",
             "UVOZ_DATUM", "UVOZ_DATUM_AG", "UVOZ_RAZDUZEN", "UVOZ_TELEFON", "UVOZ_TELEFON_RODITELJ",
             "UVOZ_LICNA", "UVOZ_ADRESA", "UVOZ_OPCINA", "UVOZ_RODITELJ", "UVOZ_FAKULTET",
-            "UVOZ_CIKLUS", "UVOZ_TRAJANJE", "UVOZ_UPIS", "UVOZ_KARTICA");
+            "UVOZ_CIKLUS", "UVOZ_TRAJANJE", "UVOZ_UPIS", "UVOZ_KARTICA", "UVOZ_UGOVOR_BAZA",
+            "UVOZ_SOBA_UPOTREBA", "UVOZ_RAZDUZEN_DATUM");
 
     /** Greške uplata imaju svoj ključ po mjesecu, da jedan mjesec ne prepiše obavijest drugog. */
     private static final List<String> KLJUCEVI_UPLATA =
@@ -212,6 +213,9 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
                 red.greska("broj ugovora ima više od 50 znakova");
             } else if (red.brojUgovora() != null && !ugovori.add(red.brojUgovora().toLowerCase(Locale.ROOT))) {
                 red.greska("broj ugovora se ponavlja u fajlu");
+            } else if (red.brojUgovora() != null && mozeSeUvesti(red)
+                    && prijave.postojiUgovor(godina.getId(), red.brojUgovora())) {
+                red.greska("broj ugovora već postoji u bazi");
             }
             predugo(red, red.telefon(), 30, "telefon ima više od 30 znakova");
             predugo(red, red.brojLicne(), 20, "broj lične ima više od 20 znakova");
@@ -273,14 +277,18 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
         Soba soba = poBroju.get(broj);
         if (soba == null) {
             red.greska("soba ne postoji");
+        } else if (!soba.getStatus().uUpotrebi()) {
+            red.greska("soba nije u upotrebi");
         }
         boolean datumOk = red.datumZaduzenja() != null && uPeriodu(red.datumZaduzenja(), godina);
         if (red.datumZaduzenja() == null) {
             red.greska("uz sobu treba datum zaduženja");
         } else if (!datumOk) {
             red.greska("datum zaduženja nije u periodu akademske godine");
+        } else if (red.razduzeniSheet() && red.datumZaduzenja().isAfter(datumRazduzenja(godina))) {
+            red.greska("razduženi student ima datum zaduženja u budućnosti");
         }
-        if (soba == null || !datumOk || !mozeSeUvesti(red)) {
+        if (soba == null || !datumOk || !mozeSeUvesti(red) || !smjestajSeUvozi(red)) {
             return;
         }
         Spol spolReda = spol(red.spol());
@@ -548,12 +556,15 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
             case "e-mail nije ispravan" -> "UVOZ_EMAIL";
             case "e-mail ima više od 150 znakova" -> "UVOZ_EMAIL_DUZINA";
             case "broj ugovora se ponavlja u fajlu" -> "UVOZ_UGOVOR";
+            case "broj ugovora već postoji u bazi" -> "UVOZ_UGOVOR_BAZA";
             case "broj ugovora ima više od 50 znakova" -> "UVOZ_UGOVOR_DUZINA";
             case "soba ne postoji" -> "UVOZ_SOBA";
+            case "soba nije u upotrebi" -> "UVOZ_SOBA_UPOTREBA";
             case "soba je puna" -> "UVOZ_SOBA_PUNA";
             case "u sobi je drugi spol" -> "UVOZ_SOBA_SPOL";
             case "uz sobu treba datum zaduženja" -> "UVOZ_DATUM";
             case "datum zaduženja nije u periodu akademske godine" -> "UVOZ_DATUM_AG";
+            case "razduženi student ima datum zaduženja u budućnosti" -> "UVOZ_RAZDUZEN_DATUM";
             case "razduženi sheet traži sobu" -> "UVOZ_RAZDUZEN";
             case "telefon ima više od 30 znakova" -> "UVOZ_TELEFON";
             case "telefon roditelja ima više od 30 znakova" -> "UVOZ_TELEFON_RODITELJ";
