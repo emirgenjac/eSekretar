@@ -3,9 +3,11 @@ package ba.sczenica.esekretar.service;
 import ba.sczenica.esekretar.dao.ExcelPregledDao;
 import ba.sczenica.esekretar.dao.SobaDao;
 import ba.sczenica.esekretar.excel.ExcelCitaoc;
+import ba.sczenica.esekretar.excel.ExcelKolone;
 import ba.sczenica.esekretar.excel.ExcelPisac;
 import ba.sczenica.esekretar.excel.ExcelRed;
 import ba.sczenica.esekretar.model.AkademskaGodina;
+import ba.sczenica.esekretar.model.Boravak;
 import ba.sczenica.esekretar.model.Kanton;
 import ba.sczenica.esekretar.model.PopunjenostSobe;
 import ba.sczenica.esekretar.model.Prijava;
@@ -20,6 +22,7 @@ import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -44,6 +47,7 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
         @Override public void objavi(String kljuc, String naslov, String poruka) { }
         @Override public void ukloni(String kljuc) { }
     };
+    private static final String UPLATA_ZA_MJESEC = "uplata za mjesec ";
     /** Stabilni tipovi zvonceta. Ponovni uvoz ažurira istu nepročitanu obavijest. */
     private static final List<String> POZNATI_KLJUCEVI = List.of(
             "UVOZ_IME", "UVOZ_IME_OBLIK", "UVOZ_IME_DUZINA", "UVOZ_JMBG", "UVOZ_JMBG_FAJL",
@@ -52,6 +56,10 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
             "UVOZ_DATUM", "UVOZ_DATUM_AG", "UVOZ_RAZDUZEN", "UVOZ_TELEFON", "UVOZ_TELEFON_RODITELJ",
             "UVOZ_LICNA", "UVOZ_ADRESA", "UVOZ_OPCINA", "UVOZ_RODITELJ", "UVOZ_FAKULTET",
             "UVOZ_CIKLUS", "UVOZ_TRAJANJE", "UVOZ_UPIS", "UVOZ_KARTICA");
+
+    /** Greške uplata imaju svoj ključ po mjesecu, da jedan mjesec ne prepiše obavijest drugog. */
+    private static final List<String> KLJUCEVI_UPLATA =
+            List.of("UVOZ_UPLATA_IZNOS_", "UVOZ_UPLATA_BORAVAK_", "UVOZ_UPLATA_FORMAT_");
 
     private final StudentService studenti;
     private final PrijavaService prijave;
@@ -227,6 +235,33 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
                 red.greska("razduženi sheet traži sobu");
             }
         }
+        provjeriUplate(redovi, godina);
+    }
+
+    /**
+     * Ista pravila kao {@link UplataService#evidentiraj}: tačno cijena AG i samo mjesec u kojem je student
+     * bio u domu. Provjera ide prije upisa, da jedna pogrešna uplata ne zaustavi uvoz svih redova.
+     */
+    private void provjeriUplate(List<ExcelRed> redovi, AkademskaGodina godina) {
+        List<ExcelRed> saUplatama = redovi.stream()
+                .filter(r -> !r.uplate().isEmpty() && smjestajSeUvozi(r))
+                .toList();
+        if (saUplatama.isEmpty()) {
+            return;
+        }
+        BigDecimal cijena = uplate.getCijena(godina.getId());
+        for (ExcelRed red : saUplatama) {
+            Boravak boravak = new Boravak(null, red.prezime(), red.ime(), red.imeRoditelja(), red.soba(),
+                    red.datumZaduzenja(), red.razduzeniSheet() ? datumRazduzenja(godina) : null);
+            red.uplate().forEach((mjesec, iznos) -> {
+                if (!ObracunUplata.boravio(mjesecAg(mjesec, godina), List.of(boravak), godina)) {
+                    red.pogresnaUplata(mjesec, uplataVanBoravka(mjesec));
+                } else if (iznos.compareTo(cijena) != 0) {
+                    red.pogresnaUplata(mjesec, UPLATA_ZA_MJESEC + mjesec + " nije tačno "
+                            + Izmjene.prikaz(cijena) + " KM");
+                }
+            });
+        }
     }
 
     private void provjeriSobu(ExcelRed red, AkademskaGodina godina, Map<String, Soba> poBroju,
@@ -307,20 +342,20 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
         prijava.setFakultetskoUvjerenje(red.fakultetsko());
         Long prijavaId = prijave.kreiraj(prijava);
 
-        if (red.soba() != null && red.greske().stream().noneMatch(ExcelUvozService::kvariSmjestaj)) {
+        if (smjestajSeUvozi(red)) {
             Soba soba = sobaDao.findByBroj(red.soba()).orElseThrow(
                     () -> new PoslovnoPraviloException("Soba " + red.soba() + " ne postoji."));
             smjestaj.zaduzi(prijavaId, soba.getId(), red.datumZaduzenja(), kartica, null);
             if (red.razduzeniSheet()) {
-                // Razduženje ne može biti u budućnosti: za tekuću AG uzima se današnji dan, inače kraj AG.
-                LocalDate danas = LocalDate.now(sat);
-                LocalDate datum = godina.getDatumDo().isAfter(danas) ? danas : godina.getDatumDo();
-                smjestaj.razduzi(prijavaId, datum, RazlogRazduzenja.KRAJ_GODINE, "Uvoz sheeta razduzeni");
+                smjestaj.razduzi(prijavaId, datumRazduzenja(godina), RazlogRazduzenja.KRAJ_GODINE, "Uvoz sheeta razduzeni");
             }
             int godinaOd = godina.getDatumOd().getYear();
             LocalDate danas = LocalDate.now(sat);
             for (Map.Entry<Integer, BigDecimal> uplata : red.uplate().entrySet()) {
                 int mjesec = uplata.getKey();
+                if (red.jePogresnaUplata(mjesec)) {
+                    continue;
+                }
                 uplate.evidentiraj(prijavaId, mjesec, uplata.getValue(),
                         datumUplate(mjesec, godinaOd, danas));
             }
@@ -356,9 +391,30 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
      * Ako taj dan još nije došao, uplata se vodi na dan uvoza: ručni unos ne prima budući datum.
      */
     static LocalDate datumUplate(int mjesec, int godinaOd, LocalDate danas) {
-        int kalendar = mjesec >= 10 ? godinaOd : godinaOd + 1;
-        LocalDate prvi = LocalDate.of(kalendar, mjesec, 1);
+        LocalDate prvi = mjesecOd(mjesec, godinaOd).atDay(1);
         return prvi.isAfter(danas) ? danas : prvi;
+    }
+
+    private static YearMonth mjesecAg(int mjesec, AkademskaGodina godina) {
+        return mjesecOd(mjesec, godina.getDatumOd().getYear());
+    }
+
+    private static YearMonth mjesecOd(int mjesec, int godinaOd) {
+        return YearMonth.of(mjesec >= 10 ? godinaOd : godinaOd + 1, mjesec);
+    }
+
+    /** Razduženje ne može biti u budućnosti: za tekuću AG uzima se današnji dan, inače kraj AG. */
+    private LocalDate datumRazduzenja(AkademskaGodina godina) {
+        LocalDate danas = LocalDate.now(sat);
+        return godina.getDatumDo().isAfter(danas) ? danas : godina.getDatumDo();
+    }
+
+    private static boolean smjestajSeUvozi(ExcelRed red) {
+        return red.soba() != null && red.greske().stream().noneMatch(ExcelUvozService::kvariSmjestaj);
+    }
+
+    private static String uplataVanBoravka(int mjesec) {
+        return UPLATA_ZA_MJESEC + mjesec + ", a student tada nije bio u domu";
     }
 
     private static boolean uPeriodu(LocalDate datum, AkademskaGodina godina) {
@@ -434,6 +490,13 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
                 obavijesti.ukloni(kljuc);
             }
         }
+        for (String kljuc : KLJUCEVI_UPLATA) {
+            for (int mjesec : ExcelKolone.MJESECI) {
+                if (!aktivni.contains(kljuc + mjesec)) {
+                    obavijesti.ukloni(kljuc + mjesec);
+                }
+            }
+        }
         for (Map.Entry<String, List<ExcelRed>> grupa : grupe.entrySet()) {
             obavijesti.objavi(kljucGreske(grupa.getKey()), skrati("Uvoz: " + grupa.getKey(), 200),
                     porukaGreske(grupa.getValue()));
@@ -466,6 +529,13 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
     }
 
     private static String kljucGreske(String greska) {
+        if (greska.startsWith(UPLATA_ZA_MJESEC)) {
+            String mjesec = greska.substring(UPLATA_ZA_MJESEC.length()).split("\\D", 2)[0];
+            if (greska.endsWith("nije iznos")) {
+                return "UVOZ_UPLATA_FORMAT_" + mjesec;
+            }
+            return (greska.endsWith("nije bio u domu") ? "UVOZ_UPLATA_BORAVAK_" : "UVOZ_UPLATA_IZNOS_") + mjesec;
+        }
         String kljuc = switch (greska) {
             case "nema ime i prezime" -> "UVOZ_IME";
             case "ime nije u obliku „Prezime (ime roditelja) Ime“" -> "UVOZ_IME_OBLIK";
