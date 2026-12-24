@@ -223,3 +223,29 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 **Očekivano:** pogrešna uplata je greška tog reda i vidi se već u pregledu. Pri uvozu se preskoči samo ta uplata, a student, njegove ostale uplate i svi drugi redovi se uvezu.
 
 **Gdje:** `ExcelUvozService.provjeriUplate`, `ExcelRed`, `UplataService.getCijena`. Provjereno u `ExcelUvozServiceTest`.
+
+## 29. Kolona DUG u matrici uplata nestane poslije unosa uplate
+
+- [x] Kad matrica ima više redova nego što stane na ekran, poslije unosa uplate iznosi u koloni DUG odu desno ispod trake za pomjeranje i ne vide se. Isto se, malo manje, desi i kad se uključi ili isključi "samo dužnici". Vrati se tek kad se ekran Uplate ponovo otvori iz menija.
+
+**Uzrok:** kolone se prošire tek dok se ćelije crtaju, a ostale se poslije toga ne smanje, pa zbir širina pređe vidljivu širinu tabele.
+
+**Očekivano:** kolona DUG se vidi cijela i poslije unosa uplate i poslije promjene filtera.
+
+**Gdje:** `CelijaPunogTeksta.uklopiKolone`. Provjereno u `RasporedProzoraTest`.
+
+## 30. Poruka o grešci u unosu uplate sakrije dugmad
+
+- [x] Kad se u "Unos uplate" upiše pogrešan iznos (npr. 100), pokaže se poruka o grešci, ali prozor ostane iste visine, pa su dugmad "Snimi i novi", "Otkaži" i "Snimi uplatu" odsječena ili se uopšte ne vide.
+
+**Očekivano:** prozor se poveća za poruku i sva dugmad se vide. Kad poruka nestane, vrati se na početnu visinu.
+
+**Gdje:** `ProzorDijaloga.pratiPoruke`, `UnosUplateDijalogController`. Provjereno u `RasporedProzoraTest`.
+
+## 31. Poruka o grešci odsiječe dugmad i u drugim prozorima
+
+- [x] U "Primi i zaduži sobu" klik na "Primi i zaduži sobu" bez izabrane sobe pokaže poruku "Izaberite sobu.", ali prozor ostane iste visine, pa je donji dio dugmadi odsječen. Isto se desi u zaduženju, premještaju i razduženju, a uz dužu poruku i u "Nova soba" i "Odbij".
+
+**Očekivano:** prozor se poveća za poruku i sva dugmad se vide.
+
+**Gdje:** `ProzorDijaloga.pratiPoruke`, pozvano u svim prozorima s porukom o grešci. Provjereno u `RasporedProzoraTest`.

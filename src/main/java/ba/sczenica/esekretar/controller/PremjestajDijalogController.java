@@ -97,6 +97,7 @@ public class PremjestajDijalogController {
                 return null;
             }
         });
+        ProzorDijaloga.pratiPoruke(dialogPane, greskaLabel);
         greskaLabel.setManaged(false);
         greskaLabel.setVisible(false);
 

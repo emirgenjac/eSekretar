@@ -92,6 +92,7 @@ public class RazduzenjeDijalogController {
         iseljenjeRadio.setUserData(RazlogRazduzenja.ISELJENJE);
         krajAgRadio.setUserData(RazlogRazduzenja.KRAJ_GODINE);
         ostaloRadio.setUserData(RazlogRazduzenja.OSTALO);
+        ProzorDijaloga.pratiPoruke(dialogPane, greskaLabel, dugLabel, povratLabel);
         greskaLabel.setManaged(false);
         greskaLabel.setVisible(false);
         dugLabel.setManaged(false);

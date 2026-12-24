@@ -66,6 +66,7 @@ public class OdbijDijalogController {
     @FXML
     private void initialize() {
         datumLabel.setText(UnosFormat.datum(LocalDate.now()));
+        ProzorDijaloga.pratiPoruke(dialogPane, greskaLabel);
         sakrijGresku();
         razlogPolje.textProperty().addListener((o, s, n) -> sakrijGresku());
 

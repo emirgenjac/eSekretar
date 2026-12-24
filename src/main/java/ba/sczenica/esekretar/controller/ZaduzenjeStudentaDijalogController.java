@@ -135,6 +135,7 @@ public class ZaduzenjeStudentaDijalogController {
         sobaPolje.setCellFactory(l -> new SobaCell(null));
         // Vlastita button cell ne prikazuje promptText ComboBox-a, pa ga prikazuje sama.
         sobaPolje.setButtonCell(new SobaCell(sobaPolje.getPromptText()));
+        ProzorDijaloga.pratiPoruke(dialogPane, greskaLabel);
         sakrijGresku();
 
         Button snimi = (Button) dialogPane.lookupButton(snimiTip);

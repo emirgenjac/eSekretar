@@ -103,6 +103,7 @@ public class UnosUplateDijalogController {
     private void initialize() {
         UnosFormat.postaviDatum(datumPolje);
         datumPolje.setPromptText("dd.mm.gggg.");
+        ProzorDijaloga.pratiPoruke(dialogPane, greskaLabel);
         greskaLabel.setManaged(false);
         greskaLabel.setVisible(false);
         studentPolje.setConverter(new StringConverter<>() {

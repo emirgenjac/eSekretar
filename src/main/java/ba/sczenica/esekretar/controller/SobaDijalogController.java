@@ -76,6 +76,7 @@ public class SobaDijalogController {
         spratPolje.setEditable(true);
         kapacitetPolje.setEditable(true);
         statusPolje.getItems().setAll(StatusSobe.values());
+        ProzorDijaloga.pratiPoruke(dialogPane, greskaLabel);
         greskaLabel.setManaged(false);
         greskaLabel.setVisible(false);
 
