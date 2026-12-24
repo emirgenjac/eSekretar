@@ -24,6 +24,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -118,10 +119,12 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
 
     /**
      * Uvozi svaki red koji ima ime, jedinstven JMBG i spol. Pogrešno polje se preskače,
-     * a greška ide u zvonce tek nakon uspješnog upisa.
+     * a greška ide u zvonce tek nakon uspješnog upisa. Razduženi idu prvi, dok u njihovoj sobi
+     * još nema aktivnih koji su došli poslije njih.
      */
     public int uvezi(AkademskaGodina godina, List<ExcelRed> redovi) {
-        List<ExcelRed> zaUvoz = redovi.stream().filter(ExcelUvozService::mozeSeUvesti).toList();
+        List<ExcelRed> zaUvoz = redovi.stream().filter(ExcelUvozService::mozeSeUvesti)
+                .sorted(Comparator.comparing(ExcelRed::razduzeniSheet).reversed()).toList();
         int broj = 0;
         if (!zaUvoz.isEmpty()) {
             Map<String, Long> kantoni = kantoni();
@@ -179,6 +182,9 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
                 }
             }
         }
+        // Razduženi iz fajla se uvoze prvi, pa njihovu sobu mogu popuniti samo oni koji su već u bazi.
+        Map<String, Integer> zauzetoUBazi = new HashMap<>(zauzeto);
+        Map<String, Spol> spolUBazi = new HashMap<>(spolUSobi);
         Set<String> jmbgovi = new HashSet<>();
         Set<String> ugovori = new HashSet<>();
         for (ExcelRed red : redovi) {
@@ -234,7 +240,11 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
             if (red.godinaUpisa() != null && (red.godinaUpisa() < 1990 || red.godinaUpisa() > 2100)) {
                 red.greska("godina upisa nije između 1990 i 2100");
             }
-            provjeriSobu(red, godina, poBroju, zauzeto, spolUSobi);
+            if (red.razduzeniSheet()) {
+                provjeriSobu(red, godina, poBroju, zauzetoUBazi, spolUBazi);
+            } else {
+                provjeriSobu(red, godina, poBroju, zauzeto, spolUSobi);
+            }
             if (red.razduzeniSheet() && red.soba() == null) {
                 red.greska("razduženi sheet traži sobu");
             }
@@ -298,7 +308,7 @@ public class ExcelUvozService implements ExcelBackupIzvoz {
             red.greska("soba je puna");
         } else if (tu != null && spolReda != null && tu != spolReda) {
             red.greska("u sobi je drugi spol");
-        } else if (spolReda != null) {
+        } else if (spolReda != null && !red.razduzeniSheet()) {
             zauzeto.put(broj, brojStanara + 1);
             spolUSobi.putIfAbsent(broj, spolReda);
         }
