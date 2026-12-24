@@ -223,3 +223,19 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 **Očekivano:** pogrešna uplata je greška tog reda i vidi se već u pregledu. Pri uvozu se preskoči samo ta uplata, a student, njegove ostale uplate i svi drugi redovi se uvezu.
 
 **Gdje:** `ExcelUvozService.provjeriUplate`, `ExcelRed`, `UplataService.getCijena`. Provjereno u `ExcelUvozServiceTest`.
+
+## 29. Kolona DUG u matrici uplata nestane poslije unosa uplate
+
+- [ ] Kad matrica ima više redova nego što stane na ekran, poslije unosa uplate iznosi u koloni DUG odu desno ispod trake za pomjeranje i ne vide se. Isto se, malo manje, desi i kad se uključi ili isključi "samo dužnici". Vrati se tek kad se ekran Uplate ponovo otvori iz menija.
+
+**Očekivano:** kolona DUG se vidi cijela i poslije unosa uplate i poslije promjene filtera.
+
+**Gdje:** `UplateController.napraviKoloneMatrice`, `CelijaPunogTeksta`.
+
+## 30. Poruka o grešci u unosu uplate sakrije dugmad
+
+- [ ] Kad se u "Unos uplate" upiše pogrešan iznos (npr. 100), pokaže se poruka o grešci, ali prozor ostane iste visine, pa su dugmad "Snimi i novi", "Otkaži" i "Snimi uplatu" odsječena ili se uopšte ne vide.
+
+**Očekivano:** prozor se poveća za poruku i sva dugmad se vide.
+
+**Gdje:** `UnosUplateDijalogController`, `unos-uplate-dijalog.fxml`.
