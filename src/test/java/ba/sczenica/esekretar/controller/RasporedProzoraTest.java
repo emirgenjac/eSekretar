@@ -21,10 +21,12 @@ import ba.sczenica.esekretar.service.IzvjestajService;
 import ba.sczenica.esekretar.service.ObracunUplata;
 import ba.sczenica.esekretar.service.UplataService;
 import ba.sczenica.esekretar.service.ValidacijaException;
+import java.lang.reflect.Constructor;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Callable;
@@ -37,8 +39,10 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
@@ -51,12 +55,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * BUGOVI.md 29 i 30: raspored matrice uplata i dijaloga "Unos uplate" u pravom prozoru.
+ * BUGOVI.md 29, 30 i 31: raspored matrice uplata i dijaloga s porukom o grešci u pravom prozoru.
  * Test otvara prozore, pa se preskače na CI-ju i gdje nema ekrana.
  */
-class UplatePrikazTest {
+class RasporedProzoraTest {
 
     static final BigDecimal CIJENA = new BigDecimal("165.00");
     static final LocalDate DANAS = LocalDate.of(2026, 12, 24);
@@ -234,13 +240,60 @@ class UplatePrikazTest {
         assertEquals(prije, naFx(() -> dijalog.getScene().getWindow().getHeight()), 1);
     }
 
+    /** BUGOVI.md 31 */
+    @ParameterizedTest
+    @ValueSource(strings = {"zaduzenje-studenta-dijalog", "zaduzenje-dijalog", "premjestaj-dijalog",
+            "razduzenje-dijalog", "soba-dijalog", "odbij-dijalog", "unos-uplate-dijalog"})
+    void dugmadSeVideKadDijalogPokazePoruku(String fxml) throws Exception {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/" + fxml + ".fxml"));
+        loader.setControllerFactory(RasporedProzoraTest::saLaznimServisima);
+        DialogPane dijalog = naFx(() -> {
+            DialogPane pane = loader.load();
+            pane.setHeaderText("Naslov");
+            prozor = new Stage();
+            prozor.setScene(new Scene(new Label("vlasnik"), 1000, 700));
+            prozor.show();
+            Dialog<ButtonType> d = new Dialog<>();
+            d.initOwner(prozor);
+            d.setDialogPane(pane);
+            d.show();
+            return pane;
+        });
+        sacekajRaspored();
+        provjeriDugmad(dijalog, fxml + " bez poruke");
+
+        Label greska = (Label) loader.getNamespace().get("greskaLabel");
+        for (String poruka : List.of("Izaberite sobu.",
+                "Soba više nema slobodno mjesto za ovog studenta. Osvježite ekran, izaberite drugu sobu i pokušajte "
+                        + "ponovo. Ako se greška ponovi, provjerite da li je student već zadužen.")) {
+            naFx(() -> {
+                greska.setText(poruka);
+                greska.setManaged(true);
+                greska.setVisible(true);
+                return null;
+            });
+            sacekajRaspored();
+            provjeriDugmad(dijalog, fxml + " uz poruku od " + poruka.length() + " slova");
+        }
+    }
+
+    private static Object saLaznimServisima(Class<?> kontroler) {
+        try {
+            Constructor<?> c = kontroler.getDeclaredConstructors()[0];
+            c.setAccessible(true);
+            return c.newInstance(Arrays.stream(c.getParameterTypes()).map(t -> mock(t)).toArray());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static void provjeriDugmad(DialogPane dijalog, String kada) throws Exception {
         naFx(() -> {
-            for (String tekst : List.of("Snimi i novi", "Otkaži", "Snimi uplatu")) {
-                Button d = dugme(dijalog, tekst);
+            for (ButtonType tip : dijalog.getButtonTypes()) {
+                Button d = (Button) dijalog.lookupButton(tip);
                 double dno = d.localToScene(d.getLayoutBounds()).getMaxY();
                 assertTrue(dno <= dijalog.getScene().getHeight(),
-                        kada + ": " + tekst + " na " + dno + ", prozor " + dijalog.getScene().getHeight());
+                        kada + ": " + d.getText() + " na " + dno + ", prozor " + dijalog.getScene().getHeight());
             }
             return null;
         });

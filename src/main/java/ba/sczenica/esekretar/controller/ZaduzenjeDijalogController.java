@@ -119,6 +119,7 @@ public class ZaduzenjeDijalogController {
         pretragaPolje.textProperty().addListener((o, s, n) -> filtriraj(n));
         studentPolje.valueProperty().addListener((o, s, n) ->
                 karticaPolje.setText(n == null || n.brojKartice() == null ? "" : n.brojKartice()));
+        ProzorDijaloga.pratiPoruke(dialogPane, greskaLabel);
         sakrijGresku();
 
         Button zaduzi = (Button) dialogPane.lookupButton(zaduziTip);
