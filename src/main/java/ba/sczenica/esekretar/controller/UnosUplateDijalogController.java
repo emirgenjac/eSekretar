@@ -397,10 +397,19 @@ public class UnosUplateDijalogController {
         greskaLabel.setText(poruka);
         greskaLabel.setManaged(true);
         greskaLabel.setVisible(true);
+        prilagodiProzor();
     }
 
     private void sakrijGresku() {
         greskaLabel.setManaged(false);
         greskaLabel.setVisible(false);
+        prilagodiProzor();
+    }
+
+    /** Prozor dijaloga se sam ne poveća kad se pokaže poruka, pa bi dugmad ostala odsječena. */
+    private void prilagodiProzor() {
+        if (dialogPane.getScene() != null && dialogPane.getScene().getWindow() != null) {
+            dialogPane.getScene().getWindow().sizeToScene();
+        }
     }
 }

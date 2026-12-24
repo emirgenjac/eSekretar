@@ -226,16 +226,18 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 29. Kolona DUG u matrici uplata nestane poslije unosa uplate
 
-- [ ] Kad matrica ima više redova nego što stane na ekran, poslije unosa uplate iznosi u koloni DUG odu desno ispod trake za pomjeranje i ne vide se. Isto se, malo manje, desi i kad se uključi ili isključi "samo dužnici". Vrati se tek kad se ekran Uplate ponovo otvori iz menija.
+- [x] Kad matrica ima više redova nego što stane na ekran, poslije unosa uplate iznosi u koloni DUG odu desno ispod trake za pomjeranje i ne vide se. Isto se, malo manje, desi i kad se uključi ili isključi "samo dužnici". Vrati se tek kad se ekran Uplate ponovo otvori iz menija.
+
+**Uzrok:** kolone se prošire tek dok se ćelije crtaju, a ostale se poslije toga ne smanje, pa zbir širina pređe vidljivu širinu tabele.
 
 **Očekivano:** kolona DUG se vidi cijela i poslije unosa uplate i poslije promjene filtera.
 
-**Gdje:** `UplateController.napraviKoloneMatrice`, `CelijaPunogTeksta`.
+**Gdje:** `CelijaPunogTeksta.uklopiKolone`. Provjereno u `UplatePrikazTest`.
 
 ## 30. Poruka o grešci u unosu uplate sakrije dugmad
 
-- [ ] Kad se u "Unos uplate" upiše pogrešan iznos (npr. 100), pokaže se poruka o grešci, ali prozor ostane iste visine, pa su dugmad "Snimi i novi", "Otkaži" i "Snimi uplatu" odsječena ili se uopšte ne vide.
+- [x] Kad se u "Unos uplate" upiše pogrešan iznos (npr. 100), pokaže se poruka o grešci, ali prozor ostane iste visine, pa su dugmad "Snimi i novi", "Otkaži" i "Snimi uplatu" odsječena ili se uopšte ne vide.
 
-**Očekivano:** prozor se poveća za poruku i sva dugmad se vide.
+**Očekivano:** prozor se poveća za poruku i sva dugmad se vide. Kad poruka nestane, vrati se na početnu visinu.
 
-**Gdje:** `UnosUplateDijalogController`, `unos-uplate-dijalog.fxml`.
+**Gdje:** `UnosUplateDijalogController.prilagodiProzor`. Provjereno u `UplatePrikazTest`.

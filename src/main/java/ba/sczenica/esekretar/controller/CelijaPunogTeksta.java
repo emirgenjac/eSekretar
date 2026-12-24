@@ -1,5 +1,6 @@
 package ba.sczenica.esekretar.controller;
 
+import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
 import javafx.collections.ListChangeListener;
 import javafx.scene.control.TableCell;
@@ -25,6 +26,7 @@ class CelijaPunogTeksta<S, T> extends TableCell<S, T> {
 
     private static final String TEKST_ZA_SIRINU = "celija-punog-teksta.funkcija";
     private static final String NAJDUZI_TEKST = "celija-punog-teksta.najduzi";
+    private static final String UKLAPANJE = "celija-punog-teksta.uklapanje";
 
     /** Rezerva za zaokruživanje, da JavaFX ne odsiječe zadnji piksel. */
     private static final double REZERVA = 4;
@@ -54,6 +56,7 @@ class CelijaPunogTeksta<S, T> extends TableCell<S, T> {
             } else if (!stane && tabela.getColumnResizePolicy() != TableView.UNCONSTRAINED_RESIZE_POLICY) {
                 tabela.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
             }
+            uklopiKolone(tabela);
         };
         tabela.widthProperty().addListener(provjeri);
         tabela.getColumns().addListener((ListChangeListener<TableColumn<S, ?>>) promjena -> {
@@ -61,6 +64,22 @@ class CelijaPunogTeksta<S, T> extends TableCell<S, T> {
                 promjena.getAddedSubList().forEach(k -> k.minWidthProperty().addListener(provjeri));
             }
             provjeri.invalidated(null);
+        });
+    }
+
+    /**
+     * Kolona koja se proširi dok se ćelije crtaju ne smanji ostale, pa zadnja kolona ode ispod vertikalnog
+     * scroll bara. Zato se poslije crtanja kolone još jednom uklope u vidljivu širinu tabele.
+     */
+    private static <S> void uklopiKolone(TableView<S> tabela) {
+        if (tabela.getProperties().putIfAbsent(UKLAPANJE, true) != null) {
+            return;
+        }
+        Platform.runLater(() -> {
+            tabela.getProperties().remove(UKLAPANJE);
+            if (tabela.getColumnResizePolicy() != TableView.UNCONSTRAINED_RESIZE_POLICY) {
+                tabela.getColumnResizePolicy().call(new TableView.ResizeFeatures<>(tabela, null, 0.0));
+            }
         });
     }
 
