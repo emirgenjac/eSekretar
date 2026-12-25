@@ -14,15 +14,16 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
+
 <!-- Korisnici (FR-03, mockup 05-korisnici). Nema uloga: svaki nalog ima puni pristup. -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="ba.sczenica.esekretar.controller.KorisniciController"
-      spacing="12" stylesheets="@../css/akademske-godine.css">
+      spacing="12" styleClass="akg-ekran" stylesheets="@../css/akademske-godine.css">
     <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
 
     <Label text="Korisnici" styleClass="naslov"/>
 
-    <HBox spacing="8">
+    <HBox spacing="8" styleClass="alatna-traka">
         <Button text="Novi korisnik" onAction="#onNovi"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Button text="Promijeni moju lozinku…" onAction="#onMojaLozinka"/>
@@ -40,21 +41,28 @@
 
     <VBox styleClass="kartica" spacing="10">
         <Label fx:id="lblForma" text="Novi korisnik" styleClass="podnaslov"/>
-        <GridPane hgap="12" vgap="8">
+        <GridPane hgap="12" vgap="10">
             <columnConstraints>
-                <ColumnConstraints minWidth="150"/>
-                <ColumnConstraints minWidth="280" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
             </columnConstraints>
-            <Label text="E-mail" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtEmail" promptText="ime@sczenica.ba" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-            <Label text="Prikazno ime" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtIme" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-            <Label text="Nova lozinka" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-            <PasswordField fx:id="txtLozinka" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-            <Label text="Ponovi lozinku" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-            <PasswordField fx:id="txtPonovo" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-            <Label text="Aktivan" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-            <CheckBox fx:id="chkAktivan" text="Nalog se može prijaviti" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            <VBox spacing="4" GridPane.rowIndex="0" GridPane.columnIndex="0">
+                <Label text="E-mail" styleClass="polje-oznaka"/>
+                <TextField fx:id="txtEmail" promptText="ime@sczenica.ba"/>
+            </VBox>
+            <VBox spacing="4" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                <Label text="Prikazno ime" styleClass="polje-oznaka"/>
+                <TextField fx:id="txtIme"/>
+            </VBox>
+            <VBox spacing="4" GridPane.rowIndex="1" GridPane.columnIndex="0">
+                <Label text="Nova lozinka" styleClass="polje-oznaka"/>
+                <PasswordField fx:id="txtLozinka"/>
+            </VBox>
+            <VBox spacing="4" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                <Label text="Ponovi lozinku" styleClass="polje-oznaka"/>
+                <PasswordField fx:id="txtPonovo"/>
+            </VBox>
+            <CheckBox fx:id="chkAktivan" text="Nalog se može prijaviti" GridPane.rowIndex="2" GridPane.columnIndex="0" GridPane.columnSpan="2"/>
         </GridPane>
         <Label fx:id="lblPoruka" styleClass="poruka" wrapText="true" managed="false" visible="false"/>
         <HBox spacing="8" alignment="CENTER_RIGHT">

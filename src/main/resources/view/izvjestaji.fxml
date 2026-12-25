@@ -19,7 +19,7 @@
 
     <Label text="Izvještaji" styleClass="ekran-naslov"/>
 
-    <FlowPane fx:id="chipovi" hgap="6" vgap="6"/>
+    <FlowPane fx:id="chipovi" hgap="6" vgap="6" styleClass="alatna-traka"/>
 
     <VBox styleClass="izv-kartica" spacing="10">
         <GridPane hgap="16" vgap="8">

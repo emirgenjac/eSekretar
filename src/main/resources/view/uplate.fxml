@@ -24,18 +24,18 @@
         <ToggleGroup fx:id="pregledGrupa"/>
     </fx:define>
 
-    <HBox spacing="12" alignment="CENTER_LEFT">
+    <HBox spacing="12" alignment="CENTER_LEFT" styleClass="stranica-zaglavlje">
         <Label text="Uplate" styleClass="ekran-naslov"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Label text="AG"/>
-        <ComboBox fx:id="godinaPolje"/>
+        <ComboBox fx:id="godinaPolje" prefWidth="180"/>
     </HBox>
 
     <TabPane fx:id="tabovi" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <Tab fx:id="matricaTab" text="Matrica (KM)">
             <VBox spacing="10">
                 <padding><Insets top="10"/></padding>
-                <HBox spacing="8" alignment="CENTER_LEFT">
+                <HBox spacing="8" alignment="CENTER_LEFT" styleClass="alatna-traka">
                     <ToggleButton fx:id="aktivniBtn" text="Aktivni" toggleGroup="$pregledGrupa" selected="true"
                                   styleClass="prekidac"/>
                     <ToggleButton fx:id="razduzeniBtn" text="Razduženi" toggleGroup="$pregledGrupa"
@@ -54,9 +54,9 @@
         <Tab fx:id="dugovanjaTab" text="Dugovanja">
             <VBox spacing="10">
                 <padding><Insets top="10"/></padding>
-                <HBox spacing="8" alignment="CENTER_LEFT">
+                <HBox spacing="8" alignment="CENTER_LEFT" styleClass="alatna-traka">
                     <Label text="Stanje na:"/>
-                    <DatePicker fx:id="stanjeNaPolje" prefWidth="140"/>
+                    <DatePicker fx:id="stanjeNaPolje" prefWidth="158"/>
                     <CheckBox fx:id="samoAktivni" text="samo aktivni" selected="true"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button fx:id="dugPdf" text="Izvezi PDF"/>

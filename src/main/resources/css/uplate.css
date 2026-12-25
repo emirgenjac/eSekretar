@@ -65,9 +65,9 @@
 }
 
 .kpi-broj {
-    -fx-font-size: 26px;
+    -fx-font-size: 28px;
     -fx-font-weight: bold;
-    -fx-text-fill: #111827;
+    -fx-text-fill: #0f172a;
 }
 
 .bedz-dug1 { -fx-background-color: #fef9c3; -fx-border-color: #facc15; -fx-text-fill: #854d0e; }

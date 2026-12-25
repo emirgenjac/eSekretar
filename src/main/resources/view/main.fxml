@@ -4,6 +4,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
@@ -19,14 +20,14 @@
         <VBox>
             <HBox spacing="16" alignment="CENTER_LEFT" styleClass="app-header">
                 <padding>
-                    <Insets top="12" right="20" bottom="12" left="20"/>
+                    <Insets top="10" right="18" bottom="10" left="18"/>
                 </padding>
-                <VBox spacing="2">
+                <VBox spacing="1">
                     <Label text="eSekretar" styleClass="app-title"/>
                     <Label fx:id="lblUstanova" text="JU Studentski centar Zenica" styleClass="app-subtitle"/>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS"/>
-                <TextField fx:id="txtPretraga" prefWidth="340" styleClass="globalna-pretraga"
+                <TextField fx:id="txtPretraga" prefWidth="360" prefHeight="34" styleClass="globalna-pretraga"
                            promptText="Pretraga: ime, JMBG, pasoš, ugovor, soba…"/>
                 <HBox spacing="6" alignment="CENTER_LEFT">
                     <Label text="AG" styleClass="app-godina"/>
@@ -38,26 +39,32 @@
         </VBox>
     </top>
     <left>
-        <VBox styleClass="nav">
-            <Button fx:id="navDashboard" text="Dashboard" onAction="#onDashboard"/>
-            <Button fx:id="navStudenti" text="Studenti" onAction="#onStudenti"/>
-            <Button fx:id="navCustomUpiti" text="Custom upiti" onAction="#onCustomUpiti"/>
-            <Button fx:id="navUvozExcel" text="Uvoz Excel" onAction="#onUvozExcel"/>
-            <Button fx:id="navListaCekanja" text="Lista čekanja" onAction="#onListaCekanja"/>
-            <Button fx:id="navSobe" text="Sobe" onAction="#onSobe"/>
-            <Button fx:id="navUplate" text="Uplate" onAction="#onUplate"/>
-            <Button fx:id="navPrenos" text="Prenos" onAction="#onPrenos"/>
-            <Button fx:id="navIzvjestaji" text="Izvještaji" onAction="#onIzvjestaji"/>
-            <Button fx:id="navGodine" text="Akad. godine / cijena" onAction="#onGodine"/>
-            <Button fx:id="navKorisnici" text="Korisnici" onAction="#onKorisnici"/>
-            <Button fx:id="navBackup" text="Backup" onAction="#onBackup"/>
-            <Button fx:id="navHistorija" text="Historija promjena" onAction="#onHistorija"/>
-            <Button fx:id="navPostavke" text="Postavke" onAction="#onPostavke"/>
-        </VBox>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" styleClass="nav-skrol">
+            <VBox styleClass="nav">
+                <Label text="PREGLED" styleClass="nav-grupa"/>
+                <Button fx:id="navDashboard" text="Dashboard" onAction="#onDashboard"/>
+                <Label text="EVIDENCIJA" styleClass="nav-grupa"/>
+                <Button fx:id="navStudenti" text="Studenti" onAction="#onStudenti"/>
+                <Button fx:id="navCustomUpiti" text="Custom upiti" onAction="#onCustomUpiti"/>
+                <Button fx:id="navUvozExcel" text="Uvoz Excel" onAction="#onUvozExcel"/>
+                <Button fx:id="navListaCekanja" text="Lista čekanja" onAction="#onListaCekanja"/>
+                <Button fx:id="navSobe" text="Sobe" onAction="#onSobe"/>
+                <Button fx:id="navUplate" text="Uplate" onAction="#onUplate"/>
+                <Label text="GODINA" styleClass="nav-grupa"/>
+                <Button fx:id="navPrenos" text="Prenos" onAction="#onPrenos"/>
+                <Button fx:id="navIzvjestaji" text="Izvještaji" onAction="#onIzvjestaji"/>
+                <Button fx:id="navGodine" text="Akad. godine / cijena" onAction="#onGodine"/>
+                <Label text="SISTEM" styleClass="nav-grupa"/>
+                <Button fx:id="navKorisnici" text="Korisnici" onAction="#onKorisnici"/>
+                <Button fx:id="navBackup" text="Backup" onAction="#onBackup"/>
+                <Button fx:id="navHistorija" text="Historija promjena" onAction="#onHistorija"/>
+                <Button fx:id="navPostavke" text="Postavke" onAction="#onPostavke"/>
+            </VBox>
+        </ScrollPane>
     </left>
     <center>
         <!-- Obavijest (toast) lebdi iznad ekrana i ne pomjera sadržaj; klik prolazi kroz nju. -->
-        <StackPane>
+        <StackPane styleClass="sadrzaj-okvir">
             <StackPane fx:id="sadrzaj"/>
             <Label fx:id="lblToast" styleClass="toast" wrapText="true" visible="false" mouseTransparent="true"
                    maxWidth="520" StackPane.alignment="BOTTOM_RIGHT">

@@ -91,6 +91,10 @@ public final class SceneNavigator {
             return;
         }
         if (prozor != stage) {
+            URL app = getClass().getResource("/css/app.css");
+            if (app != null && !scena.getStylesheets().contains(app.toExternalForm())) {
+                scena.getStylesheets().add(app.toExternalForm());
+            }
             URL tamna = getClass().getResource("/css/theme-tamna.css");
             if (tamna != null && !scena.getStylesheets().contains(tamna.toExternalForm())) {
                 scena.getStylesheets().add(tamna.toExternalForm());

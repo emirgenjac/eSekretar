@@ -37,30 +37,30 @@
         <VBox fx:id="sadrzaj" spacing="12">
             <!-- kartice -->
             <HBox spacing="12">
-                <VBox styleClass="dsh-kartica, dsh-kpi" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <VBox styleClass="dsh-kartica, dsh-kpi, dsh-kpi-plava" HBox.hgrow="ALWAYS" maxWidth="Infinity">
                     <Label text="POPUNJENOST" styleClass="dsh-kpi-naslov"/>
                     <Label fx:id="lblPopunjenost" styleClass="dsh-kpi-broj"/>
                     <ProgressBar fx:id="pbPopunjenost" maxWidth="Infinity" styleClass="dsh-traka"/>
                     <Label fx:id="lblPopunjenostDetalj" styleClass="dsh-sitno"/>
                 </VBox>
-                <VBox styleClass="dsh-kartica, dsh-kpi" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <VBox styleClass="dsh-kartica, dsh-kpi, dsh-kpi-zelena" HBox.hgrow="ALWAYS" maxWidth="Infinity">
                     <Label text="SLOBODNA MJESTA" styleClass="dsh-kpi-naslov"/>
                     <Label fx:id="lblSlobodno" styleClass="dsh-kpi-broj, dsh-dobro"/>
                     <Label fx:id="lblSlobodnoDetalj" styleClass="dsh-sitno"/>
                 </VBox>
-                <VBox styleClass="dsh-kartica, dsh-kpi" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <VBox styleClass="dsh-kartica, dsh-kpi, dsh-kpi-zuta" HBox.hgrow="ALWAYS" maxWidth="Infinity">
                     <Label text="LISTA ČEKANJA" styleClass="dsh-kpi-naslov"/>
                     <Label fx:id="lblNaListi" styleClass="dsh-kpi-broj"/>
                     <Label fx:id="lblNaListiDetalj" styleClass="dsh-sitno"/>
                 </VBox>
-                <VBox styleClass="dsh-kartica, dsh-kpi" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <VBox styleClass="dsh-kartica, dsh-kpi, dsh-kpi-plava" HBox.hgrow="ALWAYS" maxWidth="Infinity">
                     <Label text="STRANI STUDENTI" styleClass="dsh-kpi-naslov"/>
                     <Label fx:id="lblStrani" styleClass="dsh-kpi-broj"/>
                     <Label fx:id="lblStraniDetalj" styleClass="dsh-sitno"/>
                 </VBox>
-                <VBox styleClass="dsh-kartica, dsh-kpi" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <VBox styleClass="dsh-kartica, dsh-kpi, dsh-kpi-crvena" HBox.hgrow="ALWAYS" maxWidth="Infinity">
                     <Label text="DOSPJELI DUG" styleClass="dsh-kpi-naslov"/>
-                    <Label fx:id="lblDug" styleClass="dsh-kpi-broj"/>
+                    <Label fx:id="lblDug" styleClass="dsh-kpi-broj" wrapText="true"/>
                     <Label fx:id="lblDugDetalj" styleClass="dsh-sitno" wrapText="true"/>
                 </VBox>
             </HBox>
@@ -132,9 +132,14 @@
                            styleClass="dsh-sitno" wrapText="true"/>
                 </VBox>
 
-                <VBox styleClass="dsh-kartica" spacing="8" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                <VBox styleClass="dsh-kartica" spacing="8" GridPane.columnIndex="2" GridPane.rowIndex="1"
+                      maxHeight="Infinity">
                     <Label text="OBAVIJESTI" styleClass="dsh-kpi-naslov"/>
-                    <VBox fx:id="boxObavijesti" spacing="8"/>
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                                pannable="true" styleClass="dsh-obavijesti-skrol"
+                                prefHeight="240" minHeight="180" VBox.vgrow="ALWAYS">
+                        <VBox fx:id="boxObavijesti" spacing="8"/>
+                    </ScrollPane>
                 </VBox>
             </GridPane>
         </VBox>

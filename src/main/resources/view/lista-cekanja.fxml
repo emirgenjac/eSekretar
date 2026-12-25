@@ -28,7 +28,7 @@
         <Button text="Osvježi" onAction="#onOsvjezi"/>
     </HBox>
 
-    <HBox spacing="8" alignment="CENTER_LEFT">
+    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="alatna-traka">
         <HBox styleClass="lc-tabovi">
             <ToggleButton fx:id="tglNaListi" text="Na listi" toggleGroup="$tabGrupa" selected="true"/>
             <ToggleButton fx:id="tglPrimljeni" text="Primljeni naknadno" toggleGroup="$tabGrupa"/>
@@ -40,18 +40,25 @@
         <Button fx:id="btnExcel" text="Izvezi Excel (.xlsx)" onAction="#onIzveziExcel"/>
     </HBox>
 
-    <HBox spacing="24" alignment="CENTER_LEFT" styleClass="lc-sazetak">
-        <HBox spacing="6" alignment="BASELINE_LEFT">
-            <Label text="Na listi"/>
-            <Label fx:id="lblNaListi" styleClass="lc-sazetak-broj"/>
-            <Label fx:id="lblNaListiSpol" styleClass="lc-sitno"/>
-        </HBox>
-        <HBox spacing="6" alignment="BASELINE_LEFT">
-            <Label text="Slobodna mjesta"/>
-            <Label fx:id="lblSlobodno" styleClass="lc-sazetak-broj"/>
-            <Label fx:id="lblSlobodnoSpol" styleClass="lc-sitno"/>
-        </HBox>
-        <Label text="Rang: bodovi ↓, pa datum prijave ↑" styleClass="lc-sitno"/>
+    <HBox spacing="12">
+        <VBox spacing="2" styleClass="lc-sazetak" HBox.hgrow="ALWAYS">
+            <Label text="NA LISTI" styleClass="lc-sitno"/>
+            <HBox spacing="8" alignment="BASELINE_LEFT">
+                <Label fx:id="lblNaListi" styleClass="lc-sazetak-broj"/>
+                <Label fx:id="lblNaListiSpol" styleClass="lc-sitno"/>
+            </HBox>
+        </VBox>
+        <VBox spacing="2" styleClass="lc-sazetak" HBox.hgrow="ALWAYS">
+            <Label text="SLOBODNA MJESTA" styleClass="lc-sitno"/>
+            <HBox spacing="8" alignment="BASELINE_LEFT">
+                <Label fx:id="lblSlobodno" styleClass="lc-sazetak-broj"/>
+                <Label fx:id="lblSlobodnoSpol" styleClass="lc-sitno"/>
+            </HBox>
+        </VBox>
+        <VBox spacing="2" styleClass="lc-sazetak" HBox.hgrow="ALWAYS">
+            <Label text="RANG" styleClass="lc-sitno"/>
+            <Label text="Bodovi ↓, pa datum prijave ↑"/>
+        </VBox>
     </HBox>
 
     <TableView fx:id="tabela" VBox.vgrow="ALWAYS">

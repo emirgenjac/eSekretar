@@ -46,54 +46,81 @@
     <TabPane fx:id="tabovi" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <Tab fx:id="tabLicni" text="Lični podaci">
             <ScrollPane fitToWidth="true">
-                <HBox spacing="20">
+                <VBox spacing="12">
                     <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
-                    <VBox spacing="14" HBox.hgrow="ALWAYS">
-                    <GridPane hgap="10" vgap="8">
-                        <columnConstraints>
-                            <ColumnConstraints minWidth="110"/>
-                            <ColumnConstraints minWidth="200" hgrow="ALWAYS"/>
-                            <ColumnConstraints minWidth="110"/>
-                            <ColumnConstraints minWidth="240" hgrow="ALWAYS"/>
-                        </columnConstraints>
+                    <HBox spacing="12">
+                    <VBox spacing="10" styleClass="stu-kartica" HBox.hgrow="ALWAYS">
+                        <Label text="Lični podaci" styleClass="podnaslov"/>
+                        <GridPane hgap="10" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="88"/>
+                                <ColumnConstraints minWidth="140" hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <Label text="Prezime *" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtPrezime" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <Label text="Ime *" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtIme" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <Label text="Ime roditelja" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtImeRoditelja" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            <Label text="Spol *" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                            <ComboBox fx:id="cbSpol" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                            <Label text="JMBG" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtJmbg" promptText="13 cifara" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                            <HBox fx:id="boxJmbgPostoji" spacing="4" alignment="CENTER_LEFT" visible="false" managed="false"
+                                  GridPane.rowIndex="5" GridPane.columnIndex="1">
+                                <Label fx:id="lblJmbgPostoji" styleClass="stu-upozorenje" wrapText="true"/>
+                                <Hyperlink fx:id="lnkJmbgPostoji" text="Otvori" onAction="#onOtvoriPostojeceg"/>
+                            </HBox>
+                            <Label text="Broj lične" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtBrojLicne" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+                        </GridPane>
+                    </VBox>
+                    <VBox spacing="10" styleClass="stu-kartica" HBox.hgrow="ALWAYS">
+                        <Label text="Kontakt i adresa" styleClass="podnaslov"/>
+                        <GridPane hgap="10" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="88"/>
+                                <ColumnConstraints minWidth="140" hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <Label text="Kanton" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <ComboBox fx:id="cbKanton" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <Label text="Općina" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtOpcina" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <Label text="Adresa" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtAdresa" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            <Label text="Telefon" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtTelefon" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                            <Label text="E-mail" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtEmail" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                            <Label text="Tel. roditelja" GridPane.rowIndex="5" GridPane.columnIndex="0" GridPane.valignment="TOP"/>
+                            <VBox spacing="4" GridPane.rowIndex="5" GridPane.columnIndex="1">
+                                <VBox fx:id="boxTelefoni" spacing="4"/>
+                                <Hyperlink text="+ dodaj broj" onAction="#onDodajTelefon"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                    </HBox>
 
-                        <Label text="Prezime *" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                        <TextField fx:id="txtPrezime" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-                        <Label text="Ime *" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                        <TextField fx:id="txtIme" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-                        <Label text="Ime roditelja" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                        <TextField fx:id="txtImeRoditelja" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-                        <Label text="Spol *" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                        <ComboBox fx:id="cbSpol" prefWidth="100" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-                        <Label text="JMBG" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-                        <TextField fx:id="txtJmbg" promptText="13 cifara" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
-                        <HBox fx:id="boxJmbgPostoji" spacing="4" alignment="CENTER_LEFT" visible="false" managed="false"
-                              GridPane.rowIndex="5" GridPane.columnIndex="1">
-                            <Label fx:id="lblJmbgPostoji" styleClass="stu-upozorenje" wrapText="true"/>
-                            <Hyperlink fx:id="lnkJmbgPostoji" text="Otvori" onAction="#onOtvoriPostojeceg"/>
-                        </HBox>
-                        <Label text="Broj lične" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
-                        <TextField fx:id="txtBrojLicne" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
-
-                        <Label text="Kanton" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
-                        <ComboBox fx:id="cbKanton" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
-                        <Label text="Općina" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
-                        <TextField fx:id="txtOpcina" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
-                        <Label text="Adresa" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
-                        <TextField fx:id="txtAdresa" GridPane.rowIndex="2" GridPane.columnIndex="3"/>
-                        <Label text="Telefon" GridPane.rowIndex="3" GridPane.columnIndex="2"/>
-                        <TextField fx:id="txtTelefon" GridPane.rowIndex="3" GridPane.columnIndex="3"/>
-                        <Label text="E-mail" GridPane.rowIndex="4" GridPane.columnIndex="2"/>
-                        <TextField fx:id="txtEmail" GridPane.rowIndex="4" GridPane.columnIndex="3"/>
-                        <Label text="Tel. roditelja" GridPane.rowIndex="5" GridPane.columnIndex="2" GridPane.valignment="TOP"/>
-                        <VBox spacing="4" GridPane.rowIndex="5" GridPane.columnIndex="3" GridPane.rowSpan="2">
-                            <VBox fx:id="boxTelefoni" spacing="4"/>
-                            <Hyperlink text="+ dodaj broj" onAction="#onDodajTelefon"/>
+                    <HBox spacing="14" alignment="CENTER_LEFT" styleClass="stu-kartica">
+                        <StackPane styleClass="stu-foto" prefWidth="110" prefHeight="140" maxWidth="110" maxHeight="140">
+                            <Label fx:id="lblNemaFoto" text="Nema&#10;fotografije" styleClass="stu-prigusen"/>
+                            <ImageView fx:id="imgFoto" fitWidth="106" fitHeight="136" preserveRatio="true"/>
+                        </StackPane>
+                        <VBox spacing="6">
+                            <Label text="Fotografija" styleClass="podnaslov"/>
+                            <HBox spacing="8">
+                                <Button fx:id="btnDodajFoto" text="Dodaj…" onAction="#onDodajFoto"/>
+                                <Button fx:id="btnUkloniFoto" text="Ukloni" onAction="#onUkloniFoto"/>
+                            </HBox>
+                            <Label fx:id="lblFotoNapomena" text="Obavezna po konkursu, može i kasnije." wrapText="true"
+                                   styleClass="stu-prigusen"/>
                         </VBox>
+                    </HBox>
 
-                        <Label text="Napomena" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
-                        <TextField fx:id="txtNapomena" GridPane.rowIndex="7" GridPane.columnIndex="1" GridPane.columnSpan="3"/>
-                    </GridPane>
+                    <VBox spacing="8" styleClass="stu-kartica">
+                        <Label text="Napomena" styleClass="podnaslov"/>
+                        <TextField fx:id="txtNapomena"/>
+                    </VBox>
 
                     <!-- FR-11 strani student (M-02): polja su aktivna samo uz kvačicu -->
                     <VBox spacing="8" styleClass="stu-kartica">
@@ -113,25 +140,13 @@
                             <TextField fx:id="txtProgram" promptText="npr. Erasmus+" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
                             <Label text="Boravak" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
                             <HBox fx:id="boxBoravak" spacing="6" alignment="CENTER_LEFT" GridPane.rowIndex="1" GridPane.columnIndex="3">
-                                <DatePicker fx:id="dpBoravakOd" promptText="od" prefWidth="140"/>
+                                <DatePicker fx:id="dpBoravakOd" promptText="od" prefWidth="150"/>
                                 <Label text="–"/>
-                                <DatePicker fx:id="dpBoravakDo" promptText="do" prefWidth="140"/>
+                                <DatePicker fx:id="dpBoravakDo" promptText="do" prefWidth="150"/>
                             </HBox>
                         </GridPane>
                     </VBox>
-                    </VBox>
-
-                    <VBox spacing="6" alignment="TOP_CENTER" minWidth="140">
-                        <StackPane styleClass="stu-foto" prefWidth="130" prefHeight="170" maxWidth="130" maxHeight="170">
-                            <Label fx:id="lblNemaFoto" text="Nema&#10;fotografije" styleClass="stu-prigusen"/>
-                            <ImageView fx:id="imgFoto" fitWidth="126" fitHeight="166" preserveRatio="true"/>
-                        </StackPane>
-                        <Button fx:id="btnDodajFoto" text="Dodaj…" onAction="#onDodajFoto" maxWidth="130"/>
-                        <Button fx:id="btnUkloniFoto" text="Ukloni" onAction="#onUkloniFoto" maxWidth="130"/>
-                        <Label fx:id="lblFotoNapomena" text="Obavezna po konkursu, može i kasnije." wrapText="true"
-                               maxWidth="130" styleClass="stu-prigusen"/>
-                    </VBox>
-                </HBox>
+                </VBox>
             </ScrollPane>
         </Tab>
 
@@ -144,7 +159,7 @@
                         <Button fx:id="btnDodajPrijavu" text="Dodaj prijavu" onAction="#onDodajPrijavu"/>
                     </HBox>
 
-                    <VBox fx:id="formaPrijave" spacing="10">
+                    <VBox fx:id="formaPrijave" spacing="10" styleClass="stu-kartica">
                         <GridPane hgap="10" vgap="8">
                             <columnConstraints>
                                 <ColumnConstraints minWidth="120"/>
@@ -224,7 +239,7 @@
         <Tab fx:id="tabSmjestaj" text="Smještaj">
             <VBox spacing="10">
                 <padding><Insets top="12" right="4" bottom="4" left="4"/></padding>
-                <HBox spacing="8" alignment="CENTER_LEFT">
+                <HBox spacing="8" alignment="CENTER_LEFT" styleClass="alatna-traka">
                     <VBox spacing="2" HBox.hgrow="ALWAYS">
                         <Label fx:id="lblSmjestajNaslov" styleClass="podnaslov" wrapText="true"/>
                         <Label fx:id="lblSmjestajNapomena" styleClass="stu-prigusen" wrapText="true"/>
@@ -255,7 +270,7 @@
         <Tab fx:id="tabUplate" text="Uplate">
             <VBox spacing="10">
                 <padding><Insets top="12" right="4" bottom="4" left="4"/></padding>
-                <HBox spacing="10" alignment="CENTER_LEFT">
+                <HBox spacing="10" alignment="CENTER_LEFT" styleClass="alatna-traka">
                     <VBox spacing="2">
                         <Label fx:id="lblUplateNaslov" styleClass="podnaslov"/>
                         <Label fx:id="lblUplateDug"/>

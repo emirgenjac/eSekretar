@@ -18,7 +18,7 @@
 
     <Label text="Sobe — pregled po spratovima" styleClass="ekran-naslov"/>
 
-    <HBox spacing="8" alignment="CENTER_LEFT">
+    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="alatna-traka">
         <ComboBox fx:id="spratFilter"/>
         <ComboBox fx:id="tipFilter"/>
         <CheckBox fx:id="samoSlobodne" text="samo sa slobodnim mjestima" minWidth="-Infinity"/>
@@ -28,20 +28,24 @@
         <Button text="Nova soba" styleClass="dugme-glavno" onAction="#novaSoba" minWidth="-Infinity"/>
     </HBox>
 
-    <HBox spacing="24" alignment="CENTER_LEFT" styleClass="sazetak">
-        <HBox spacing="6" alignment="BASELINE_LEFT">
-            <Label text="Mjesta"/><Label fx:id="mjestaLabel" styleClass="sazetak-broj"/>
-        </HBox>
-        <HBox spacing="6" alignment="BASELINE_LEFT">
-            <Label text="Zauzeto"/><Label fx:id="zauzetoLabel" styleClass="sazetak-broj"/>
-        </HBox>
-        <HBox spacing="6" alignment="BASELINE_LEFT">
-            <Label text="Slobodno"/><Label fx:id="slobodnoLabel" styleClass="sazetak-broj"/>
+    <HBox spacing="12">
+        <VBox spacing="2" styleClass="sazetak" HBox.hgrow="ALWAYS">
+            <Label text="MJESTA" styleClass="sazetak-sitno"/>
+            <Label fx:id="mjestaLabel" styleClass="sazetak-broj"/>
+        </VBox>
+        <VBox spacing="2" styleClass="sazetak" HBox.hgrow="ALWAYS">
+            <Label text="ZAUZETO" styleClass="sazetak-sitno"/>
+            <Label fx:id="zauzetoLabel" styleClass="sazetak-broj"/>
+        </VBox>
+        <VBox spacing="2" styleClass="sazetak" HBox.hgrow="ALWAYS">
+            <Label text="SLOBODNO" styleClass="sazetak-sitno"/>
+            <Label fx:id="slobodnoLabel" styleClass="sazetak-broj"/>
             <Label fx:id="slobodnoPoTipuLabel" styleClass="sazetak-sitno"/>
-        </HBox>
-        <HBox spacing="6" alignment="BASELINE_LEFT">
-            <Label text="Popunjenost"/><Label fx:id="popunjenostLabel" styleClass="sazetak-broj"/>
-        </HBox>
+        </VBox>
+        <VBox spacing="2" styleClass="sazetak" HBox.hgrow="ALWAYS">
+            <Label text="POPUNJENOST" styleClass="sazetak-sitno"/>
+            <Label fx:id="popunjenostLabel" styleClass="sazetak-broj"/>
+        </VBox>
     </HBox>
 
     <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="sobe-scroll">
