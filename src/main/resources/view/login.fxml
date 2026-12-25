@@ -5,6 +5,8 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
@@ -12,30 +14,42 @@
 <StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
            fx:controller="ba.sczenica.esekretar.ui.LoginController"
            alignment="CENTER" styleClass="login-pozadina">
-    <VBox styleClass="login-kartica" spacing="12" alignment="TOP_LEFT" maxWidth="380" maxHeight="-Infinity">
-        <padding>
-            <Insets top="28" right="28" bottom="24" left="28"/>
-        </padding>
-        <Label text="eSekretar" styleClass="login-naslov"/>
-        <Label text="JU Studentski centar Zenica" styleClass="muted"/>
-        <Label fx:id="lblGreska" styleClass="login-greska" wrapText="true" visible="false" managed="false"/>
-
-        <VBox fx:id="panelPrijava" spacing="8">
-            <Label text="E-mail"/>
-            <TextField fx:id="txtEmail" promptText="ime@sczenica.ba"/>
-            <Label text="Lozinka"/>
-            <PasswordField fx:id="txtLozinka"/>
-            <Button fx:id="btnPrijava" text="Prijava" onAction="#onPrijava" maxWidth="Infinity" defaultButton="true"/>
+    <HBox styleClass="login-okvir" maxWidth="760" maxHeight="-Infinity" alignment="CENTER">
+        <VBox styleClass="login-brend" spacing="8" minWidth="250" prefWidth="250">
+            <padding>
+                <Insets top="32" right="28" bottom="28" left="28"/>
+            </padding>
+            <Label text="eSekretar" styleClass="login-brend-naslov"/>
+            <Label text="JU Studentski centar Zenica" styleClass="login-brend-tekst" wrapText="true"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label text="Evidencija studenata, soba, uplata i prijava za akademsku godinu."
+                   styleClass="login-brend-tekst" wrapText="true"/>
         </VBox>
+        <VBox styleClass="login-kartica" spacing="12" alignment="TOP_LEFT" HBox.hgrow="ALWAYS">
+            <padding>
+                <Insets top="32" right="32" bottom="28" left="32"/>
+            </padding>
+            <Label text="Prijava" styleClass="login-naslov"/>
+            <Label text="Unesite nalog sekretarijata." styleClass="muted"/>
+            <Label fx:id="lblGreska" styleClass="login-greska" wrapText="true" visible="false" managed="false"/>
 
-        <VBox fx:id="panelNovaLozinka" spacing="8" visible="false" managed="false">
-            <Label fx:id="lblNovaLozinka" wrapText="true" styleClass="muted"/>
-            <Label text="Nova lozinka"/>
-            <PasswordField fx:id="txtNova"/>
-            <Label text="Ponovi lozinku"/>
-            <PasswordField fx:id="txtPonovo"/>
-            <Button fx:id="btnSacuvaj" text="Sačuvaj i nastavi" onAction="#onNovaLozinka" maxWidth="Infinity"/>
-            <Button text="Odustani" onAction="#onOdustani" maxWidth="Infinity" cancelButton="true"/>
+            <VBox fx:id="panelPrijava" spacing="8">
+                <Label text="E-mail"/>
+                <TextField fx:id="txtEmail" promptText="ime@sczenica.ba"/>
+                <Label text="Lozinka"/>
+                <PasswordField fx:id="txtLozinka"/>
+                <Button fx:id="btnPrijava" text="Prijava" onAction="#onPrijava" maxWidth="Infinity" defaultButton="true" styleClass="accent"/>
+            </VBox>
+
+            <VBox fx:id="panelNovaLozinka" spacing="8" visible="false" managed="false">
+                <Label fx:id="lblNovaLozinka" wrapText="true" styleClass="muted"/>
+                <Label text="Nova lozinka"/>
+                <PasswordField fx:id="txtNova"/>
+                <Label text="Ponovi lozinku"/>
+                <PasswordField fx:id="txtPonovo"/>
+                <Button fx:id="btnSacuvaj" text="Sačuvaj i nastavi" onAction="#onNovaLozinka" maxWidth="Infinity"/>
+                <Button text="Odustani" onAction="#onOdustani" maxWidth="Infinity" cancelButton="true"/>
+            </VBox>
         </VBox>
-    </VBox>
+    </HBox>
 </StackPane>

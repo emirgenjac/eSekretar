@@ -1,14 +1,16 @@
 .root-pane {
-    -fx-background-color: #f1f5f9;
+    -fx-background-color: #e8edf3;
 }
 
 .app-header {
     -fx-background-color: #0f172a;
+    -fx-border-color: #1e293b;
+    -fx-border-width: 0 0 1 0;
 }
 
 .app-title {
     -fx-text-fill: #f8fafc;
-    -fx-font-size: 20px;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
 
@@ -34,21 +36,91 @@
 }
 
 .login-pozadina {
-    -fx-background-color: #f1f5f9;
+    -fx-background-color: #e8edf3;
+}
+
+.login-okvir {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #d5dee8;
+    -fx-border-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.10), 18, 0, 0, 6);
+}
+
+.login-brend {
+    -fx-background-color: #0f172a;
+    -fx-background-radius: 8 0 0 8;
+}
+
+.login-brend-naslov {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+.login-brend-tekst {
+    -fx-font-size: 13px;
+    -fx-text-fill: #94a3b8;
 }
 
 .login-kartica {
     -fx-background-color: white;
-    -fx-background-radius: 8;
-    -fx-border-color: #e2e8f0;
-    -fx-border-radius: 8;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 16, 0, 0, 4);
+    -fx-background-radius: 0 8 8 0;
 }
 
 .login-naslov {
     -fx-font-size: 22px;
     -fx-font-weight: bold;
     -fx-text-fill: #0f172a;
+}
+
+.sadrzaj-okvir {
+    -fx-background-color: #e8edf3;
+}
+
+.stu-ekran,
+.sobe-ekran,
+.akg-ekran,
+.sadrzaj {
+    -fx-background-color: #e8edf3;
+}
+
+.naslov,
+.ekran-naslov {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.stranica-zaglavlje {
+    -fx-padding: 0 0 2 0;
+}
+
+.stranica-podnozje {
+    -fx-padding: 2 2 0 2;
+}
+
+.polje-oznaka {
+    -fx-font-size: 12px;
+    -fx-text-fill: #475569;
+}
+
+.alatna-traka,
+.kartica,
+.stu-kartica {
+    -fx-background-color: white;
+    -fx-border-color: #d5dee8;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.alatna-traka {
+    -fx-padding: 10 12 10 12;
+}
+
+.kartica,
+.stu-kartica {
+    -fx-padding: 14;
 }
 
 .login-greska {
@@ -61,6 +133,246 @@
 /* AtlantaFX daje radio dugmetu pozadinu teme, pa se vidi kvadrat na kartici. */
 .radio-button {
     -fx-background-color: transparent;
+}
+
+/*
+ * Zajednički izgled unosa. Boje dolaze iz AtlantaFX teme (-color-*),
+ * pa ista pravila rade i na tamnoj temi. Namjerno bez sjenki i velikih radijusa.
+ */
+.text-field,
+.password-field,
+.text-area {
+    -fx-background-color: -color-bg-default;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 4;
+    -fx-border-width: 1;
+    -fx-padding: 6 10 6 10;
+    -fx-font-size: 13px;
+    -fx-prompt-text-fill: -color-fg-muted;
+}
+
+.text-field:focused,
+.password-field:focused,
+.text-area:focused {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-accent-emphasis;
+    -fx-effect: none;
+}
+
+.text-area .content {
+    -fx-background-color: -color-bg-default;
+    -fx-background-radius: 4;
+}
+
+.combo-box {
+    -fx-background-color: -color-bg-default;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 4;
+    -fx-border-width: 1;
+    -fx-font-size: 13px;
+}
+
+.combo-box:focused,
+.combo-box:showing {
+    -fx-border-color: -color-accent-emphasis;
+    -fx-effect: none;
+}
+
+.combo-box .list-cell {
+    -fx-padding: 4 8 4 8;
+}
+
+.date-picker {
+    -fx-background-color: -color-bg-default;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 4;
+    -fx-border-width: 1;
+    -fx-padding: 0;
+}
+
+.date-picker:focused,
+.date-picker:showing {
+    -fx-border-color: -color-accent-emphasis;
+}
+
+.date-picker .text-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-background-radius: 4 0 0 4;
+    -fx-padding: 6 8 6 10;
+}
+
+.date-picker .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0 4 4 0;
+    -fx-border-width: 0;
+    -fx-padding: 6 8 6 6;
+}
+
+.date-picker .arrow-button:hover {
+    -fx-background-color: -color-bg-subtle;
+}
+
+.text-field:disabled,
+.password-field:disabled,
+.text-area:disabled,
+.combo-box:disabled,
+.date-picker:disabled,
+.spinner:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-muted;
+}
+
+.date-picker:disabled .text-field,
+.spinner:disabled .text-field {
+    -fx-background-color: transparent;
+    -fx-opacity: 1;
+}
+
+.spinner {
+    -fx-background-color: -color-bg-default;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 4;
+    -fx-border-width: 1;
+}
+
+.spinner .text-field {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-radius: 4 0 0 4;
+    -fx-padding: 6 8 6 10;
+}
+
+.spinner .increment-arrow-button,
+.spinner .decrement-arrow-button {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 0 0 0 1;
+    -fx-padding: 2 7 2 7;
+}
+
+.spinner .increment-arrow-button {
+    -fx-border-width: 0 0 1 1;
+}
+
+.button {
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-font-size: 13px;
+}
+
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #d5dee8;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 0;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #f4f7fb;
+    -fx-background-radius: 6 6 0 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #d5dee8 transparent;
+    -fx-size: 36;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #475569;
+    -fx-alignment: CENTER-LEFT;
+}
+
+.table-row-cell {
+    -fx-cell-size: 34;
+    -fx-border-color: transparent transparent #e8eef4 transparent;
+    -fx-background-insets: 0;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #f8fafc;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #dbeafe;
+}
+
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+.tab-pane .tab {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 8 14 8 14;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: white;
+    -fx-border-color: #d5dee8 #d5dee8 white #d5dee8;
+}
+
+.tab-pane .tab-content-area {
+    -fx-background-color: white;
+    -fx-border-color: #d5dee8;
+}
+
+.dialog-pane {
+    -fx-background-color: white;
+}
+
+.dialog-pane > .button-bar > .container {
+    -fx-padding: 10 0 0 0;
+}
+
+.globalna-pretraga {
+    -fx-background-color: #1e293b;
+    -fx-text-fill: #f8fafc;
+    -fx-prompt-text-fill: #94a3b8;
+    -fx-border-color: #334155;
+    -fx-highlight-fill: #2563eb;
+    -fx-highlight-text-fill: white;
+}
+
+.globalna-pretraga:focused {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #60a5fa;
+}
+
+.app-header .combo-box {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+
+.app-header .combo-box .list-cell {
+    -fx-text-fill: #f8fafc;
+}
+
+.app-header .button {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+    -fx-text-fill: #e2e8f0;
+}
+
+.app-header .button:hover {
+    -fx-background-color: #334155;
 }
 
 /* Traka upozorenja na ekranima koji ne učitavaju uplate.css (npr. Backup nije podešen). */

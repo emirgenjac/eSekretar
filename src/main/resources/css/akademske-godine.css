@@ -1,7 +1,7 @@
 /* N-01 ekran Akademske godine i cijena (dopuna globalne teme). */
-.akg-ekran .naslov { -fx-font-size: 18px; -fx-font-weight: bold; }
+.akg-ekran .naslov { -fx-font-size: 22px; -fx-font-weight: bold; }
 .podnaslov { -fx-font-size: 13px; -fx-font-weight: bold; }
-.kartica { -fx-padding: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; }
+.kartica { -fx-padding: 14; -fx-background-color: white; -fx-border-color: #d5dee8; -fx-border-radius: 6; -fx-background-radius: 6; }
 .prigusen, .napomena { -fx-text-fill: #64748b; }
 .napomena { -fx-font-size: 11px; }
 .poruka { -fx-text-fill: #991b1b; }

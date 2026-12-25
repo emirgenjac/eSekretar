@@ -13,6 +13,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
+
 <!-- D06-08 Akademske godine i cijena smještaja (N-01, FR-04) -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="ba.sczenica.esekretar.controller.AkademskeGodineController"
@@ -21,7 +22,7 @@
 
     <Label text="Akademske godine i cijena smještaja" styleClass="naslov"/>
 
-    <HBox spacing="8">
+    <HBox spacing="8" styleClass="alatna-traka">
         <Button fx:id="btnNova" text="Nova akademska godina" onAction="#onNova" defaultButton="false"/>
         <Button fx:id="btnAktivna" text="Postavi kao aktivnu" onAction="#onPostaviAktivnu"/>
         <Button fx:id="btnPrenos" text="Prenos studenata…" onAction="#onPrenos"/>
@@ -43,19 +44,28 @@
 
     <VBox fx:id="formaCijene" styleClass="kartica" spacing="10">
         <Label fx:id="lblNaslovCijene" text="Cijena smještaja" styleClass="podnaslov"/>
-        <GridPane hgap="12" vgap="8">
+        <GridPane hgap="12" vgap="10">
             <columnConstraints>
-                <ColumnConstraints minWidth="160"/>
-                <ColumnConstraints minWidth="220"/>
+                <ColumnConstraints percentWidth="33" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="33" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="34" hgrow="ALWAYS"/>
             </columnConstraints>
-            <Label text="Cijena (KM / mjesec)" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtIznos" promptText="165,00" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-            <Label text="Odluka UO broj" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-            <TextField fx:id="txtBrojOdluke" promptText="npr. 01-02-115/27" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-            <Label text="Datum odluke" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-            <DatePicker fx:id="dpDatumOdluke" promptText="dd.MM.yyyy." GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-            <Label text="Važi od" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-            <Label fx:id="lblVaziOd" styleClass="prigusen" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            <VBox spacing="4" GridPane.rowIndex="0" GridPane.columnIndex="0">
+                <Label text="Cijena (KM / mjesec)" styleClass="polje-oznaka"/>
+                <TextField fx:id="txtIznos" promptText="165,00"/>
+            </VBox>
+            <VBox spacing="4" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                <Label text="Odluka UO broj" styleClass="polje-oznaka"/>
+                <TextField fx:id="txtBrojOdluke" promptText="npr. 01-02-115/27"/>
+            </VBox>
+            <VBox spacing="4" GridPane.rowIndex="0" GridPane.columnIndex="2">
+                <Label text="Datum odluke" styleClass="polje-oznaka"/>
+                <DatePicker fx:id="dpDatumOdluke" promptText="dd.MM.yyyy." maxWidth="Infinity"/>
+            </VBox>
+            <HBox spacing="8" alignment="CENTER_LEFT" GridPane.rowIndex="1" GridPane.columnIndex="0" GridPane.columnSpan="3">
+                <Label text="Važi od" styleClass="polje-oznaka"/>
+                <Label fx:id="lblVaziOd" styleClass="prigusen"/>
+            </HBox>
         </GridPane>
         <Label fx:id="lblPoruka" styleClass="poruka" wrapText="true" managed="false" visible="false"/>
         <HBox alignment="CENTER_RIGHT">

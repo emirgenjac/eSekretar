@@ -1,5 +1,6 @@
 .toggle-button.kolona-cvor {
-    -fx-background-radius: 12;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
     -fx-padding: 4 10 4 10;
 }
 

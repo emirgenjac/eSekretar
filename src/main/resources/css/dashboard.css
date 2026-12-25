@@ -6,15 +6,19 @@
 .dsh-skrol, .dsh-skrol > .viewport { -fx-background-color: transparent; }
 
 .dsh-kartica {
-    -fx-background-color: -color-bg-default;
-    -fx-border-color: -color-border-default;
+    -fx-background-color: white;
+    -fx-border-color: #d5dee8;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
-    -fx-padding: 12 14 12 14;
+    -fx-padding: 14 16 14 16;
 }
-.dsh-kpi { -fx-spacing: 4; -fx-min-width: 150; }
-.dsh-kpi-naslov { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -color-fg-muted; }
-.dsh-kpi-broj { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: -color-fg-default; }
+.dsh-kpi { -fx-spacing: 6; -fx-min-width: 150; -fx-border-width: 0 0 0 4; }
+.dsh-kpi-plava { -fx-border-color: #d5dee8 #d5dee8 #d5dee8 #1d4ed8; }
+.dsh-kpi-zelena { -fx-border-color: #d5dee8 #d5dee8 #d5dee8 #15803d; }
+.dsh-kpi-zuta { -fx-border-color: #d5dee8 #d5dee8 #d5dee8 #b45309; }
+.dsh-kpi-crvena { -fx-border-color: #d5dee8 #d5dee8 #d5dee8 #b91c1c; }
+.dsh-kpi-naslov { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748b; }
+.dsh-kpi-broj { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #0f172a; }
 .dsh-kpi-broj.dsh-dobro { -fx-text-fill: -color-success-fg; }
 .dsh-kpi-broj.dsh-lose { -fx-text-fill: -color-danger-fg; }
 .dsh-sitno { -fx-font-size: 11px; -fx-text-fill: -color-fg-muted; }
@@ -45,12 +49,33 @@
 /* vodoravne trake: zaobljen kraj desno */
 .dsh-graf.dsh-vodoravno .chart-bar { -fx-background-radius: 0 3 3 0; }
 
+.tamna .dsh-kartica {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+.tamna .dsh-kpi-plava { -fx-border-color: #334155 #334155 #334155 #60a5fa; }
+.tamna .dsh-kpi-zelena { -fx-border-color: #334155 #334155 #334155 #4ade80; }
+.tamna .dsh-kpi-zuta { -fx-border-color: #334155 #334155 #334155 #fbbf24; }
+.tamna .dsh-kpi-crvena { -fx-border-color: #334155 #334155 #334155 #f87171; }
+.tamna .dsh-kpi-naslov { -fx-text-fill: #94a3b8; }
+.tamna .dsh-kpi-broj { -fx-text-fill: #f8fafc; }
+
 .tamna .dsh-graf .default-color0.chart-bar { -fx-bar-fill: #338ced; }
 .tamna .dsh-graf .default-color1.chart-bar { -fx-bar-fill: #e76624; }
 .tamna .dsh-graf .default-color0.chart-series-line { -fx-stroke: #338ced; }
 .tamna .dsh-graf .default-color0.chart-line-symbol { -fx-background-color: #338ced, -color-bg-default; }
 
 /* lista čekanja i obavijesti */
+.dsh-obavijesti-skrol,
+.dsh-obavijesti-skrol > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+.dsh-obavijesti-skrol {
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-background-insets: 0;
+}
 .dsh-lista .label { -fx-font-size: 12px; }
 .dsh-lista-zaglavlje { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -color-fg-muted; }
 .dsh-ime { -fx-cursor: hand; }

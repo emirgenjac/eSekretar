@@ -26,12 +26,12 @@
 
     <!-- Kolone i filteri se skrolaju kad je prozor mali, da rezultat uvijek ima mjesta. -->
     <ScrollPane fx:id="gornjiDio" VBox.vgrow="SOMETIMES" fitToWidth="true" hbarPolicy="NEVER" styleClass="edge-to-edge" minHeight="90">
-        <VBox fx:id="izborUpita" spacing="10">
-            <Label text="Kolone"/>
+        <VBox fx:id="izborUpita" spacing="12" styleClass="kartica">
+            <Label text="Kolone" styleClass="podnaslov"/>
             <FlowPane fx:id="kolone" hgap="6" vgap="6"/>
 
             <HBox spacing="8" alignment="CENTER_LEFT">
-                <Label text="Filteri"/>
+                <Label text="Filteri" styleClass="podnaslov"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button text="Dodaj filter" onAction="#onDodajFilter"/>
             </HBox>
@@ -40,7 +40,7 @@
     </ScrollPane>
 
     <!-- FlowPane prelama dugmad u novi red umjesto da ih odsiječe na manjem prozoru. -->
-    <FlowPane hgap="8" vgap="6" alignment="CENTER_LEFT">
+    <FlowPane hgap="8" vgap="6" alignment="CENTER_LEFT" styleClass="alatna-traka">
         <Button text="Pokreni" onAction="#onPokreni" defaultButton="true" minWidth="-Infinity"/>
         <TextField fx:id="txtNaziv" prefWidth="220" promptText="Naziv šablona"/>
         <Button text="Sačuvaj šablon" onAction="#onSacuvaj" minWidth="-Infinity"/>
@@ -49,7 +49,7 @@
         <Button text="Obriši šablon" onAction="#onObrisi" minWidth="-Infinity"/>
     </FlowPane>
 
-    <Label text="Rezultat"/>
+    <Label text="Rezultat" styleClass="podnaslov"/>
     <TableView fx:id="tabela" VBox.vgrow="ALWAYS" minHeight="170" prefHeight="170">
         <columnResizePolicy><TableView fx:constant="UNCONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
         <placeholder><Label text="Pokrenite upit da vidite rezultat."/></placeholder>

@@ -17,7 +17,7 @@
 
     <Label text="Uvoz Excel" styleClass="naslov"/>
 
-    <HBox spacing="8" alignment="CENTER_LEFT">
+    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="alatna-traka">
         <Label text="Akademska godina"/>
         <ComboBox fx:id="cbGodina" prefWidth="180"/>
         <Button text="Odaberi fajl" onAction="#onOdaberi"/>
@@ -31,7 +31,7 @@
 
     <Label fx:id="lblSazetak" text="Redova: 0"/>
 
-    <HBox spacing="8" alignment="CENTER_LEFT">
+    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="alatna-traka">
         <Button fx:id="btnUvezi" text="Uvezi" onAction="#onUvezi" disable="true"/>
         <Button fx:id="btnGreske" text="Prikaži greške" onAction="#onGreske" disable="true"/>
         <Button text="Pregled kao Excel" onAction="#onPregled"/>

@@ -237,6 +237,51 @@
     -fx-text-fill: #94a3b8;
 }
 
+.tamna .sadrzaj-okvir,
+.tamna .stu-ekran,
+.tamna .sobe-ekran,
+.tamna .akg-ekran,
+.tamna .sadrzaj {
+    -fx-background-color: #0f172a;
+}
+
+.tamna .alatna-traka,
+.tamna .kartica,
+.tamna .stu-kartica,
+.tamna .table-view,
+.tamna .tab-pane .tab-content-area {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+
+.tamna .table-view .column-header-background {
+    -fx-background-color: #162033;
+}
+
+.tamna .table-row-cell:odd {
+    -fx-background-color: #162033;
+}
+
+.tamna .table-row-cell:selected {
+    -fx-background-color: #1e3a5f;
+}
+
+.tamna .tab-pane .tab:selected {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155 #334155 #1e293b #334155;
+}
+
+.tamna .login-okvir,
+.tamna .login-kartica {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+
+.tamna .status-bar {
+    -fx-background-color: #0b1220;
+    -fx-border-color: #1e293b;
+}
+
 /*
  * Ekrani i dijalozi u tamnoj temi. Svijetle boje iz sobe.css, uplate.css, izvjestaji.css,
  * studenti.css, lista-cekanja.css, prenos.css, akademske-godine.css i custom-upit.css
@@ -426,4 +471,49 @@
     -fx-background-color: #1e293b;
     -fx-border-color: #334155;
     -fx-text-fill: #94a3b8;
+}
+
+.tamna .sadrzaj-okvir,
+.tamna .stu-ekran,
+.tamna .sobe-ekran,
+.tamna .akg-ekran,
+.tamna .sadrzaj {
+    -fx-background-color: #0f172a;
+}
+
+.tamna .alatna-traka,
+.tamna .kartica,
+.tamna .stu-kartica,
+.tamna .table-view,
+.tamna .tab-pane .tab-content-area {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+
+.tamna .table-view .column-header-background {
+    -fx-background-color: #162033;
+}
+
+.tamna .table-row-cell:odd {
+    -fx-background-color: #162033;
+}
+
+.tamna .table-row-cell:selected {
+    -fx-background-color: #1e3a5f;
+}
+
+.tamna .tab-pane .tab:selected {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155 #334155 #1e293b #334155;
+}
+
+.tamna .login-okvir,
+.tamna .login-kartica {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+
+.tamna .status-bar {
+    -fx-background-color: #0b1220;
+    -fx-border-color: #1e293b;
 }
