@@ -332,8 +332,8 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 
 ## 42. Nejasna poruka kad je putanja do mysqldump pogrešna
 
-- [ ] U Postavkama se upiše putanja do mysqldump koja ne postoji, pa se na ekranu Backup klikne "Napravi backup sada". Piše "Backup nije uspio: Cannot run program ... error=2, No such file or directory".
+- [x] U Postavkama se upiše putanja do mysqldump koja ne postoji, pa se na ekranu Backup klikne "Napravi backup sada". Piše "Backup nije uspio: Cannot run program ... error=2, No such file or directory".
 
 **Očekivano:** poruka na bosanskom kaže koji se program ne može pokrenuti i da treba provjeriti putanju u Postavkama (TC-FR19-05).
 
-**Gdje:** `BackupService.napraviBackupBezZakljucavanja` i `pokreniMysql`, `SistemskiProcessRunner`.
+**Gdje:** `BackupService.napraviBackupBezZakljucavanja` i `pokreniMysql`, `SistemskiProcessRunner`. Provjereno u `BackupServiceTest` i na pokrenutoj aplikaciji.

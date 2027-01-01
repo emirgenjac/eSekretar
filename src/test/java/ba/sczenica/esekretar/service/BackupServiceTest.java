@@ -6,6 +6,7 @@ import ba.sczenica.esekretar.model.VrstaBackupa;
 import ba.sczenica.esekretar.service.TestPomocnici.LazniProcesi;
 import ba.sczenica.esekretar.service.TestPomocnici.PomicniSat;
 import ba.sczenica.esekretar.service.TestPomocnici.Postavke;
+import ba.sczenica.esekretar.util.SistemskiProcessRunner;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -77,6 +78,22 @@ class BackupServiceTest {
 
         assertTrue(e.getMessage().contains("Access denied"));
         assertEquals(0, brojFajlova());
+    }
+
+    @Test
+    void pogresnaPutanjaDoMysqldumpDajeJasnuPoruku() throws Exception {
+        postavke.mysqldump = tmp.resolve("nema").resolve("mysqldump.exe");
+        servis = new BackupService(postavke, TestPomocnici.konekcija(), new SistemskiProcessRunner(), zapisi,
+                () -> 5L, sat);
+
+        BackupException e = assertThrows(BackupException.class, () -> servis.napraviBackup(VrstaBackupa.RUCNI));
+
+        assertEquals("Program mysqldump se ne može pokrenuti: " + postavke.mysqldump
+                + ". Provjerite „Putanja mysqldump“ u Postavkama.", e.getMessage());
+        assertEquals(0, brojFajlova());
+        assertEquals(1, zapisi.lista.size());
+        assertFalse(zapisi.lista.get(0).uspjesno());
+        assertEquals(e.getMessage(), zapisi.lista.get(0).poruka());
     }
 
     @Test
