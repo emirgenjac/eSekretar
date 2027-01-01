@@ -41,6 +41,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -102,6 +103,8 @@ public class StudentFormaController {
     private Prijava prijava;
     private AkademskaGodina godina;
     private Long postojeciStudentId;
+    /** Polja prijave kako su zadnji put učitana; po njima se vidi ima li nesnimljenih izmjena. */
+    private List<String> ucitanaPoljaPrijave = List.of();
     private List<String> opcine = List.of();
     private final ContextMenu prijedloziOpcine = new ContextMenu();
     private final Map<String, Node> poljaZaGreske = new HashMap<>();
@@ -495,7 +498,15 @@ public class StudentFormaController {
 
     @FXML
     private void onSnimi() {
-        snimiStudenta();
+        // Snimanje studenta ponovo učita karticu, pa bi izmjene na tabu Prijava nestale (BUGOVI.md 34).
+        boolean saPrijavom = imaNesnimljenuPrijavu();
+        if (saPrijavom && !snimiPrijavu()) {
+            tabovi.getSelectionModel().select(tabPrijava);
+            return;
+        }
+        if (snimiStudenta() && saPrijavom) {
+            lblPoruka.setText(lblPoruka.getText().replaceFirst("Student je snimljen", "Student i prijava su snimljeni"));
+        }
     }
 
     @FXML
@@ -938,10 +949,30 @@ public class StudentFormaController {
         chkLjekarsko.setSelected(p.isLjekarskoUvjerenje());
         chkFakultetsko.setSelected(p.isFakultetskoUvjerenje());
         txtNapomenaPrijave.setText(p.getNapomena());
+        ucitanaPoljaPrijave = poljaPrijave();
+    }
+
+    private List<String> poljaPrijave() {
+        return Stream.of(cbFakultet.getEditor().getText(), txtGodinaCiklus.getText(), txtTrajanje.getText(),
+                        txtGodinaUpisa.getText(), dpDatumPrijave.getEditor().getText(), txtUgovor.getText(),
+                        txtKartica.getText(), txtBodovi.getText(), String.valueOf(chkLjekarsko.isSelected()),
+                        String.valueOf(chkFakultetsko.isSelected()), txtNapomenaPrijave.getText())
+                .map(t -> t == null ? "" : t)
+                .toList();
+    }
+
+    private boolean imaNesnimljenuPrijavu() {
+        return student.getId() != null && godina != null && formaPrijave.isVisible()
+                && !poljaPrijave().equals(ucitanaPoljaPrijave);
     }
 
     @FXML
     private void onSnimiPrijavu() {
+        snimiPrijavu();
+    }
+
+    /** true ako je prijava snimljena. */
+    private boolean snimiPrijavu() {
         ocistiGreske();
         Prijava p = prijava != null ? prijava : new Prijava();
         Map<String, String> greske = new LinkedHashMap<>();
@@ -964,7 +995,7 @@ public class StudentFormaController {
         p.setNapomena(txtNapomenaPrijave.getText());
         if (!greske.isEmpty()) {
             prikaziGreske(greske);
-            return;
+            return false;
         }
         try {
             if (p.getId() == null) {
@@ -976,11 +1007,13 @@ public class StudentFormaController {
             }
             ucitajPrijavu();
             poruka("Prijava je snimljena.", "stu-uspjeh");
+            return true;
         } catch (ValidacijaException e) {
             prikaziGreske(e.getGreske());
         } catch (PoslovnoPraviloException e) {
             AlertUtil.warn(NASLOV, e.getMessage());
         }
+        return false;
     }
 
     private static Integer cijeliBroj(TextField polje, String kljuc, String naziv, Map<String, String> greske) {

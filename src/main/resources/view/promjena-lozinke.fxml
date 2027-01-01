@@ -26,5 +26,5 @@
         <Label text="Ponovi lozinku" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
         <PasswordField fx:id="txtPonovo" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
     </GridPane>
-    <Label fx:id="lblGreske" styleClass="poruka" wrapText="true" managed="false" visible="false"/>
+    <Label fx:id="lblGreske" styleClass="poruka" wrapText="true" minHeight="-Infinity" managed="false" visible="false"/>
 </VBox>

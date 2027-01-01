@@ -68,6 +68,8 @@ public class StudentiController {
     @FXML
     private ComboBox<Opcija<String>> cbOpcina;
     @FXML
+    private ComboBox<Opcija<String>> cbGodina;
+    @FXML
     private ComboBox<Opcija<Spol>> cbSpol;
     @FXML
     private CheckBox chkStrani;
@@ -153,7 +155,7 @@ public class StudentiController {
             }
         });
         txtPretraga.textProperty().addListener((o, s, n) -> primijeniFilter());
-        for (ComboBox<?> cb : List.of(cbPrikaz, cbSmjestaj, cbFakultet, cbKanton, cbOpcina, cbSpol)) {
+        for (ComboBox<?> cb : List.of(cbPrikaz, cbSmjestaj, cbFakultet, cbGodina, cbKanton, cbOpcina, cbSpol)) {
             cb.valueProperty().addListener((o, s, n) -> primijeniFilter());
         }
         for (CheckBox chk : List.of(chkStrani, chkBezFoto, chkUvjerenja)) {
@@ -176,7 +178,7 @@ public class StudentiController {
     private void onOcisti() {
         txtPretraga.clear();
         cbPrikaz.getSelectionModel().selectFirst();
-        for (ComboBox<?> cb : List.of(cbSmjestaj, cbFakultet, cbKanton, cbOpcina, cbSpol)) {
+        for (ComboBox<?> cb : List.of(cbSmjestaj, cbFakultet, cbGodina, cbKanton, cbOpcina, cbSpol)) {
             cb.getSelectionModel().selectFirst();
         }
         chkStrani.setSelected(false);
@@ -228,6 +230,7 @@ public class StudentiController {
         }
         f.setStanjeSmjestaja(vrijednost(cbSmjestaj));
         f.setFakultet(vrijednost(cbFakultet));
+        f.setGodinaStudija(vrijednost(cbGodina));
         f.setKantonId(vrijednost(cbKanton));
         f.setOpcina(vrijednost(cbOpcina));
         f.setSpol(vrijednost(cbSpol));
@@ -278,15 +281,17 @@ public class StudentiController {
         postavi(cbKanton, kantoni);
 
         postavi(cbFakultet, List.of(new Opcija<>("Fakultet: svi", null)));
+        postavi(cbGodina, List.of(new Opcija<>("Godina: sve", null)));
         postavi(cbOpcina, List.of(new Opcija<>("Općina: sve", null)));
     }
 
-    /** Fakulteti i općine u filteru: prijedlozi plus ono što stvarno postoji u podacima (i slobodan unos). */
+    /** Fakulteti, godine studija i općine u filteru: prijedlozi plus ono što stvarno postoji u podacima (i slobodan unos). */
     private void dopuniFiltere() {
         Collator bs = Collator.getInstance(Locale.forLanguageTag("bs"));
         TreeSet<String> fakulteti = new TreeSet<>(bs);
         fakulteti.addAll(studentService.getFakultetiPrijedlozi());
         TreeSet<String> opcine = new TreeSet<>(bs);
+        TreeSet<String> godine = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         for (StudentPregledRed r : sviRedovi) {
             if (r.fakultet() != null) {
                 fakulteti.add(r.fakultet());
@@ -294,8 +299,12 @@ public class StudentiController {
             if (r.opcina() != null) {
                 opcine.add(r.opcina());
             }
+            if (r.godinaStudijaCiklus() != null && !r.godinaStudijaCiklus().isBlank()) {
+                godine.add(r.godinaStudijaCiklus().strip());
+            }
         }
         zamijeni(cbFakultet, "Fakultet: svi", fakulteti);
+        zamijeni(cbGodina, "Godina: sve", godine);
         zamijeni(cbOpcina, "Općina: sve", opcine);
     }
 
@@ -317,16 +326,17 @@ public class StudentiController {
     // --- kolone (redoslijed kao Excel sekretarice, SRS §8.2) ---
 
     private void napraviKolone() {
-        TableColumn<StudentPregledRed, Object> rbr = new TableColumn<>("R.br.");
+        TableColumn<StudentPregledRed, StudentPregledRed> rbr = new TableColumn<>("R.br.");
         rbr.setPrefWidth(50);
         rbr.setSortable(false);
+        // Bez vrijednosti se ćelija ne osvježi kad se red ponovo popuni, pa broj nestane poslije filtera.
+        rbr.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
         rbr.getStyleClass().add("stu-broj");
         rbr.setCellFactory(k -> new TableCell<>() {
             @Override
-            protected void updateItem(Object item, boolean prazan) {
+            protected void updateItem(StudentPregledRed item, boolean prazan) {
                 super.updateItem(item, prazan);
-                setText(prazan || getTableRow() == null || getTableRow().getItem() == null
-                        ? null : String.valueOf(getIndex() + 1));
+                setText(prazan || item == null ? null : String.valueOf(getIndex() + 1));
             }
         });
 
@@ -380,7 +390,7 @@ public class StudentiController {
                 ime,
                 status,
                 tekst("Tel. roditelja", 160, StudentPregledRed::telefoniRoditelja),
-                tekst("Kanton", 60, StudentPregledRed::kantonSifra),
+                tekst("Kanton", 75, StudentPregledRed::kantonSifra),
                 tekst("Općina", 100, StudentPregledRed::opcina),
                 tekst("Adresa", 170, StudentPregledRed::adresa),
                 sredina(tekst("Spol", 45, r -> r.spol().getOznaka())),

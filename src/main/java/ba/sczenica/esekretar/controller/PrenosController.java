@@ -326,8 +326,11 @@ public class PrenosController {
         stilKoraka(lblKorak1, 1);
         stilKoraka(lblKorak2, 2);
         stilKoraka(lblKorak3, 3);
-        boxPotvrda.setVisible(korak == 2);
-        boxRezultat.setVisible(korak == 3);
+        prikazi(boxPotvrda, korak == 2);
+        prikazi(boxRezultat, korak == 3);
+        // Potvrda i rezultat već pišu šta se prenosi; bez ovog opisa dugmad ostaju u prozoru i kad je mali.
+        prikazi(lblSta, korak == 1);
+        prikazi(boxOpcije, korak == 1);
         tabela.setDisable(korak != 1);
         tabela.setOpacity(korak == 1 ? 1 : 0.35);
         boxFilteri.setDisable(korak != 1);

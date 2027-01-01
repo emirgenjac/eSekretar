@@ -41,7 +41,7 @@
         <Button fx:id="btnSnimi" text="Snimi" onAction="#onSnimi" styleClass="accent"/>
     </HBox>
 
-    <Label fx:id="lblPoruka" wrapText="true" visible="false" managed="false"/>
+    <Label fx:id="lblPoruka" wrapText="true" minHeight="-Infinity" visible="false" managed="false"/>
 
     <TabPane fx:id="tabovi" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <Tab fx:id="tabLicni" text="Lični podaci">
@@ -213,7 +213,7 @@
                             <TableView fx:id="tblHistorija" prefHeight="170">
                                 <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
                                 <columns>
-                                    <TableColumn fx:id="colHistDatum" text="Datum" prefWidth="130"/>
+                                    <TableColumn fx:id="colHistDatum" text="Datum" prefWidth="150" minWidth="150"/>
                                     <TableColumn fx:id="colHistPromjena" text="Promjena" prefWidth="220"/>
                                     <TableColumn fx:id="colHistNapomena" text="Napomena" prefWidth="220"/>
                                 </columns>

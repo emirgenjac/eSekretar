@@ -41,27 +41,27 @@
                     <Label text="POPUNJENOST" styleClass="dsh-kpi-naslov"/>
                     <Label fx:id="lblPopunjenost" styleClass="dsh-kpi-broj"/>
                     <ProgressBar fx:id="pbPopunjenost" maxWidth="Infinity" styleClass="dsh-traka"/>
-                    <Label fx:id="lblPopunjenostDetalj" styleClass="dsh-sitno"/>
+                    <Label fx:id="lblPopunjenostDetalj" styleClass="dsh-sitno" wrapText="true" minHeight="-Infinity"/>
                 </VBox>
                 <VBox styleClass="dsh-kartica, dsh-kpi, dsh-kpi-zelena" HBox.hgrow="ALWAYS" maxWidth="Infinity">
                     <Label text="SLOBODNA MJESTA" styleClass="dsh-kpi-naslov"/>
                     <Label fx:id="lblSlobodno" styleClass="dsh-kpi-broj, dsh-dobro"/>
-                    <Label fx:id="lblSlobodnoDetalj" styleClass="dsh-sitno"/>
+                    <Label fx:id="lblSlobodnoDetalj" styleClass="dsh-sitno" wrapText="true" minHeight="-Infinity"/>
                 </VBox>
                 <VBox styleClass="dsh-kartica, dsh-kpi, dsh-kpi-zuta" HBox.hgrow="ALWAYS" maxWidth="Infinity">
                     <Label text="LISTA ČEKANJA" styleClass="dsh-kpi-naslov"/>
                     <Label fx:id="lblNaListi" styleClass="dsh-kpi-broj"/>
-                    <Label fx:id="lblNaListiDetalj" styleClass="dsh-sitno"/>
+                    <Label fx:id="lblNaListiDetalj" styleClass="dsh-sitno" wrapText="true" minHeight="-Infinity"/>
                 </VBox>
                 <VBox styleClass="dsh-kartica, dsh-kpi, dsh-kpi-plava" HBox.hgrow="ALWAYS" maxWidth="Infinity">
                     <Label text="STRANI STUDENTI" styleClass="dsh-kpi-naslov"/>
                     <Label fx:id="lblStrani" styleClass="dsh-kpi-broj"/>
-                    <Label fx:id="lblStraniDetalj" styleClass="dsh-sitno"/>
+                    <Label fx:id="lblStraniDetalj" styleClass="dsh-sitno" wrapText="true" minHeight="-Infinity"/>
                 </VBox>
                 <VBox styleClass="dsh-kartica, dsh-kpi, dsh-kpi-crvena" HBox.hgrow="ALWAYS" maxWidth="Infinity">
                     <Label text="DOSPJELI DUG" styleClass="dsh-kpi-naslov"/>
                     <Label fx:id="lblDug" styleClass="dsh-kpi-broj" wrapText="true"/>
-                    <Label fx:id="lblDugDetalj" styleClass="dsh-sitno" wrapText="true"/>
+                    <Label fx:id="lblDugDetalj" styleClass="dsh-sitno" wrapText="true" minHeight="-Infinity"/>
                 </VBox>
             </HBox>
 

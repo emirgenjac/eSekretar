@@ -30,13 +30,13 @@
     </HBox>
 
     <HBox fx:id="boxFilteri" spacing="8" alignment="CENTER_LEFT" styleClass="lc-sazetak">
-        <Label text="Iz AG" styleClass="stu-prigusen"/>
+        <Label text="Iz AG" minWidth="-Infinity" styleClass="stu-prigusen"/>
         <ComboBox fx:id="cbIz" prefWidth="200"/>
-        <Label text="→"/>
-        <Label text="U AG" styleClass="stu-prigusen"/>
+        <Label text="→" minWidth="-Infinity"/>
+        <Label text="U AG" minWidth="-Infinity" styleClass="stu-prigusen"/>
         <ComboBox fx:id="cbU" prefWidth="190"/>
         <ComboBox fx:id="cbFakultet" prefWidth="240"/>
-        <CheckBox fx:id="chkSamoPrimljeni" text="samo primljeni i iseljeni" selected="true"/>
+        <CheckBox fx:id="chkSamoPrimljeni" text="samo primljeni i iseljeni" minWidth="-Infinity" selected="true"/>
     </HBox>
 
     <Label fx:id="lblSta" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" styleClass="lc-info"/>

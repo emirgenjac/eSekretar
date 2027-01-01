@@ -265,3 +265,67 @@ Lista nađena tokom testiranja `v0.9.1`. Novi bug dodaj na kraj, sljedećim broj
 **Očekivano:** iseljeni ne zauzima mjesto onima koji su sada u sobi. Uveze se sa svojom sobom i uplatama, i vodi se kao razdužen.
 
 **Gdje:** `ExcelUvozService.uvezi` (razduženi se uvoze prvi) i `validiraj`. Provjereno u `ExcelUvozServiceTest`.
+
+## 34. Izmjene na tabu Prijava nestanu kad se klikne "Snimi" u zaglavlju
+
+- [x] Na kartici studenta se na tabu Prijava upiše npr. broj ugovora, pa se klikne "Snimi" gore desno umjesto "Snimi prijavu". Piše "Student je snimljen.", a upisani ugovor nestane.
+
+**Očekivano:** "Snimi" snimi i studenta i izmijenjenu prijavu. Ako prijava nije ispravna, ne snima se ništa, a upisano ostaje na formi uz poruku šta ne valja.
+
+**Gdje:** `StudentFormaController.onSnimi`. Provjereno u `EkraniStudenataTest`.
+
+## 35. Na kartici studenta se vidi samo prva greška
+
+- [x] Prazan "Novi student" pa "Snimi": vidi se samo "Prezime je obavezno polje....", a greške za ime, spol i JMBG su odsječene.
+
+**Očekivano:** vide se sve greške, svaka u svom redu.
+
+**Gdje:** `student-forma.fxml` (`lblPoruka`). Provjereno u `EkraniStudenataTest`.
+
+## 36. Redni broj nestane u listi studenata poslije filtera
+
+- [x] Na ekranu Studenti se nešto upiše u pretragu, pa se pretraga obriše. Dio redova onda nema broj u koloni R.br.
+
+**Očekivano:** svaki red ima redni broj i poslije svake promjene filtera.
+
+**Gdje:** `StudentiController.napraviKolone`. Provjereno u `EkraniStudenataTest`.
+
+## 37. Dugmad na Prenosu izlaze iz početnog prozora
+
+- [x] U prozoru početne veličine (1100x700) je dugme za nastavak na dnu ekrana Prenos odsječeno. Natpisi "Iz AG", "U AG" i "samo primljeni i iseljeni" su skraćeni na "...".
+
+**Očekivano:** sva tri koraka stanu u početni prozor i natpisi se vide cijeli.
+
+**Gdje:** `prenos.fxml`, `PrenosController` (opis i opcije se vide samo u prvom koraku). Provjereno u `EkraniStudenataTest`.
+
+## 38. Skraćen tekst na dashboardu, u historiji statusa i u koloni Kanton
+
+- [x] Na karticama dashboarda piše "za muškarce 215 · za že..." i "boravak uredan (30 d...". U historiji statusa se ne vidi vrijeme promjene, a naslov kolone Kanton je "Kant...".
+
+**Očekivano:** tekst se vidi cijeli i u početnom prozoru.
+
+**Gdje:** `dashboard.fxml`, `student-forma.fxml`, `StudentiController`. Provjereno na pokrenutoj aplikaciji.
+
+## 39. Engleski tekst u izmjeni bodova i u kalendaru
+
+- [x] Prozor za izmjenu bodova na listi čekanja ima dugmad "OK" i "Cancel". Na Windowsu na engleskom je i kalendar u poljima za datum na engleskom ("October", "Sun", "Mon").
+
+**Očekivano:** "U redu" i "Odustani", a kalendar na bosanskom na svakom računaru (NFR-03).
+
+**Gdje:** `ListaCekanjaController.urediBodove`, `Main.main`. Dugmad su provjerena u `EkraniStudenataTest`, kalendar na pokrenutoj aplikaciji.
+
+## 40. Poruka o grešci odsiječe dugmad u promjeni lozinke
+
+- [x] Korisnici, "Promijeni moju lozinku...", pa "Sačuvaj" s praznim poljima: vidi se samo prva greška, a dugmad su odsječena.
+
+**Očekivano:** prozor se poveća za poruku, vide se sve greške i oba dugmeta.
+
+**Gdje:** `KorisniciController.onMojaLozinka`, `PromjenaLozinkeController.pratiVisinu`. Provjereno na pokrenutoj aplikaciji.
+
+## 41. Lista studenata nema filter po godini studija
+
+- [x] FR-14 traži pretragu i po godini, a na mockupu D05-01 je filter "Godina: sve". Na ekranu Studenti ga nema.
+
+**Očekivano:** filter po godini studija, s godinama koje postoje u prijavama.
+
+**Gdje:** `StudentFilter.godinaStudija`, `StudentiController`, `studenti.fxml`. Provjereno u `StudentFilterTest`.

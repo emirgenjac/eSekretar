@@ -27,6 +27,8 @@ public class StudentFilter {
     private StatusPrijave status;
     private StanjeSmjestaja stanjeSmjestaja;
     private String fakultet;
+    /** Godina studija ili ciklus kako je upisana u prijavi, npr. "III". */
+    private String godinaStudija;
     private Long kantonId;
     private Spol spol;
     private String opcina;
@@ -45,6 +47,9 @@ public class StudentFilter {
             return false;
         }
         if (fakultet != null && !fakultet.equalsIgnoreCase(red.fakultet())) {
+            return false;
+        }
+        if (godinaStudija != null && !normalizuj(godinaStudija).equals(normalizuj(red.godinaStudijaCiklus()))) {
             return false;
         }
         if (kantonId != null && !kantonId.equals(red.kantonId())) {
@@ -130,6 +135,14 @@ public class StudentFilter {
 
     public void setFakultet(String fakultet) {
         this.fakultet = fakultet;
+    }
+
+    public String getGodinaStudija() {
+        return godinaStudija;
+    }
+
+    public void setGodinaStudija(String godinaStudija) {
+        this.godinaStudija = godinaStudija;
     }
 
     public Long getKantonId() {

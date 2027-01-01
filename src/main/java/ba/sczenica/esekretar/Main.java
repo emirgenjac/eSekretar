@@ -7,6 +7,7 @@ import ba.sczenica.esekretar.config.DockerDevMysql;
 import ba.sczenica.esekretar.service.DemoPodaci;
 import ba.sczenica.esekretar.ui.AlertUtil;
 import ba.sczenica.esekretar.ui.SceneNavigator;
+import java.util.Locale;
 import javafx.application.Application;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
@@ -19,6 +20,8 @@ public class Main extends Application {
     private AppContext appContext;
 
     public static void main(String[] args) {
+        // Kalendar u poljima za datum uzima jezik sistema, pa bi na engleskom Windowsu bio na engleskom.
+        Locale.setDefault(Locale.forLanguageTag("bs-Latn-BA"));
         launch(args);
     }
 

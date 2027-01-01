@@ -907,7 +907,17 @@ Napomene uz Z-04 (ESK-41):
 
 #### T-03 Rucni test studenti (Emin)
 
-- [ ] Studenti, strani, lista cekanja, prenos, dashboard
+**ESK-44.**
+
+- [x] Studenti, strani, lista cekanja, prenos, dashboard
+- [ ] Unakrsni test 11 P1 slucajeva (Emir)
+
+Napomene uz T-03 (ESK-44):
+- Svih 19 slučajeva za T-03 je prošlo poslije ispravki. Status, datum i napomena za svaki su u `docs/testiranje/plan-testiranja.xlsx`.
+- Slučajevi su prođeni skriptom koja pokrene aplikaciju nad posebnom MySQL bazom s demo podacima i na ekranima popunjava polja i okida dugmad. Nisu kliktani rukom. Gdje je korak zaobiđen (npr. izbor slike u FileChooseru), piše u napomeni slučaja.
+- Nađeno je 8 bugova (34-41 u `docs/testiranje/BUGOVI.md`) i svi su ispravljeni.
+- S 300 studenata (medijana od 8 mjerenja): otvaranje liste 128 ms, filter liste do 45 ms, pretraga u zaglavlju oko 320 ms (od toga je 250 ms namjerna pauza dok se kuca), dashboard 170 ms. Najsporije je prvo otvaranje liste, do 605 ms.
+- `Main` postavlja bosanski kao jezik aplikacije, jer kalendar inače uzima jezik Windowsa.
 
 #### T-04 Rucni test smjestaj/finansije (Adnan)
 

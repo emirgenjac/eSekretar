@@ -38,6 +38,7 @@
             <ComboBox fx:id="cbPrikaz" prefWidth="170"/>
             <ComboBox fx:id="cbSmjestaj" prefWidth="150"/>
             <ComboBox fx:id="cbFakultet" prefWidth="210"/>
+            <ComboBox fx:id="cbGodina" prefWidth="140"/>
             <ComboBox fx:id="cbKanton" prefWidth="150"/>
             <ComboBox fx:id="cbOpcina" prefWidth="150"/>
             <ComboBox fx:id="cbSpol" prefWidth="100"/>

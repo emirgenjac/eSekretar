@@ -79,6 +79,8 @@ class RasporedProzoraTest {
         CompletableFuture<Void> spreman = new CompletableFuture<>();
         try {
             Platform.startup(() -> spreman.complete(null));
+        } catch (IllegalStateException e) {
+            spreman.complete(null); // već pokrenuto u drugom testu
         } catch (UnsupportedOperationException e) {
             assumeTrue(false, "Nema ekrana: " + e.getMessage());
         }
@@ -305,14 +307,14 @@ class RasporedProzoraTest {
     }
 
     /** Raspored tabele se smiri tek poslije nekoliko iscrtavanja. */
-    private static void sacekajRaspored() throws Exception {
+    static void sacekajRaspored() throws Exception {
         for (int i = 0; i < 10; i++) {
             Thread.sleep(50);
             naFx(() -> null);
         }
     }
 
-    private static <T> T naFx(Callable<T> posao) throws Exception {
+    static <T> T naFx(Callable<T> posao) throws Exception {
         CompletableFuture<T> rezultat = new CompletableFuture<>();
         Platform.runLater(() -> {
             try {
