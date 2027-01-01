@@ -15,6 +15,7 @@ public interface ProcessRunner {
      * @param ulaz     fajl koji ide na standardni ulaz, ili {@code null}
      * @param izlaz    fajl u koji ide standardni izlaz, ili {@code null} (izlaz se odbacuje)
      * @param timeout  najduže čekanje
+     * @throws ProgramNijePokrenutException ako program ne postoji ili se ne može pokrenuti
      */
     Rezultat pokreni(List<String> komanda, Path ulaz, Path izlaz, Duration timeout)
             throws IOException, InterruptedException;
