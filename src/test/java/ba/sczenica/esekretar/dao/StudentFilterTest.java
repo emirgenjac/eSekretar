@@ -45,6 +45,16 @@ public class StudentFilterTest {
         assertEquals(3, StudentService.filtriraj(svi, f).size());
     }
 
+    /** BUGOVI.md 41: "I" ne smije naći i "III". */
+    @Test
+    void godinaStudijaMoraBitiIsta() {
+        StudentFilter f = new StudentFilter();
+        f.setGodinaStudija("III");
+        assertEquals(List.of(tarik, amina), StudentService.filtriraj(svi, f));
+        f.setGodinaStudija("I");
+        assertTrue(StudentService.filtriraj(svi, f).isEmpty());
+    }
+
     @Test
     void tekstBezKvacicaIVelikihSlova() {
         StudentFilter f = new StudentFilter();

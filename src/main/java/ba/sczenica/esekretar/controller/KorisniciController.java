@@ -139,6 +139,7 @@ public class KorisniciController {
                 dialog.initOwner(tabela.getScene().getWindow());
             }
             dialog.getDialogPane().setContent(forma);
+            unos.pratiVisinu(dialog.getDialogPane());
             ButtonType sacuvaj = new ButtonType("Sačuvaj", ButtonType.OK.getButtonData());
             dialog.getDialogPane().getButtonTypes().addAll(sacuvaj, AlertUtil.ODUSTANI);
             Button ok = (Button) dialog.getDialogPane().lookupButton(sacuvaj);

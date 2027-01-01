@@ -341,6 +341,7 @@ public class ListaCekanjaController {
         d.setTitle(NASLOV);
         d.setHeaderText("Bodovi · " + r.getPunoIme() + " (rang " + r.rang() + ")");
         d.setContentText("Bodovi:");
+        d.getDialogPane().getButtonTypes().setAll(AlertUtil.U_REDU, AlertUtil.ODUSTANI);
         d.showAndWait().ifPresent(unos -> {
             try {
                 listaService.izmijeniBodove(r.prijavaId(), procitajBodove(unos));

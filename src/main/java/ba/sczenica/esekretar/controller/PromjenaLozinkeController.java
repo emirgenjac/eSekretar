@@ -1,6 +1,7 @@
 package ba.sczenica.esekretar.controller;
 
 import javafx.fxml.FXML;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -30,6 +31,11 @@ public class PromjenaLozinkeController {
         lblEmail.setManaged(traziEmail);
         txtEmail.setVisible(traziEmail);
         txtEmail.setManaged(traziEmail);
+    }
+
+    /** Prozor se poveća kad se pokaže greška, da dugmad ne ostanu odsječena. */
+    void pratiVisinu(DialogPane dijalog) {
+        ProzorDijaloga.pratiPoruke(dijalog, lblGreske);
     }
 
     public String getEmail() {
