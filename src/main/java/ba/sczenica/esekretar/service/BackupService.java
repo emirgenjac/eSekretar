@@ -8,6 +8,7 @@ import ba.sczenica.esekretar.model.TipBackupZapisa;
 import ba.sczenica.esekretar.model.VrstaBackupa;
 import ba.sczenica.esekretar.util.MysqlOpcijeFajl;
 import ba.sczenica.esekretar.util.ProcessRunner;
+import ba.sczenica.esekretar.util.ProgramNijePokrenutException;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -237,6 +238,8 @@ public class BackupService {
             BackupFajl rezultat = new BackupFajl(cilj, sada, vrsta, Files.size(cilj));
             LOG.log(System.Logger.Level.INFO, "Backup napravljen: {0}", rezultat.imeFajla());
             return rezultat;
+        } catch (ProgramNijePokrenutException e) {
+            throw nijePokrenut("mysqldump", postavke.mysqldumpPutanja(), e);
         } catch (IOException e) {
             throw new BackupException("Backup nije uspio: " + e.getMessage(), e);
         } catch (InterruptedException e) {
@@ -258,12 +261,20 @@ public class BackupService {
             if (!r.uspjesno()) {
                 throw new BackupException("mysql nije uspio (kod " + r.izlazniKod() + "): " + r.greska());
             }
+        } catch (ProgramNijePokrenutException e) {
+            throw nijePokrenut("mysql", mysqlPutanja(), e);
         } catch (IOException e) {
             throw new BackupException("Vraćanje nije uspjelo: " + e.getMessage(), e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new BackupException("Vraćanje je prekinuto.", e);
         }
+    }
+
+    /** Poruka za pogrešnu putanju; mysql se traži u istom folderu kao mysqldump, pa je postavka ista. */
+    private static BackupException nijePokrenut(String program, Path putanja, ProgramNijePokrenutException uzrok) {
+        return new BackupException("Program " + program + " se ne može pokrenuti: " + putanja
+                + ". Provjerite „Putanja mysqldump“ u Postavkama.", uzrok);
     }
 
     /**

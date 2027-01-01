@@ -1,5 +1,6 @@
 package ba.sczenica.esekretar.util;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -22,7 +23,7 @@ public class SistemskiProcessRunner implements ProcessRunner {
         ProcessBuilder pb = new ProcessBuilder(komanda);
         pb.redirectInput(ulaz == null ? ProcessBuilder.Redirect.PIPE : ProcessBuilder.Redirect.from(ulaz.toFile()));
         pb.redirectOutput(izlaz == null ? ProcessBuilder.Redirect.DISCARD : ProcessBuilder.Redirect.to(izlaz.toFile()));
-        Process proces = pb.start();
+        Process proces = pokreniProces(pb);
         if (ulaz == null) {
             proces.getOutputStream().close();
         }
@@ -36,6 +37,18 @@ public class SistemskiProcessRunner implements ProcessRunner {
             return new Rezultat(proces.exitValue(), greska.get(5, TimeUnit.SECONDS));
         } catch (ExecutionException | java.util.concurrent.TimeoutException e) {
             return new Rezultat(proces.exitValue(), "");
+        }
+    }
+
+    private static Process pokreniProces(ProcessBuilder pb) throws IOException {
+        try {
+            return pb.start();
+        } catch (IOException e) {
+            // Java istu poruku daje i kad ne može otvoriti ulazni ili izlazni fajl; to nije greška programa.
+            if (e.getCause() instanceof FileNotFoundException) {
+                throw e;
+            }
+            throw new ProgramNijePokrenutException(pb.command().get(0), e);
         }
     }
 
